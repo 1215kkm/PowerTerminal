@@ -441,6 +441,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.101", "date": "2026-11-29",
+      "items": {
+        "en": ["📱 Phone: the session tabs no longer follow you. Tap the ☰ handle on the right edge to open the session list anywhere; picking a session closes it.","🎨 Each project has its own color, and its tree sessions get gradually lighter. Phone tabs and note mode match, sorted main first, then trees.","✍️ Phone: while typing, the session name blinks inside the Send button instead of covering the terminal."],
+        "ko": ["📱 폰: 세션 탭줄이 더 이상 따라오지 않아요. 오른쪽 가장자리의 ☰ 손잡이를 누르면 어디서든 세션 목록이 열리고, 세션을 고르면 닫혀요.","🎨 프로젝트마다 색이 다르고 tree 세션은 같은 색이 점점 연해져요. 폰 탭줄과 노트 모드가 같은 색, 같은 순서(메인 → tree 번호 순)예요.","✍️ 폰: 쓰는 동안 세션 제목이 터미널을 가리지 않고 전송 단추 안에서 깜빡여요."],
+        "ja": ["📱 スマホ：セッションタブは追従しなくなりました。右端の ☰ を押すとどこでも一覧が開き、セッションを選ぶと閉じます。","🎨 プロジェクトごとに色が異なり、tree は同じ色が少しずつ薄くなります。スマホのタブとノートモードは同じ色・同じ順（メイン → tree）です。","✍️ スマホ：入力中はセッション名が送信ボタンの中で点滅し、ターミナルを隠しません。"],
+        "zh": ["📱 手机：会话标签不再跟随滚动。点右侧边缘的 ☰ 可随处打开会话列表，选择后自动关闭。","🎨 每个项目一种颜色，tree 会话颜色逐渐变浅。手机标签与笔记模式颜色和顺序一致（主会话在前，然后是 tree）。","✍️ 手机：输入时会话名在发送按钮内闪烁，不再遮挡终端。"],
+        "es": ["📱 Móvil: las pestañas ya no te siguen. Toca ☰ en el borde derecho para abrir la lista de sesiones; al elegir una se cierra.","🎨 Cada proyecto tiene su color y sus sesiones tree se aclaran poco a poco. Igual color y orden en las pestañas y en el modo nota.","✍️ Móvil: al escribir, el nombre de la sesión parpadea dentro del botón Enviar sin tapar el terminal."],
+        "de": ["📱 Handy: Die Sitzungs-Tabs scrollen nicht mehr mit. Tippe auf ☰ am rechten Rand, um die Liste überall zu öffnen; nach der Auswahl schließt sie sich.","🎨 Jedes Projekt hat eine eigene Farbe, seine tree-Sitzungen werden schrittweise heller – gleich in Tabs und Notizmodus, Hauptsitzung zuerst.","✍️ Handy: Beim Tippen blinkt der Sitzungsname im Senden-Knopf, statt das Terminal zu verdecken."],
+        "fr": ["📱 Téléphone : les onglets ne suivent plus le défilement. Touchez ☰ au bord droit pour ouvrir la liste partout ; elle se ferme après votre choix.","🎨 Chaque projet a sa couleur et ses sessions tree s’éclaircissent peu à peu. Mêmes couleurs et même ordre dans les onglets et le mode note.","✍️ Téléphone : pendant la saisie, le nom de la session clignote dans le bouton Envoyer sans cacher le terminal."],
+        "pt": ["📱 Celular: as abas não acompanham mais a rolagem. Toque em ☰ na borda direita para abrir a lista; ela fecha ao escolher uma sessão.","🎨 Cada projeto tem sua cor e as sessões tree vão clareando. Mesmas cores e ordem nas abas e no modo nota.","✍️ Celular: ao digitar, o nome da sessão pisca dentro do botão Enviar, sem cobrir o terminal."],
+        "ru": ["📱 Телефон: вкладки больше не следуют за прокруткой. Нажмите ☰ у правого края, чтобы открыть список; после выбора он закроется.","🎨 У каждого проекта свой цвет, а его tree-сессии постепенно светлее. Цвета и порядок одинаковы во вкладках и режиме заметок.","✍️ Телефон: при вводе имя сессии мигает в кнопке отправки и не закрывает терминал."],
+        "hi": ["📱 फ़ोन: सेशन टैब अब साथ नहीं चलते। दाएँ किनारे पर ☰ दबाएँ तो सूची कहीं भी खुलेगी, सेशन चुनते ही बंद हो जाएगी।","🎨 हर प्रोजेक्ट का अलग रंग है और उसके tree सेशन धीरे-धीरे हल्के होते हैं। टैब और नोट मोड में रंग और क्रम एक जैसे हैं।","✍️ फ़ोन: लिखते समय सेशन का नाम भेजें बटन के अंदर चमकता है, टर्मिनल नहीं ढकता।"]
+      }
+    },
+    {
       "v": "1.90.100", "date": "2026-11-28",
       "items": {
         "en": ["Phone tabs: the account badge is now just the number (no 👤), and long session names are cut off without “…” so more of the name fits."],

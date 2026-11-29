@@ -1599,16 +1599,44 @@ function connect() {
 }
 
 // ── data
-const HUES = ['#7c3aed', '#0e7490', '#b45309', '#be185d', '#15803d', '#1d4ed8', '#a16207', '#475569', '#9333ea', '#0f766e'];
-const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return HUES[h % HUES.length]; };
+/* 🎨 세션 색 · 정렬 — 폰 탭줄(index.html)과 같은 함수. 고치면 둘 다 고칠 것 (2026-11-29 CEO) */
+const SESS_HUES = ['#7c3aed', '#0e7490', '#b45309', '#be185d', '#15803d', '#1d4ed8', '#b91c1c', '#475569', '#a16207', '#0f766e', '#a21caf', '#4d7c0f', '#c2410c', '#4338ca', '#9f1239', '#0369a1', '#78350f', '#166534'];
+function sessColors(list) {
+  const nrm = p => String(p || '').replace(/[\\/]+$/, '').replace(/\//g, '\\').toLowerCase();
+  const groups = new Map();
+  list.forEach(x => { const k = nrm(x.repo || x.path); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); });
+  const treeNo = x => { const m = /tree(\d+)/i.exec((x.path || '').split(/[\\/]/).pop()) || /tree(\d+)/i.exec(x.title || ''); return m ? +m[1] : 9999; };
+  const isTree = x => !!(x.repo && nrm(x.repo) !== nrm(x.path));
+  for (const g of groups.values()) g.sort((a, b) => (!b.alive - !a.alive ? !a.alive - !b.alive : 0) || (isTree(a) - isTree(b)) || (isTree(a) ? treeNo(a) - treeNo(b) : 0));   // 메인 먼저, tree 는 번호 순 (같으면 원래 순서)
+  // 색 고르기 — 이름에서 정해 늘 같은 색, 이미 쓴 색이면 다음 빈 색 (열린 프로젝트가 색보다 많을 때만 겹친다)
+  const hueOf = new Map(), used = new Set(), N = SESS_HUES.length;
+  const off = k => groups.get(k).every(x => !x.alive);   // 꺼진 프로젝트는 나중에 — 켜진 것끼리 색이 폰 탭줄과 같게
+  [...groups.keys()].sort().sort((a, b) => off(a) - off(b)).forEach(k => {
+    let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    let i = h % N; if (used.size < N) while (used.has(i)) i = (i + 1) % N;
+    used.add(i); hueOf.set(k, SESS_HUES[i]);
+  });
+  const out = [];
+  for (const [k, g] of groups) {
+    const c = hueOf.get(k), rgb = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+    const step = Math.min(.15, .66 / Math.max(1, g.length - 1));
+    g.forEach((x, i) => {
+      const m = rgb.map(v => Math.round(v + (255 - v) * step * i));
+      const lin = v => { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
+      const L = .2126 * lin(m[0]) + .7152 * lin(m[1]) + .0722 * lin(m[2]);
+      out.push({ id: x.id, group: k, first: i === 0, size: g.length, bg: 'rgb(' + m.join(',') + ')', fg: 1.05 / (L + .05) >= 4.5 ? '#fff' : '#111827' });   // 연해지면 글자를 짙게
+    });
+  }
+  return out;
+}
 const folder = p => String(p || '').split(/[\\/]/).filter(Boolean).pop() || '';
 function drawShelf() {
-  const groups = new Map();
-  for (const s of sessions) { const k = s.repo ? folder(s.repo) : folder(s.path); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(s); }
+  const byId = new Map(sessions.map(x => [x.id, x]));
   let h = '';
-  for (const [g, list] of groups) {
-    h += '<h3 title="' + esc(g) + '">' + esc(g) + '</h3>';   // 넓은 화면에서는 세로 이름표
-    for (const s of list) h += '<button class="spine' + (s.busy ? ' busy' : '') + (s.ask ? ' ask' : '') + (cur && s.id === cur.id ? ' cur' : '') + '" data-id="' + s.id + '" style="background:' + hue(s.path) + '" title="' + esc(s.title + '\n' + s.path + (s.ask ? '\n🙋 ' + s.ask : '')) + '"><i></i><span>' + esc(s.title || folder(s.path)) + '</span>'
+  for (const o of sessColors(sessions)) {   // 같은 프로젝트끼리 모아 메인 → tree 번호 순, tree 는 같은 색이 점점 연하게
+    const s = byId.get(o.id);
+    if (o.first) { const g = folder(s.repo || s.path); h += '<h3 title="' + esc(g) + '">' + esc(g) + '</h3>'; }
+    h += '<button class="spine' + (s.busy ? ' busy' : '') + (s.ask ? ' ask' : '') + (cur && s.id === cur.id ? ' cur' : '') + '" data-id="' + s.id + '" style="background:' + o.bg + ';color:' + o.fg + '" title="' + esc(s.title + '\n' + s.path + (s.ask ? '\n🙋 ' + s.ask : '')) + '"><i></i><span>' + esc(s.title || folder(s.path)) + '</span>'
       + (s.ask ? '<em class="askTag">🙋 ' + (KO ? '선택 기다림' : 'Needs you') + '</em>' : '') + '</button>';   // 🙋 AI 가 선택창을 띄우고 기다리는 중 (2026-11-23 CEO)
   }
   $('shelf').innerHTML = h;
@@ -2270,6 +2298,7 @@ askForm.addEventListener('submit', e => {
     T.empty = KO ? '아직 대화가 없습니다.' : 'No conversation yet.';
   }
   await loadSessions();
+  for (let k = 0; k < 3 && !sessions.length; k++) { await new Promise(r => setTimeout(r, 700)); await loadSessions(); }   // 처음 읽기가 실패하면 「열린 세션 없음」으로 굳지 않게 다시
   const want = QS.get('s') || (() => { try { return localStorage.getItem('pt_book_last'); } catch (e) { return null; } })();
   const s = sessions.find(x => x.id === want) || sessions.find(x => (x.agent || 'claude') === 'claude') || sessions[0];
   if (s) openBook(s.id); else render(true);
