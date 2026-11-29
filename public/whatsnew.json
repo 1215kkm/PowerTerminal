@@ -441,6 +441,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.103", "date": "2026-11-29",
+      "items": {
+        "en": ["🖼 Note mode: image, video, sound and PDF paths outside the session folder can now be tapped too. On phones, images open right there (tap to enlarge).","🎨 Session buttons use darker, calmer colors."],
+        "ko": ["🖼 노트 모드: 세션 폴더 밖에 있는 그림·영상·소리·PDF 경로도 눌러서 볼 수 있어요. 폰에서는 그림이 그 자리에 뜨고, 누르면 더 커져요.","🎨 세션 단추를 어둡고 차분한 색으로 바꿨어요."],
+        "ja": ["🖼 ノートモード：セッションフォルダ外の画像・動画・音声・PDF のパスも押して開けます。スマホでは画像がその場で開き、押すと拡大します。","🎨 セッションボタンを暗く落ち着いた色にしました。"],
+        "zh": ["🖼 笔记模式：会话文件夹外的图片、视频、音频和 PDF 路径也能点开。手机上图片就地显示，点一下放大。","🎨 会话按钮改为较暗、柔和的颜色。"],
+        "es": ["🖼 Modo nota: ya se pueden abrir rutas de imágenes, vídeos, audio y PDF fuera de la carpeta de la sesión. En el móvil la imagen se abre ahí mismo (toca para ampliar).","🎨 Botones de sesión con colores más oscuros y suaves."],
+        "de": ["🖼 Notizmodus: Auch Pfade zu Bildern, Videos, Audio und PDFs außerhalb des Sitzungsordners lassen sich antippen. Am Handy öffnen Bilder direkt dort (antippen vergrößert).","🎨 Sitzungsknöpfe in dunkleren, ruhigeren Farben."],
+        "fr": ["🖼 Mode note : les chemins d’images, vidéos, sons et PDF hors du dossier de session s’ouvrent aussi. Sur téléphone, l’image s’affiche sur place (touchez pour agrandir).","🎨 Boutons de session aux couleurs plus sombres et douces."],
+        "pt": ["🖼 Modo nota: caminhos de imagens, vídeos, áudio e PDF fora da pasta da sessão também abrem. No celular a imagem abre ali mesmo (toque para ampliar).","🎨 Botões de sessão com cores mais escuras e suaves."],
+        "ru": ["🖼 Режим заметок: можно открыть картинки, видео, звук и PDF вне папки сессии. На телефоне картинка открывается на месте (нажмите, чтобы увеличить).","🎨 Кнопки сессий — более тёмные, спокойные цвета."],
+        "hi": ["🖼 नोट मोड: सेशन फ़ोल्डर के बाहर की तस्वीर, वीडियो, आवाज़ और PDF के पते भी दबाकर खुलते हैं। फ़ोन पर तस्वीर वहीं खुलती है (दबाने पर बड़ी)।","🎨 सेशन बटन अब गहरे, शांत रंगों में।"]
+      }
+    },
+    {
       "v": "1.90.102", "date": "2026-11-29",
       "items": {
         "en": ["🎨 Session buttons use soft colors now, and tree sessions share their main session's color, so the status borders (working, done) stand out."],

@@ -34,12 +34,12 @@
   .spine:hover { transform: translateX(3px); }
   .spine:focus-visible { outline:2px solid #fff; }
   .spine.cur { transform: translateX(8px); box-shadow:0 3px 10px rgba(0,0,0,.45); }
-  .spine i { width:7px; height:7px; border-radius:50%; background:rgba(0,0,0,.25); flex:0 0 auto; }
+  .spine i { width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.35); flex:0 0 auto; }
   /* 🙋 선택 기다리는 세션 — 주황 테두리가 숨 쉬듯 + 띠 */
   .spine.ask { box-shadow: 0 0 0 3px #f59e0b, 0 0 14px rgba(245,158,11,.75) !important; animation: spAsk 1.4s ease-in-out infinite; }
   @keyframes spAsk { 50% { box-shadow: 0 0 0 3px #fde047, 0 0 22px rgba(253,224,71,.9); } }
   .spine em.askTag { font-style:normal; font-size:10.5px; font-weight:800; line-height:1.3; background:#f59e0b; color:#111; border-radius:6px; padding:1px 5px; white-space:nowrap; flex:0 0 auto; margin-left:auto; }
-  .spine.busy i { background:#047857; animation: pulse 1.2s infinite; }
+  .spine.busy i { background:#34d399; animation: pulse 1.2s infinite; }
   .spine span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   @keyframes pulse { 50% { opacity:.3; } }
   .center { flex:1 1 auto; min-width:0; max-width:100%; display:flex; flex-direction:column; }
@@ -86,6 +86,10 @@
   .mplay .mp-hd { display: flex; align-items: center; gap: 8px; } .mplay .mp-hd b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mplay video, .mplay audio { width: 100%; max-height: 70vh; background: #000; border-radius: 8px; }
   .mplay audio { background: transparent; }
+  .mplay .mp-img { flex: 1 1 auto; min-height: 0; max-height: 74vh; overflow: auto; display: flex; background: #000; border-radius: 8px; touch-action: pan-x pan-y pinch-zoom; -webkit-overflow-scrolling: touch; }
+  .mplay .mp-img img { margin: auto; max-width: 100%; max-height: 74vh; display: block; } .mplay .mp-img.big img { max-width: none; max-height: none; width: 250%; margin: 0; }
+  .mplay .mp-bt a, .mplay .mp-bt button { min-height: 26px; line-height: 26px; }
+  @media (pointer: coarse) { .a a.fpath code { color: var(--link, #2f5be0); text-decoration: underline solid; } }
   .mplay .mp-msg { color: #fbbf24; font-weight: 700; line-height: 1.5; } .mplay .mp-msg:empty { display: none; }
   .mplay .mp-bt { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
   .mplay .mp-bt a, .mplay .mp-bt button { all: unset; cursor: pointer; padding: 9px 14px; border-radius: 10px; background: #2c2f37; border: 1px solid #3a3d46; color: #fff; font-weight: 700; font-size: 13.5px; }
@@ -638,13 +642,22 @@ const URL_RX = /(^|[^"'=\w>\/@.\-])((?:https?:\/\/|www\.)[^\s<>)*ㄱ-ㆎ가-힣]
 /* 📥 세션 폴더 안 파일 경로 → 보기(새 탭)·받기 주소 (다른 PC 세션이면 메인이 중계) */
 const BK_VIEW = /\.(png|jpe?g|gif|webp|bmp|svg|ico|pdf|mp4|webm|mov|mp3|wav|ogg|m4a|txt|md|json|js|mjs|ts|css|html?|xml|csv|log|ya?ml|py|sh|bat|ps1|sql)$/i;
 const unesc = s => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+/* 🖼 세션 폴더 밖의 그림 · 영상 · 소리 · PDF (AI 는 임시 작업 폴더나 다른 폴더에 그림을 자주 만든다 — 폰에서는 눌러지지 않았다 2026-11-29 CEO).
+   주인만(보기 손님 · 다른 PC 세션은 안 됨), 드라이브 맨 위 파일과 비밀로 보이는 이름은 링크로 만들지 않는다 */
+const OUT_RX = /\.(png|jpe?g|gif|webp|bmp|pdf|mp4|m4v|webm|mov|mp3|wav|ogg|m4a)$/i;
+const OUT_NO = /메타마스크|비밀|복구 ?구문|비번|암호|인감|신분증|metamask|wallet|seed|secret|passw|credential|\/\.(ssh|gnupg|aws)\//i;
+function outUrl(p) {
+  if (VIEW || String(cur.id).includes('~') || !/^[A-Za-z]:\/[^/]+\/./.test(p) || !OUT_RX.test(p) || OUT_NO.test(p) || p.split('/').includes('..')) return null;
+  return { view: true, img: IMG_RX.test(p), name: p.split('/').pop(), url: '/api/files/get?sid=*&rel=' + encodeURIComponent(p) + '&inline=1&token=' + encodeURIComponent(TOKEN || '') };
+}
+const IMG_RX = /\.(png|jpe?g|gif|webp|bmp|svg)(?=[?&]|$)/i;
 function fileUrl(p) {
   if (!cur || !cur.path) return null;
   p = unesc(String(p || '')).trim().replace(/\\/g, '/');
   if (!/\.[A-Za-z0-9]{1,6}$/.test(p) || /\s{2}|^https?:/i.test(p)) return null;
   const root = String(cur.path).replace(/\\/g, '/').replace(/\/+$/, '');
   let rel;
-  if (/^[A-Za-z]:\//.test(p) || p.startsWith('/')) { if (!p.toLowerCase().startsWith(root.toLowerCase() + '/')) return null; rel = p.slice(root.length + 1); }
+  if (/^[A-Za-z]:\//.test(p) || p.startsWith('/')) { if (!p.toLowerCase().startsWith(root.toLowerCase() + '/')) return outUrl(p); rel = p.slice(root.length + 1); }
   else if (/^[\w가-힣.\-][^:*?"<>|]*$/.test(p) && p.includes('/')) rel = p.replace(/^\.\//, '');
   else return null;
   if (!rel || rel.split('/').includes('..')) return null;
@@ -659,22 +672,23 @@ function fileUrl(p) {
 const MEDIA_RX = /\.(mp4|m4v|webm|mov|mp3|m4a|wav|ogg|oga|aac)(?=[?&]|$)/i;
 function openMedia(href, name) {
   document.querySelectorAll('.mplay').forEach(x => x.remove());
-  const isA = /\.(mp3|m4a|wav|ogg|oga|aac)$/i.test(name), M = KO
+  const isA = /\.(mp3|m4a|wav|ogg|oga|aac)$/i.test(name), isI = IMG_RX.test(name), M = KO
     ? { dl: '📥 받기', tab: '↗ 새 탭', x: '닫기', e401: '🔒 열쇠가 없어서 못 열어요 — PT 메인 화면에서 노트 모드를 다시 열어 주세요.', e404: '📭 그 파일이 PC 에 없어요 (지워졌거나 옮겨졌어요).', efmt: '🎞 이 브라우저가 이 동영상 형식을 못 틀어요 — 「받기」로 내려받아 보세요.', enet: '📶 PC 와 연결이 안 돼요 — 잠시 뒤 다시 눌러 주세요.' }
     : { dl: '📥 Download', tab: '↗ New tab', x: 'Close', e401: '🔒 No access key — reopen note mode from the PT main screen.', e404: '📭 That file is not on the PC (deleted or moved).', efmt: '🎞 This browser cannot play this format — try Download.', enet: '📶 Cannot reach the PC — try again shortly.' };
   const box = document.createElement('div'); box.className = 'mplay';
   const dl = href.replace(/([?&])inline=1/, '$1dl=1');
-  box.innerHTML = '<div class="mp-in"><div class="mp-hd">' + (isA ? '🎵' : '🎬') + ' <b></b></div>' + (isA ? '<audio controls autoplay playsinline preload="auto"></audio>' : '<video controls autoplay playsinline preload="metadata"></video>')
+  box.innerHTML = '<div class="mp-in"><div class="mp-hd">' + (isA ? '🎵' : isI ? '🖼' : '🎬') + ' <b></b></div>' + (isI ? '<div class="mp-img"><img alt=""></div>' : isA ? '<audio controls autoplay playsinline preload="auto"></audio>' : '<video controls autoplay playsinline preload="metadata"></video>')
     + '<div class="mp-msg"></div><div class="mp-bt"><a class="mp-dl" download></a><a class="mp-tab" target="_blank" rel="noopener"></a><button type="button" class="mp-x"></button></div></div>';
   box.querySelector('b').textContent = name;
-  const md = box.querySelector('video, audio'), msg = box.querySelector('.mp-msg');
+  const md = box.querySelector('video, audio, .mp-img img'), msg = box.querySelector('.mp-msg');
   const a1 = box.querySelector('.mp-dl'); a1.href = dl; a1.setAttribute('download', name); a1.textContent = M.dl;
   const a2 = box.querySelector('.mp-tab'); a2.href = href; a2.textContent = M.tab;
-  const close = () => { try { md.pause(); md.removeAttribute('src'); md.load(); } catch (e) {} box.remove(); removeEventListener('keydown', esc, true); };
+  const close = () => { try { if (!isI) { md.pause(); md.removeAttribute('src'); md.load(); } } catch (e) {} box.remove(); removeEventListener('keydown', esc, true); };
   const esc = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
   box.querySelector('.mp-x').textContent = M.x; box.querySelector('.mp-x').onclick = close;
   box.addEventListener('click', e => { if (e.target === box) close(); });
   addEventListener('keydown', esc, true);
+  if (isI) md.onclick = () => md.parentElement.classList.toggle('big');   // 누르면 크게 · 다시 누르면 맞춤 (크게 볼 때 손가락으로 밀어 본다)
   md.addEventListener('error', async () => {
     let st = 0; try { const r = await fetch(href, { headers: { range: 'bytes=0-1' } }); st = r.status; try { await r.body.cancel(); } catch (e) {} } catch (e) { st = -1; }
     msg.textContent = st === 401 || st === 403 ? M.e401 : st === 404 ? M.e404 : st === -1 ? M.enet : M.efmt;
@@ -684,12 +698,19 @@ function openMedia(href, name) {
 }
 document.addEventListener('click', e => {
   const a = e.target.closest && e.target.closest('a.fpath'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
-  const href = a.getAttribute('href') || ''; if (!MEDIA_RX.test(href.split('?')[1] ? decodeURIComponent((href.match(/[?&]rel=([^&]*)/) || [])[1] || '') : href)) return;
+  const href = a.getAttribute('href') || ''; const rel = href.split('?')[1] ? decodeURIComponent((href.match(/[?&]rel=([^&]*)/) || [])[1] || '') : href;
+  if (!MEDIA_RX.test(rel) && !(IMG_RX.test(rel) && isPhone())) return;   // 🖼 폰은 그림도 그 자리에서 (새 탭이 뒤에 열리거나 막힌다)
   e.preventDefault(); e.stopPropagation();
   openMedia(href, (a.title || '').replace(/^\S+\s/, '') || 'media');
 }, true);
 const fileA = (u, inner) => '<a class="fpath" href="' + u.url.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener"' + (u.view ? '' : ' download="' + esc(u.name) + '"') + ' title="' + (u.view ? '👁' : '📥') + ' ' + esc(u.name) + '">' + inner + '</a>';
+const PATH_RX = /(^|[^A-Za-z0-9])([A-Za-z]:[\\/][^<>:"|?*\n`()\u0001]*?\.(?:png|jpe?g|gif|webp|bmp|pdf|mp4|m4v|webm|mov|mp3|wav|ogg|m4a))(?![A-Za-z0-9])/gi;
 function linkify(h) {
+  let out = '', at = 0, m; PATH_RX.lastIndex = 0;
+  while ((m = PATH_RX.exec(h))) { const u = fileUrl(m[2]); if (!u) continue; const st = m.index + m[1].length; out += linkUrls(h.slice(at, st)) + fileA(u, '<code>' + m[2] + '</code>'); at = st + m[2].length; }
+  return out + linkUrls(h.slice(at));
+}
+function linkUrls(h) {
   return h.replace(URL_RX, (m, p, u) => {
     const t = (u.match(/(?:[.,;:!?'\]]|&quot;|&#39;)+$/) || [''])[0]; if (t) u = u.slice(0, -t.length);
     if (!u) return m;
@@ -1618,9 +1639,9 @@ function sessColors(list) {
   });
   const out = [];
   for (const [k, g] of groups) {
-    // 메인 · tree 모두 같은 연한 색 — 진한 색이 알록달록하면 상태 테두리(노랑 · 초록 · 주황)가 안 보인다 (2026-11-29 CEO)
-    const c = hueOf.get(k), m = [1, 3, 5].map(j => { const v = parseInt(c.slice(j, j + 2), 16); return Math.round(v + (255 - v) * .62); });
-    g.forEach((x, j) => out.push({ id: x.id, group: k, first: j === 0, size: g.length, bg: 'rgb(' + m.join(',') + ')', fg: '#111827' }));
+    // 메인 · tree 모두 같은 어둡고 차분한 색(짙은 회청과 섞음) — 선명한 색이 알록달록하면 상태 테두리(노랑 · 초록 · 주황)가 안 보인다 (2026-11-29 CEO)
+    const c = hueOf.get(k), base = [55, 65, 81], m = [1, 3, 5].map((j, n) => Math.round(parseInt(c.slice(j, j + 2), 16) * .45 + base[n] * .55));
+    g.forEach((x, j) => out.push({ id: x.id, group: k, first: j === 0, size: g.length, bg: 'rgb(' + m.join(',') + ')', fg: '#f3f4f6' }));
   }
   return out;
 }
