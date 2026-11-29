@@ -441,6 +441,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.102", "date": "2026-11-29",
+      "items": {
+        "en": ["🎨 Session buttons use soft colors now, and tree sessions share their main session's color, so the status borders (working, done) stand out."],
+        "ko": ["🎨 세션 단추를 연한 색으로 바꾸고 tree 세션은 메인과 같은 색으로 맞췄어요. 작업 중·완료 테두리가 또렷하게 보여요."],
+        "ja": ["🎨 セッションボタンを淡い色にし、tree はメインと同じ色にしました。作業中・完了の枠線がはっきり見えます。"],
+        "zh": ["🎨 会话按钮改为浅色，tree 与主会话同色，工作中和完成的边框更清楚。"],
+        "es": ["🎨 Los botones de sesión usan colores suaves y las sesiones tree tienen el color de la principal, para que se vean bien los bordes de estado."],
+        "de": ["🎨 Sitzungsknöpfe haben jetzt sanfte Farben und tree-Sitzungen die Farbe der Hauptsitzung – so sind die Statusrahmen gut zu sehen."],
+        "fr": ["🎨 Les boutons de session ont des couleurs douces et les sessions tree la couleur de la principale : les bordures d’état ressortent mieux."],
+        "pt": ["🎨 Os botões de sessão usam cores suaves e as sessões tree têm a cor da principal, deixando as bordas de estado bem visíveis."],
+        "ru": ["🎨 Кнопки сессий теперь мягких цветов, а tree-сессии того же цвета, что и основная, — рамки состояния хорошо видны."],
+        "hi": ["🎨 सेशन बटन अब हल्के रंग के हैं और tree सेशन का रंग मुख्य सेशन जैसा है, ताकि स्थिति की किनारी साफ़ दिखे।"]
+      }
+    },
+    {
       "v": "1.90.101", "date": "2026-11-29",
       "items": {
         "en": ["📱 Phone: the session tabs no longer follow you. Tap the ☰ handle on the right edge to open the session list anywhere; picking a session closes it.","🎨 Each project has its own color, and its tree sessions get gradually lighter. Phone tabs and note mode match, sorted main first, then trees.","✍️ Phone: while typing, the session name blinks inside the Send button instead of covering the terminal."],

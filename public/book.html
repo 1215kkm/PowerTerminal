@@ -34,12 +34,12 @@
   .spine:hover { transform: translateX(3px); }
   .spine:focus-visible { outline:2px solid #fff; }
   .spine.cur { transform: translateX(8px); box-shadow:0 3px 10px rgba(0,0,0,.45); }
-  .spine i { width:7px; height:7px; border-radius:50%; background:rgba(255,255,255,.35); flex:0 0 auto; }
+  .spine i { width:7px; height:7px; border-radius:50%; background:rgba(0,0,0,.25); flex:0 0 auto; }
   /* 🙋 선택 기다리는 세션 — 주황 테두리가 숨 쉬듯 + 띠 */
   .spine.ask { box-shadow: 0 0 0 3px #f59e0b, 0 0 14px rgba(245,158,11,.75) !important; animation: spAsk 1.4s ease-in-out infinite; }
   @keyframes spAsk { 50% { box-shadow: 0 0 0 3px #fde047, 0 0 22px rgba(253,224,71,.9); } }
   .spine em.askTag { font-style:normal; font-size:10.5px; font-weight:800; line-height:1.3; background:#f59e0b; color:#111; border-radius:6px; padding:1px 5px; white-space:nowrap; flex:0 0 auto; margin-left:auto; }
-  .spine.busy i { background:#34d399; animation: pulse 1.2s infinite; }
+  .spine.busy i { background:#047857; animation: pulse 1.2s infinite; }
   .spine span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   @keyframes pulse { 50% { opacity:.3; } }
   .center { flex:1 1 auto; min-width:0; max-width:100%; display:flex; flex-direction:column; }
@@ -166,7 +166,7 @@
     :root { --padx:18px; --pady:18px; }
     .stage { flex-direction:column; }
     .shelf { flex:0 0 auto; display:flex; gap:6px; overflow-x:auto; border-right:none; border-bottom:1px solid #33363e; padding:8px; }
-    .shelf h3 { display:none; } .spine { width:auto; max-width:170px; flex:0 0 auto; margin:0; } .spine.cur, .spine:hover { transform:none; } .spine.cur { outline:2px solid #fff; }
+    .shelf h3 { display:none; } .spine { width:auto; max-width:170px; flex:0 0 auto; margin:0; } .spine.cur, .spine:hover { transform:none; } .spine.cur { outline:3px solid #fff; box-shadow: inset 0 0 0 2px #111827; }
     .bookwrap { padding:28px 8px 4px; } .ask { padding-left:8px; padding-right:8px; }
     .flow { columns:1; font-size:15px; } .gutter, .pno.l { display:none; }
     .bar .hideS { display:none; }
@@ -1618,14 +1618,9 @@ function sessColors(list) {
   });
   const out = [];
   for (const [k, g] of groups) {
-    const c = hueOf.get(k), rgb = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
-    const step = Math.min(.15, .66 / Math.max(1, g.length - 1));
-    g.forEach((x, i) => {
-      const m = rgb.map(v => Math.round(v + (255 - v) * step * i));
-      const lin = v => { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
-      const L = .2126 * lin(m[0]) + .7152 * lin(m[1]) + .0722 * lin(m[2]);
-      out.push({ id: x.id, group: k, first: i === 0, size: g.length, bg: 'rgb(' + m.join(',') + ')', fg: 1.05 / (L + .05) >= 4.5 ? '#fff' : '#111827' });   // 연해지면 글자를 짙게
-    });
+    // 메인 · tree 모두 같은 연한 색 — 진한 색이 알록달록하면 상태 테두리(노랑 · 초록 · 주황)가 안 보인다 (2026-11-29 CEO)
+    const c = hueOf.get(k), m = [1, 3, 5].map(j => { const v = parseInt(c.slice(j, j + 2), 16); return Math.round(v + (255 - v) * .62); });
+    g.forEach((x, j) => out.push({ id: x.id, group: k, first: j === 0, size: g.length, bg: 'rgb(' + m.join(',') + ')', fg: '#111827' }));
   }
   return out;
 }
@@ -1633,7 +1628,7 @@ const folder = p => String(p || '').split(/[\\/]/).filter(Boolean).pop() || '';
 function drawShelf() {
   const byId = new Map(sessions.map(x => [x.id, x]));
   let h = '';
-  for (const o of sessColors(sessions)) {   // 같은 프로젝트끼리 모아 메인 → tree 번호 순, tree 는 같은 색이 점점 연하게
+  for (const o of sessColors(sessions)) {   // 같은 프로젝트끼리 모아 메인 → tree 번호 순, tree 도 같은 색
     const s = byId.get(o.id);
     if (o.first) { const g = folder(s.repo || s.path); h += '<h3 title="' + esc(g) + '">' + esc(g) + '</h3>'; }
     h += '<button class="spine' + (s.busy ? ' busy' : '') + (s.ask ? ' ask' : '') + (cur && s.id === cur.id ? ' cur' : '') + '" data-id="' + s.id + '" style="background:' + o.bg + ';color:' + o.fg + '" title="' + esc(s.title + '\n' + s.path + (s.ask ? '\n🙋 ' + s.ask : '')) + '"><i></i><span>' + esc(s.title || folder(s.path)) + '</span>'
