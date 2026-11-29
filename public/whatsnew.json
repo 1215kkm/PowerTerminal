@@ -441,6 +441,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.104", "date": "2026-11-29",
+      "items": {
+        "en": ["✍️ Phone: while typing, the session name in the Send button is bigger, yellow and keeps blinking."],
+        "ko": ["✍️ 폰: 쓰는 동안 전송 단추의 세션 이름이 더 크고 노란색으로, 계속 깜빡여요."],
+        "ja": ["✍️ スマホ：入力中、送信ボタンのセッション名が大きく黄色になり、点滅し続けます。"],
+        "zh": ["✍️ 手机：输入时发送按钮里的会话名更大、黄色并持续闪烁。"],
+        "es": ["✍️ Móvil: al escribir, el nombre de la sesión en Enviar es más grande, amarillo y parpadea todo el tiempo."],
+        "de": ["✍️ Handy: Beim Tippen ist der Sitzungsname im Senden-Knopf größer, gelb und blinkt durchgehend."],
+        "fr": ["✍️ Téléphone : pendant la saisie, le nom de la session dans Envoyer est plus grand, jaune et clignote en continu."],
+        "pt": ["✍️ Celular: ao digitar, o nome da sessão no botão Enviar fica maior, amarelo e piscando sem parar."],
+        "ru": ["✍️ Телефон: при вводе имя сессии в кнопке отправки крупнее, жёлтое и постоянно мигает."],
+        "hi": ["✍️ फ़ोन: लिखते समय भेजें बटन में सेशन का नाम बड़ा, पीला और लगातार चमकता है।"]
+      }
+    },
+    {
       "v": "1.90.103", "date": "2026-11-29",
       "items": {
         "en": ["🖼 Note mode: image, video, sound and PDF paths outside the session folder can now be tapped too. On phones, images open right there (tap to enlarge).","🎨 Session buttons use darker, calmer colors."],

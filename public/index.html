@@ -1947,11 +1947,13 @@
     /* 📱 요청칸에 쓰는 동안 어느 세션인지 = 전송 단추 안에 제목 (요청칸 위 말풍선은 터미널 글을 가려서 폰에서는 안 띄운다) (2026-11-29 CEO) */
     .quick .qWho { display: none; }
     .quick.typing .qSend, .quick.kb-pin .qSend { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; }
-    .quick.typing .qSend .qsT, .quick.kb-pin .qSend .qsT { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-width: 100%; white-space: normal; overflow-wrap: anywhere; font-size: 17px; font-weight: 800; line-height: 1.25; }
+    .quick.typing .qSend .qsT, .quick.kb-pin .qSend .qsT { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-width: 100%; white-space: normal; overflow-wrap: anywhere; font-size: 25px; font-weight: 900; line-height: 1.15; color: #fde047; text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 10px rgba(0,0,0,.45); }
+    .quick.typing .qSend .qsT.long, .quick.kb-pin .qSend .qsT.long { font-size: 20px; }
+    .quick.typing .qSend, .quick.kb-pin .qSend { min-height: 76px; background: linear-gradient(90deg, #4c1d95, #86198f); }   /* 노란 글자가 도드라지게 바탕을 어둡게 */
     .quick.typing .qSend .qsL, .quick.kb-pin .qSend .qsL { font-size: 12px; opacity: .9; }
-    /* 제목 글자가 깜빡여 눈에 띄게 — 누를 때마다 처음 몇 초만 (계속 깜빡이면 쓰는 동안 거슬린다) (2026-11-23 CEO) */
-    .quick.typing .qSend .qsT { animation: qWhoBlink .7s ease-in-out 5; }
-    @keyframes qWhoBlink { 0%, 100% { opacity: 1; } 50% { opacity: .12; } }
+    /* 제목 글자가 쓰는 동안 계속 크게 깜빡인다 (2026-11-29 CEO 「더 크고 노랑색으로 더 깜빡이고 눈에 띄게」 — 전에는 몇 초만) */
+    .quick.typing .qSend .qsT { animation: qWhoBlink .8s ease-in-out infinite; }
+    @keyframes qWhoBlink { 0%, 60%, 100% { opacity: 1; } 80% { opacity: .1; } }
     /* 📱 화살표는 탭줄에만 — 세션창 위에 그으면 터미널을 가린다 */
     #mmFlow { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 2; display: none; }
     #mmFlow .mmflow { fill: none; stroke: #f472b6; stroke-width: 2; stroke-linecap: round; }
@@ -7318,7 +7320,7 @@ function buildPane(sess, idx) {
       const t = (el.querySelector('.pane-head .title') || {}).textContent || sess.title || '';
       who.innerHTML = '<b>' + esc(t.trim()) + '</b>';   // <b> = 깜빡이는 글자 (폰)
       who.title = t.trim();
-      quick.querySelector('.qSend .qsT').textContent = t.trim();   // 폰: 전송 단추 안
+      const qt = quick.querySelector('.qSend .qsT'); qt.textContent = t.trim(); qt.classList.toggle('long', t.trim().length > 14);   // 폰: 전송 단추 안
       quick.classList.add('typing');
     };
     qInput.addEventListener('focus', () => { showWho(); pinQuick(quick); });   // 폰: 입력 시작 → 입력줄을 화면 하단 고정
