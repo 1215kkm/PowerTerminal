@@ -441,6 +441,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.105", "date": "2026-11-30",
+      "items": {
+        "en": ["🛡 Install: when Windows itself blocks a component (Smart App Control or a company policy), start.bat now says so and what to try, instead of blaming the internet."],
+        "ko": ["🛡 설치: 윈도우 보안(스마트 앱 컨트롤·회사 정책)이 부품을 막으면, 인터넷 문제라고 하지 않고 무엇이 막았는지와 해 볼 방법을 알려 줘요."],
+        "ja": ["🛡 インストール：Windows のセキュリティ（スマート アプリ コントロールや会社のポリシー）が部品を止めたとき、原因と試す方法を表示します。"],
+        "zh": ["🛡 安装：如果 Windows 安全功能（智能应用控制或公司策略）拦截了组件，会说明原因和可尝试的方法。"],
+        "es": ["🛡 Instalación: si Windows bloquea un componente (Smart App Control o política de empresa), ahora lo explica y dice qué probar."],
+        "de": ["🛡 Installation: Blockiert Windows eine Komponente (Smart App Control oder Firmenrichtlinie), wird das nun erklärt – mit Lösungsvorschlägen."],
+        "fr": ["🛡 Installation : si Windows bloque un composant (Smart App Control ou règle d’entreprise), la cause et les solutions sont indiquées."],
+        "pt": ["🛡 Instalação: se o Windows bloquear um componente (Smart App Control ou política da empresa), agora explica e diz o que tentar."],
+        "ru": ["🛡 Установка: если Windows блокирует компонент (Smart App Control или политика компании), теперь указаны причина и что попробовать."],
+        "hi": ["🛡 इंस्टॉल: अगर Windows (Smart App Control या कंपनी नीति) किसी हिस्से को रोके, तो अब कारण और उपाय बताया जाता है।"]
+      }
+    },
+    {
       "v": "1.90.104", "date": "2026-11-29",
       "items": {
         "en": ["✍️ Phone: while typing, the session name in the Send button is bigger, yellow and keeps blinking."],

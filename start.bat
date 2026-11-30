@@ -107,13 +107,35 @@ goto NPMCHECK
 echo [PowerTerminal] Checking components...
 call npm install --no-audit --no-fund --silent >nul 2>nul
 :NPMCHECK
-node -e "require('@homebridge/node-pty-prebuilt-multiarch');require('express')" >nul 2>nul
+node -e "require('@homebridge/node-pty-prebuilt-multiarch');require('express')" >nul 2>"%TEMP%\pt-req.txt"
 if not errorlevel 1 goto NPMOK
 >>"%PTLOG%" echo   components missing after npm install %time%
+rem Windows itself refused to load pty.node (Smart App Control / WDAC) - not a network problem, so say that instead.
+set "PTBLK="
+findstr /i /c:"Application Control policy" "%TEMP%\pt-req.txt" >nul 2>nul && set "PTBLK=1"
+set "NPML="
+for /f "delims=" %%L in ('dir /b /o-n "%LOCALAPPDATA%\npm-cache\_logs\*.log" 2^>nul') do if not defined NPML set "NPML=%%L"
+if defined NPML findstr /i /c:"Application Control policy" "%LOCALAPPDATA%\npm-cache\_logs\%NPML%" >nul 2>nul && set "PTBLK=1"
+if defined PTBLK goto NPMBLOCKED
 echo.
 echo   [!] Some components could not be installed (see the messages above).
 echo       Check the internet connection and run start.bat again.
 echo       If it keeps failing, send this file to the developer:  %PTLOG%
+echo.
+pause
+exit /b
+:NPMBLOCKED
+>>"%PTLOG%" echo   blocked by Windows Application Control %time%
+echo.
+echo   [!] Windows blocked one of the components (pty.node). This is not an internet problem.
+echo       "An Application Control policy has blocked this file" = Smart App Control, or a company / school policy.
+echo.
+echo       1. Try the LTS version of Node.js (22 or 24) from https://nodejs.org , delete the node_modules
+echo          folder next to this file, and run start.bat again. Your Node.js now:
+call node -v
+echo       2. Still blocked? See Windows Security - App and browser control - Smart App Control.
+echo          Turning it off also lets other unsigned apps run, and on some Windows versions it cannot be
+echo          turned back on without resetting Windows. On a company or school PC, ask the administrator.
 echo.
 pause
 exit /b
