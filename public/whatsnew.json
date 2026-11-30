@@ -441,6 +441,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.107", "date": "2026-12-01",
+      "items": {
+        "en": ["🧹 One-shot sessions (installers, watch windows) now close when their command ends, and no longer come back after a restart."],
+        "ko": ["🧹 한 번 쓰는 세션(설치·보기 창)이 명령이 끝나면 저절로 닫히고, PT를 다시 켜도 되살아나지 않아요."],
+        "ja": ["🧹 一回限りのセッション（インストールや表示用）はコマンド終了で閉じ、再起動後も復活しません。"],
+        "zh": ["🧹 一次性会话（安装、查看窗口）在命令结束后自动关闭，重启后也不会再出现。"],
+        "es": ["🧹 Las sesiones de un solo uso se cierran al terminar su comando y no vuelven tras reiniciar."],
+        "de": ["🧹 Einmal-Sitzungen schließen sich nach ihrem Befehl und kommen nach einem Neustart nicht zurück."],
+        "fr": ["🧹 Les sessions à usage unique se ferment à la fin de leur commande et ne reviennent pas après un redémarrage."],
+        "pt": ["🧹 Sessões de uso único fecham ao fim do comando e não voltam após reiniciar."],
+        "ru": ["🧹 Одноразовые сессии закрываются после завершения команды и не возвращаются после перезапуска."],
+        "hi": ["🧹 एक बार वाले सेशन कमांड खत्म होने पर बंद हो जाते हैं और रीस्टार्ट के बाद वापस नहीं आते।"]
+      }
+    },
+    {
       "v": "1.90.106", "date": "2026-11-30",
       "items": {
         "en": ["👤 Accounts: a 🗑 next to account 2, 3… removes it from this PC. Only the saved sign-in is deleted — conversations stay. Works for GPT accounts too."],

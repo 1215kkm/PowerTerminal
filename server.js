@@ -240,6 +240,8 @@ function pairRateOk(ip) {
 const RECENT_FILE = dataFile('recent.json');
 let sessions = [];
 try { sessions = readJson(SESSIONS_FILE); } catch (e) {}
+// 한 번 쓰고 닫히는 임시 세션(autoClose)은 PT 를 다시 켤 때 되살리지 않는다 — 되살리면 그 명령이 처음부터 다시 돌고 계속 쌓였다 (2026-12-01)
+if (Array.isArray(sessions)) sessions = sessions.filter(s => !(s && s.autoClose));
 // 🔁 루틴 엔진이 터미널 출력을 받는 자리 — 엔진은 아래(scheduler 옆)에서 만들어 여기에 꽂는다
 const routineHooks = { observe: null };
 // 🖥 다른 PC 가 보낸 tree 세션을 목록에 넣고 바로 띄운다 (peers.js)
@@ -1602,14 +1604,16 @@ function getPty(sess) {
   if (isClaudeAgent && sess.account > 1) { const d = prepAccount(sess.account); if (d) opts.env.CLAUDE_CONFIG_DIR = d; }
   if (sess.agent === 'codex' && sess.gptAccount > 1) { const d = prepGptAccount(sess.gptAccount); if (d) opts.env.CODEX_HOME = d; }
   let proc;
+  const oneShot = !!(sess.autoClose && sess.agent === 'custom' && sess.cmd);
   try {
     if (IS_WIN) {
+      // 임시 세션(autoClose)은 명령이 끝나면 창도 끝나야 목록에서 치워진다 — -NoExit 가 붙어 있어 한 번도 안 닫혔다 (2026-12-01)
       proc = pty.spawn('powershell.exe',
-        ['-NoExit', '-NoLogo', '-ExecutionPolicy', 'Bypass', '-Command', cmd], opts);
+        [...(oneShot ? [] : ['-NoExit']), '-NoLogo', '-ExecutionPolicy', 'Bypass', '-Command', cmd], opts);
     } else {
       // Mac/Linux: 로그인 셸을 대화형으로 띄우고 명령을 흘려보냄 (명령 끝나도 셸은 유지)
       proc = pty.spawn(pickShell(), ['-l'], opts);
-      if (cmd) setTimeout(() => { try { proc.write(cmd + '\n'); } catch (e) {} }, 400);
+      if (cmd) setTimeout(() => { try { proc.write(cmd + (oneShot ? '\nexit' : '') + '\n'); } catch (e) {} }, 400);
     }
   } catch (e) {
     // 터미널을 못 띄워도 이 세션만 죽고 서버·다른 세션은 살아있게 (예외가 위로 새면 프로세스 종료)
