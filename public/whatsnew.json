@@ -441,6 +441,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.106", "date": "2026-11-30",
+      "items": {
+        "en": ["👤 Accounts: a 🗑 next to account 2, 3… removes it from this PC. Only the saved sign-in is deleted — conversations stay. Works for GPT accounts too."],
+        "ko": ["👤 계정: 계정 2·3… 옆의 🗑로 이 PC에서 뺄 수 있어요. 저장된 로그인 정보만 지우고 대화는 그대로예요. GPT 계정도 돼요."],
+        "ja": ["👤 アカウント：2・3…の横の🗑でこのPCから外せます。保存されたログイン情報だけを削除し、会話は残ります。GPTアカウントも同じです。"],
+        "zh": ["👤 账号：点账号 2、3… 旁的 🗑 可从这台电脑移除。只删除保存的登录信息，对话保留。GPT 账号同样适用。"],
+        "es": ["👤 Cuentas: el 🗑 junto a la cuenta 2, 3… la quita de este PC. Solo se borra el inicio de sesión guardado; las conversaciones se conservan. También con cuentas GPT."],
+        "de": ["👤 Konten: Das 🗑 neben Konto 2, 3… entfernt es von diesem PC. Nur die gespeicherte Anmeldung wird gelöscht, Gespräche bleiben. Auch für GPT-Konten."],
+        "fr": ["👤 Comptes : le 🗑 à côté du compte 2, 3… le retire de ce PC. Seule la connexion enregistrée est supprimée, les conversations restent. Aussi pour GPT."],
+        "pt": ["👤 Contas: o 🗑 ao lado da conta 2, 3… a remove deste PC. Só o login salvo é apagado; as conversas ficam. Vale também para contas GPT."],
+        "ru": ["👤 Аккаунты: 🗑 рядом с аккаунтом 2, 3… убирает его с этого ПК. Удаляется только сохранённый вход, беседы остаются. Работает и для GPT."],
+        "hi": ["👤 खाते: खाता 2, 3… के पास 🗑 उसे इस PC से हटाता है। सिर्फ़ सहेजा लॉगिन मिटता है, बातचीत रहती है। GPT खातों में भी।"]
+      }
+    },
+    {
       "v": "1.90.105", "date": "2026-11-30",
       "items": {
         "en": ["🛡 Install: when Windows itself blocks a component (Smart App Control or a company policy), start.bat now says so and what to try, instead of blaming the internet."],

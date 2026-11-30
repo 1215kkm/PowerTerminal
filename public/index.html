@@ -1308,6 +1308,10 @@
   /* 선택지가 여럿인 창(paneChoice) — 좁은 창에서 버튼이 넘치지 않게 줄바꿈, 긴 설명은 상자 안에서 스크롤 */
   .pane-confirm .pc-box { max-height: calc(100% - 24px); overflow-y: auto; }
   .pane-confirm .pc-btns { flex-wrap: wrap; }
+  .pane-confirm .pc-row { display: flex; gap: 6px; max-width: 100%; min-width: 0; } .pane-confirm .pc-row > :first-child { min-width: 0; overflow-wrap: anywhere; }
+  .pane-confirm .pc-btns button.pc-trash { flex: 0 0 auto; min-width: 40px; padding: 7px 8px; font-size: 16px; background: #374151; color: #fff; border: 1px solid #4b5563; } .pane-confirm .pc-btns button.pc-trash:hover { background: #7f1d1d; border-color: #ef4444; }
+  .pane-confirm .pc-btns button.pc-del { background: #dc2626; color: #fff; border: 0; font-weight: 700; } .pane-confirm .pc-btns button.pc-del:hover { background: #b91c1c; }
+  @media (pointer: coarse) { .pane-confirm .pc-row button { min-height: 44px; } .pane-confirm .pc-btns button.pc-trash { min-width: 46px; } }
   .pane-confirm .pc-btns button:disabled { opacity: .5; cursor: default; }
   .pane-confirm .pc-box.pc-wide { width: min(760px, 94%); max-width: none; }
   .pane-confirm .br-rules { display: block; width: 100%; box-sizing: border-box; height: min(46vh, 420px); margin-top: 10px; padding: 10px;
@@ -2861,6 +2865,7 @@ const I18N_MORE = {
     accTreeAsk: "Which account should the new tree use? Picking an account continues the current conversation",
     accN: "Account {n}", accNoLogin: "not signed in yet", accCont: "continue this conversation", accFresh: "New conversation (same account)", accNew: "Add an account",
     accStale: "This account's sign-in expired because Claude hasn't run on it for a while — showing the last values", accNoUsage: "checking usage…",
+    accDel: "Remove this account from this PC", accDelYes: "Remove", accDelOk: "OK", accDelAsk: "Remove {a} from this PC?\n\nOnly the sign-in saved on this PC is deleted. Conversations and your subscription stay. To use it again, add an account and sign in.", accDelDone: "Removed {a}", accDelUse: "Sessions are using {a}. Switch them to another account first:",
     accMade: "Account {n} created — sign in with that account on the Claude login screen in the terminal",
     afLbl: "Auto-free", afT: "🧹 Auto-free memory — when this session has been idle for 10+ minutes and uses 1.5GB+ (or 700MB+ while the PC is 85%+ full), PT restarts it to free memory. The conversation carries on; dev servers it started stop too. Click to turn on/off",
     afDone: "🧹 {t}: restarted to free {mb} of memory — the conversation carries on", afLast: "Last freed: {when} ({mb})",
@@ -3050,6 +3055,7 @@ const I18N_MORE = {
     accTreeAsk: "새 트리를 어느 계정으로 열까요? 계정을 고르면 지금 대화를 이어서 시작합니다",
     accN: "계정 {n}", accNoLogin: "아직 로그인 안 함", accCont: "대화 이어서", accFresh: "새 대화로 (지금 계정)", accNew: "새 계정 추가",
     accStale: "이 계정으로 Claude 를 한동안 안 띄워 로그인 정보가 만료됐어요 — 마지막으로 받은 값입니다", accNoUsage: "사용량 확인 중…",
+    accDel: "이 PC에서 계정 빼기", accDelYes: "빼기", accDelOk: "확인", accDelAsk: "{a} 을(를) 이 PC에서 뺄까요?\n\n이 PC에 저장된 로그인 정보만 지워요. 대화 기록과 구독은 그대로예요. 다시 쓰려면 계정을 추가해 로그인하면 됩니다.", accDelDone: "{a} 을(를) 뺐어요", accDelUse: "{a} 을(를) 쓰는 세션이 있어요. 먼저 다른 계정으로 바꿔 주세요:",
     accMade: "계정 {n}을 만들었어요 — 터미널에 뜨는 Claude 로그인 화면에서 그 계정으로 로그인하세요",
     afLbl: "자동 비우기", afT: "🧹 메모리 자동 비우기 — 이 세션이 일을 끝내고 10분 넘게 쉬는 중에 1.5GB 이상 쓰면(컴퓨터 메모리가 85% 넘게 찼으면 700MB 이상) PT 가 다시 띄워 메모리를 비웁니다. 대화는 이어지고, 이 세션이 띄운 개발 서버는 같이 꺼집니다. 눌러서 켜고 끄기",
     afDone: "🧹 {t}: 메모리 {mb}를 비우려고 다시 띄웠습니다 — 대화는 이어집니다", afLast: "마지막으로 비운 때: {when} ({mb})",
@@ -12145,12 +12151,23 @@ async function pickAccount(el, title, cur, tree, kind) {
   const gpt = kind === 'gpt', list = await loadAccounts(true, kind);
   const lab = a => '👤 ' + ((gpt ? T.gaccN : T.accN) || 'Account {n}').replace('{n}', a.n) + ' · ' + (a.email || (a.loggedIn ? '' : (T.accNoLogin || 'not signed in yet')))
     + (tree ? ' — ' + (T.accCont || 'continue this conversation') : '');
-  const choices = list.map(a => [String(a.n), lab(a)]);
+  const choices = list.map(a => [String(a.n), lab(a), '', a.n > 1 ? { v: '__del__' + a.n, title: T.accDel || 'Remove this account' } : null]);
   if (tree) choices.push(['fresh', '🌿 ' + (T.accFresh || 'New conversation (same account)')]);
   choices.push(['__new__', '＋ ' + (T.accNew || 'Add an account'), 'pc-no']);
   const pick = await paneChoice(el, title, choices, cur ? String(cur) : null);
   if (pick === null || pick === undefined) return null;
   if (pick === 'fresh') return 'fresh';
+  if (pick.startsWith('__del__')) {   // 🗑 계정 빼기 — 끝나면 고르는 창으로 돌아온다
+    const n = parseInt(pick.slice(7), 10), a = list.find(x => x.n === n) || {}, name = ((gpt ? T.gaccN : T.accN) || 'Account {n}').replace('{n}', n) + (a.email ? ' · ' + a.email : '');
+    const yes = await paneChoice(el, (T.accDelAsk || 'Remove {a} from this PC?\n\nOnly the sign-in saved on this PC is deleted. Conversations and your subscription stay. To use it again, add an account and sign in.').replace('{a}', name), [['yes', '🗑 ' + (T.accDelYes || 'Remove'), 'pc-del']]);
+    if (yes === 'yes') {
+      const r = await api('POST', '/api/accounts/remove', gpt ? { kind: 'gpt', n } : { n });
+      if (r && r.ok) { ACCS[gpt ? 'gpt' : 'claude'] = r.list; flashToast((T.accDelDone || 'Removed {a}').replace('{a}', name)); refreshUsage(); }
+      else if (r && r.inUse) await paneChoice(el, (T.accDelUse || 'Sessions are using {a}. Switch them to another account first:').replace('{a}', name) + '\n\n' + r.inUse.map(x => '• ' + x).join('\n'), [], null, T.accDelOk || 'OK');
+      else flashToast((r && r.error) || 'failed');
+    }
+    return pickAccount(el, title, cur, tree, kind);
+  }
   if (pick === '__new__') {
     const r = await api('POST', '/api/accounts', gpt ? { kind: 'gpt' } : {});
     if (!r || !r.n) { flashToast((r && r.error) || 'failed'); return null; }
@@ -15968,7 +15985,12 @@ function paneChoice(paneEl, msg, choices, cur, cancelLabel) {
     };
     add('pc-no', cancelLabel || T.cancel || 'Cancel', null);
     // 지금 값은 ✓ 로만 표시하고 누를 수는 있게 둔다 — 일반창은 다시 눌러야 계정 창을 바꿀 수 있다
-    choices.forEach(([v, label, cls]) => add(cls || (v ? 'pc-yes' : 'pc-no'), label + (v && v === cur ? ' ✓' : ''), v));
+    choices.forEach(([v, label, cls, del]) => {
+      const b = add(cls || (v ? 'pc-yes' : 'pc-no'), label + (v && v === cur ? ' ✓' : ''), v);
+      if (!del) return;                                             // 그 줄 오른쪽에 작은 🗑 (계정 빼기)
+      const row = document.createElement('div'); row.className = 'pc-row'; b.replaceWith(row); row.appendChild(b);
+      const d = add('pc-trash', '🗑', del.v); d.title = del.title; d.setAttribute('aria-label', del.title + ' — ' + label); row.appendChild(d);
+    });
     ov.addEventListener('click', e => { if (e.target === ov) done(null); });
     paneEl.appendChild(ov);
   });

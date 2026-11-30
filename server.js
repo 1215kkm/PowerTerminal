@@ -3939,6 +3939,26 @@ app.post('/api/accounts', (req, res) => {
   accounts.push(n); accounts.sort((a, b) => a - b); saveAccounts(); usageCache.t = 0;
   res.json({ n, list: [1].concat(accounts).map(accInfo) });
 });
+/* 🗑 계정 빼기 (2026-11-30 CEO) — 목록에서 빼고 이 PC 의 로그인 정보만 지운다.
+   계정 폴더의 projects·skills… 는 계정 1 폴더로 이어진 연결이라 폴더째 지우면 모두의 대화가 사라질 수 있다 → 폴더는 절대 지우지 않는다.
+   계정 1 과, 저장된 세션이 쓰는 계정은 뺄 수 없다. */
+app.post('/api/accounts/remove', (req, res) => {
+  if (req.ptGuest) return res.status(403).json({ error: 'owner only' });   // 연결된 다른 PC 는 못 뺀다
+  const gpt = (req.body && req.body.kind) === 'gpt', n = Number(req.body && req.body.n);
+  const list = gpt ? gptAccounts : accounts;
+  if (!Number.isInteger(n) || n < 2 || !list.includes(n)) return res.status(400).json({ error: 'no account ' + n });
+  const used = sessions.filter(s => gpt ? (s.gptAccount === n && s.agent === 'codex') : (s.account === n && (s.agent || 'claude') === 'claude'));
+  if (used.length) return res.json({ inUse: used.map(s => s.title || s.path) });
+  const dir = gpt ? gptAccDir(n) : accDir(n);
+  const cred = path.join(dir, gpt ? 'auth.json' : '.credentials.json');
+  try { fs.unlinkSync(cred); } catch (e) { if (e.code !== 'ENOENT') return res.status(500).json({ error: String(e.message || e).slice(0, 200) }); }   // 못 지우면 목록에도 남긴다
+  if (!gpt) { try { const cj = path.join(dir, '.claude.json'), j = readJson(cj); if (j.oauthAccount) { delete j.oauthAccount; fs.writeFileSync(cj, JSON.stringify(j, null, 2)); } } catch (e) {} }
+  for (const s of sessions) { if (gpt) { if (s.gptAccount === n) delete s.gptAccount; } else if (s.account === n) delete s.account; }   // 다른 AI 로 바꾼 세션에 남은 번호
+  saveSessions();
+  if (gpt) { gptAccounts = gptAccounts.filter(x => x !== n); saveGptAccounts(); }
+  else { accounts = accounts.filter(x => x !== n); saveAccounts(); delete accUsageLast[n]; usageCache.t = 0; }
+  res.json({ ok: true, list: [1].concat(gpt ? gptAccounts : accounts).map(gpt ? gptAccInfo : accInfo) });
+});
 
 app.post('/api/sessions', async (req, res) => {
   let { path: dir, title, agent, cmd, model, effort } = req.body;
