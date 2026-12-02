@@ -441,6 +441,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.108", "date": "2026-12-02",
+      "items": {
+        "en": ["✍ Typing a long request no longer hides some of the choices in the terminal — the terminal keeps its size while the request box grows.", "👆👆 On phones, scrolling a session briefly shows \"Double-tap for full screen\"."],
+        "ko": ["✍ 요청칸에 길게 써도 터미널의 선택지 일부가 사라지지 않아요 — 요청칸이 커지는 동안 터미널 크기를 그대로 둡니다.", "👆👆 폰에서 세션창을 쓸어 넘기면 「두 번 터치하면 전체화면」이 잠깐 떠요."],
+        "ja": ["✍ 長い依頼を書いてもターミナルの選択肢の一部が消えなくなりました。入力欄が広がる間はターミナルの大きさを保ちます。", "👆👆 スマホでセッションをスクロールすると「2回タップで全画面」が少し表示されます。"],
+        "zh": ["✍ 输入长请求时终端里的选项不再部分消失——输入框变大期间终端保持原尺寸。", "👆👆 在手机上滑动会话时会短暂提示“双击全屏”。"],
+        "es": ["✍ Escribir una petición larga ya no oculta parte de las opciones del terminal: el terminal mantiene su tamaño mientras crece el cuadro.", "👆👆 En el móvil, al desplazar una sesión aparece brevemente \"Toca dos veces para pantalla completa\"."],
+        "de": ["✍ Lange Anfragen blenden keine Auswahlpunkte im Terminal mehr aus — das Terminal behält seine Größe, während das Eingabefeld wächst.", "👆👆 Auf dem Handy erscheint beim Scrollen einer Sitzung kurz „Doppeltippen für Vollbild“."],
+        "fr": ["✍ Écrire une longue demande ne masque plus une partie des choix du terminal : le terminal garde sa taille pendant que la zone grandit.", "👆👆 Sur téléphone, faire défiler une session affiche brièvement « Toucher deux fois pour le plein écran »."],
+        "pt": ["✍ Escrever um pedido longo não esconde mais parte das opções no terminal — o terminal mantém o tamanho enquanto a caixa cresce.", "👆👆 No celular, rolar uma sessão mostra rapidamente \"Toque duas vezes para tela cheia\"."],
+        "ru": ["✍ Длинный запрос больше не скрывает часть вариантов в терминале — пока поле растёт, размер терминала не меняется.", "👆👆 На телефоне при прокрутке сессии ненадолго появляется «Дважды коснитесь — во весь экран»."],
+        "hi": ["✍ लंबा अनुरोध लिखने पर अब टर्मिनल के कुछ विकल्प गायब नहीं होते — अनुरोध बॉक्स बढ़ने पर टर्मिनल का आकार वही रहता है।", "👆👆 फ़ोन पर सेशन स्क्रॉल करने पर थोड़ी देर \"पूरी स्क्रीन के लिए दो बार टैप करें\" दिखता है।"]
+      }
+    },
+    {
       "v": "1.90.107", "date": "2026-12-01",
       "items": {
         "en": ["🧹 One-shot sessions (installers, watch windows) now close when their command ends, and no longer come back after a restart."],

@@ -481,6 +481,8 @@
      .pane 의 overflow:hidden 에 아래쪽(입력줄·전송 버튼)이 잘려 안 보였다. */
   .pane-body { flex: 1 1 auto; position: relative; min-height: 0; }
   .term { position: absolute; inset: 0; padding: 4px; }
+  /* 요청칸이 커진 동안: 터미널 크기는 그대로, 아래쪽(선택지·입력줄)에 붙이고 윗부분만 가림 */
+  .pane-body.qFreeze { overflow: hidden; } .pane-body.qFreeze > .term { top: auto; bottom: 0; }
   /* 터미널 스크롤바 — 기본 오버레이라 막대(thumb)가 안 보이던 문제: 항상 보이게 명시 */
   .xterm-viewport::-webkit-scrollbar { width: 12px; }
   .xterm-viewport::-webkit-scrollbar-track { background: #1e2833; }
@@ -2701,7 +2703,7 @@ const I18N = {
     mindColorT:'색상 바꾸기', mindColorReset:'기본',
     mtTodo:'할 일', mtDone:'한 일', mtPh:'할 일 입력 후 Enter', mtAddT:'추가', mtDoneBtn:'완료', mtRestore:'할 일로 되돌리기', mtEmpty:'할 일을 추가해보세요', mtEditT:'클릭해서 수정',
     mindInsertT:'누르면 이 사이에 가지를 끼워 넣습니다 (상위 가지 추가)',
-    bareHint:'한 번 터치: 요청칸 · 두 번 터치: 원래대로', selBtn:'글자 선택', selCopy:'복사', selHint:'글자를 터치하면 그 낱말이 골라져요 · 양끝 손잡이를 끌어 넓히세요',bookPaneT:'책 모드 — 이 세션을 책처럼 읽는 창을 따로 띄웁니다', reopenNone:'다시 열 닫은 세션이 없습니다',
+    bareHint:'한 번 터치: 요청칸 · 두 번 터치: 원래대로', bareTip:'두 번 터치하면 전체화면', selBtn:'글자 선택', selCopy:'복사', selHint:'글자를 터치하면 그 낱말이 골라져요 · 양끝 손잡이를 끌어 넓히세요',bookPaneT:'책 모드 — 이 세션을 책처럼 읽는 창을 따로 띄웁니다', reopenNone:'다시 열 닫은 세션이 없습니다',
     mindDropQ:'「{a}」를 「{p}」와 「{c}」 사이에 넣을까요?', mindDropMove:'이동', mindDropCopy:'복사',
     mindSt0:'생각중', mindSt1:'제작시작', mindSt2:'제작중', mindSt3:'마무리중', mindSt4:'곧 끝남', mindSt5:'완료',
     mindMemoT:'가지 메모', mindMemoPh:'이 가지 작성자에게 남길 메모…', mindProgT:'드래그해서 진행률 설정',
@@ -6410,7 +6412,11 @@ function buildPane(sess, idx) {
       dt.t0 = performance.now(); dt.x0 = e.touches[0].clientX; dt.y0 = e.touches[0].clientY; dt.moved = false;
     }, { passive: true });
     body.addEventListener('touchmove', e => {
-      const t = e.touches[0]; if (t && Math.hypot(t.clientX - dt.x0, t.clientY - dt.y0) > 10) dt.moved = true;
+      const t = e.touches[0]; if (!t || dt.moved) return;
+      if (Math.hypot(t.clientX - dt.x0, t.clientY - dt.y0) > 10) {
+        dt.moved = true;
+        if (Math.abs(t.clientY - dt.y0) > Math.abs(t.clientX - dt.x0) && !el.classList.contains('bare') && !tsel.on) showBareTip(body);
+      }
     }, { passive: true });
     let oneTap = null;   // 전체창에서 한 번 터치 — 두 번째 터치가 안 오면 그때 요청칸을 켜고 끈다
     body.addEventListener('touchend', e => {
@@ -6422,6 +6428,7 @@ function buildPane(sess, idx) {
       if (dt.lastT && now - dt.lastT < 380 && Math.hypot(dt.x0 - dt.lastX, dt.y0 - dt.lastY) < 40) {
         dt.lastT = 0; clearTimeout(oneTap); oneTap = null;
         if (e.cancelable) e.preventDefault();
+        if (!el.classList.contains('bare')) bareTipUsed();
         toggleBare(el);
       } else {
         dt.lastT = now; dt.lastX = dt.x0; dt.lastY = dt.y0;
@@ -6772,11 +6779,27 @@ function buildPane(sess, idx) {
     if (!document.hidden && ws.readyState !== 1 && !closedByUser) connect();
   });
 
+  /* ✍ 요청칸에 길게 써서 칸이 위로 커지면 터미널 칸이 줄어든다. 그때마다 터미널 줄 수를 줄여 보내면
+     Claude 가 고르기 목록을 다시 그리며 보이는 선택지 수를 줄여 버려 일부가 사라졌다(2026-12-02 CEO).
+     → 요청칸 때문에 줄어든 동안은 줄 수를 그대로 두고 터미널을 아래쪽에 붙여 윗부분만 가린다. 보내서 칸이 줄면 원래대로. */
+  const bodyEl = el.querySelector('.pane-body'), termEl = el.querySelector('.term');
+  let lastFitH = 0, lastFitW = 0, qFrozen = false;
+  const qGrown = () => {
+    const q = el.querySelector('.quick textarea'); if (!q || !q.offsetHeight) return false;
+    return q.offsetHeight > (parseFloat(q.style.minHeight) || 0) + 6;
+  };
   function sendResize() {
+    const h = bodyEl.clientHeight, w = bodyEl.clientWidth;
+    if (h > 0 && lastFitH && h < lastFitH && w === lastFitW && qGrown()) {
+      if (!qFrozen) { qFrozen = true; bodyEl.classList.add('qFreeze'); termEl.style.height = lastFitH + 'px'; }
+      return;
+    }
+    if (qFrozen) { qFrozen = false; bodyEl.classList.remove('qFreeze'); termEl.style.height = ''; }
     fit.fit();
+    if (h > 0) { lastFitH = h; lastFitW = w; }
     if (ws.readyState === 1) ws.send(JSON.stringify({ type: 'resize', cols: term.cols, rows: term.rows }));
   }
-  new ResizeObserver(() => sendResize()).observe(el.querySelector('.pane-body'));
+  new ResizeObserver(() => sendResize()).observe(bodyEl);
 
   // 폴더 경로 클릭 → OS 파일 관리자로 그 폴더 열기
   const folderEl = el.querySelector('.folder');
@@ -14617,6 +14640,20 @@ function toggleBare(el) {
   }
   [60, 260, 700].forEach(t => setTimeout(refitAll, t));
 }
+/* 👆👆 폰에서 세션창을 쓸어 넘길 때 「두 번 터치하면 전체화면」 을 잠깐 알려 준다 (2026-12-02 CEO).
+   매번 뜨면 거슬리니 한 번 뜨면 1분은 쉬고, 두 번 터치로 실제로 3번 써 봤으면 더는 안 띄운다. */
+let _bareTipAt = 0;
+function showBareTip(body) {
+  const now = Date.now(); if (now - _bareTipAt < 60000) return;
+  try { if (+(localStorage.getItem('pt_bareTipUsed') || 0) >= 3) return; } catch (e) {}
+  if (document.querySelector('.bareHint')) return;
+  _bareTipAt = now;
+  const h = document.createElement('div'); h.className = 'bareHint'; h.textContent = '👆👆 ' + (T.bareTip || 'Double-tap for full screen');
+  try { const r = body.getBoundingClientRect(), y = Math.min(r.bottom, innerHeight) - 56; if (y > Math.max(r.top, 0) + 40) { h.style.top = y + 'px'; h.style.bottom = 'auto'; } } catch (err) {}   // 요청칸·전송 단추가 아니라 쓸어 넘긴 터미널 위에
+  document.body.appendChild(h);
+  setTimeout(() => { h.style.opacity = '0'; }, 1800); setTimeout(() => h.remove(), 2300);
+}
+function bareTipUsed() { try { localStorage.setItem('pt_bareTipUsed', String(+(localStorage.getItem('pt_bareTipUsed') || 0) + 1)); } catch (e) {} }
 function closeZoom() {
   document.querySelectorAll('.pane.bare').forEach(x => { x.classList.remove('bare'); if (x._onBare) x._onBare(false); });
   const modal = document.getElementById('zoomModal');
