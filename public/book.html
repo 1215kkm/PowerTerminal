@@ -1797,7 +1797,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { lo
 // ── sending a request: same route as the main screen's quick input (recorded in the request log, then typed into the terminal)
 const inp = $('inp');
 inp.addEventListener('input', () => { inp.style.height = ''; inp.style.height = Math.min(askForm.closest('.pg') ? 120 : 160, inp.scrollHeight + 2) + 'px'; });
-inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); askForm.requestSubmit(); } });
+// 📱 터치 기기는 자판 엔터 = 줄바꿈, 보내기는 [보내기] 단추로만 (2026-12-05 CEO — 본 화면 요청칸과 같게)
+const ENTER_NL = matchMedia('(pointer: coarse)').matches; if (ENTER_NL) inp.setAttribute('enterkeyhint', 'enter');
+inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !ENTER_NL) { e.preventDefault(); askForm.requestSubmit(); } });
 // 그림 붙여넣기 — 본 화면 요청창처럼 세션 폴더(.pt-images)에 올리고, 그 파일 경로를 글에 넣는다(AI 가 경로로 그림을 읽는다)
 let upN = 0, upPh = '';
 inp.addEventListener('paste', e => {

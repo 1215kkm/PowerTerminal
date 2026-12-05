@@ -441,6 +441,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.110", "date": "2026-12-05",
+      "items": {
+        "en": ["📱 On phones and tablets, the keyboard Enter key now adds a new line in request boxes; requests are sent only with the Send button (on PC, Enter still sends)."],
+        "ko": ["📱 폰 · 태블릿에서는 요청칸에서 자판 엔터를 누르면 줄바꿈만 돼요. 요청은 [전송] 단추로만 보내요(PC는 지금처럼 엔터로 전송)."],
+        "ja": ["📱 スマホ・タブレットでは依頼欄のEnterは改行だけになり、送信は[送信]ボタンだけです（PCは従来どおりEnterで送信）。"],
+        "zh": ["📱 手机和平板上，请求框里按回车只换行，只有点[发送]按钮才会发送（电脑上回车仍然发送）。"],
+        "es": ["📱 En móviles y tabletas, Intro en el cuadro de petición solo añade una línea; se envía solo con el botón Enviar (en PC, Intro sigue enviando)."],
+        "de": ["📱 Auf Handy und Tablet fügt Enter im Anfragefeld nur eine neue Zeile ein; gesendet wird nur mit dem Senden-Knopf (am PC sendet Enter weiterhin)."],
+        "fr": ["📱 Sur téléphone et tablette, Entrée ajoute seulement une ligne dans la zone de demande ; l’envoi se fait uniquement avec le bouton Envoyer (sur PC, Entrée envoie toujours)."],
+        "pt": ["📱 No celular e tablet, Enter na caixa de pedido só quebra a linha; o envio é só pelo botão Enviar (no PC, Enter continua enviando)."],
+        "ru": ["📱 На телефоне и планшете Enter в поле запроса только переносит строку; отправка — только кнопкой «Отправить» (на ПК Enter по-прежнему отправляет)."],
+        "hi": ["📱 फ़ोन और टैबलेट पर अनुरोध बॉक्स में Enter अब सिर्फ़ नई पंक्ति जोड़ता है; भेजना सिर्फ़ भेजें बटन से होता है (PC पर Enter पहले की तरह भेजता है)।"]
+      }
+    },
+    {
       "v": "1.90.109", "date": "2026-12-05",
       "items": {
         "en": ["📖 Note mode: with large text, request boxes, tables, code and long contents lines that are taller than a page now scroll inside instead of being cut off.", "👆👆 Note mode on phones: opening a book briefly shows \"Double-tap for full screen\"."],
