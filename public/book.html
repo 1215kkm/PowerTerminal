@@ -109,6 +109,14 @@
   .a hr { border:none; border-top:1px solid #e3dfd2; margin:12px 0; }
   .a a { color:#2f5be0; word-break:break-all; } .q a { color: var(--link, #2f5be0); word-break: break-all; } .a a, .q a { overflow-wrap: anywhere; text-decoration: underline; }
   .a .tw { overflow-x:auto; margin:0 0 10px; }
+  /* 글자를 키우면 요청 상자 · 표 · 코드 · 차례의 긴 요청이 한 쪽보다 길어진다. 이런 상자는 다음 쪽으로 나뉘지 않아 아래가 잘리고
+     스크롤도 안 됐다(2026-12-05 사용자). → 한 쪽 높이(--colh, layout() 이 잼)를 넘지 않게 하고 상자 안에서 스크롤. 원고 내보내기에는 .clip 이 없어 해당 없음 */
+  .clip { container-type: size; }   /* 100cqh = 이 쪽의 실제 높이 (--colh 는 cqh 를 모르는 옛 브라우저용) */
+  .clip > .flow .q { max-height: calc(var(--colh, 100vh) * .6); max-height: 60cqh; }
+  .clip > .flow .a .tw { max-height: calc(var(--colh, 100vh) - 14px); max-height: calc(100cqh - 14px); overflow: auto; overscroll-behavior: contain; }
+  .clip > .flow .a pre { max-height: min(55vh, calc(var(--colh, 100vh) - 14px)); max-height: min(55vh, calc(100cqh - 14px)); }
+  .clip > .flow .a img.fimg { max-height: min(60vh, calc(var(--colh, 100vh) - 14px)); max-height: min(60vh, calc(100cqh - 14px)); }
+  .clip > .flow .tocit.full span { display: block; max-height: calc(var(--colh, 100vh) - 30px); max-height: calc(100cqh - 30px); overflow-y: auto; overscroll-behavior: contain; }
   .a table { border-collapse:collapse; font:12.5px/1.5 var(--ui); min-width:60%; }
   .a th, .a td { border:1px solid #ddd8c9; padding:4px 8px; text-align:left; vertical-align:top; }
   .a th { background:#f3f0e7; } .a tr { break-inside:avoid; }
@@ -885,6 +893,7 @@ function layout(keep) {
   $('book').classList.toggle('flip', fl);
   if (fl) return buildFlip(keep);
   if (pf) dropFlip();
+  flow.style.setProperty('--colh', flow.parentNode.clientHeight + 'px');   // 한 쪽 높이 — 이보다 긴 상자는 CSS 가 안에서 스크롤하게 줄인다
   const m = metrics();
   const cols = Math.max(1, Math.round((flow.scrollWidth + m.gap) / (m.colW + m.gap)));
   const wasLast = page >= pages - 1;
@@ -902,6 +911,7 @@ function layout(keep) {
 }
 const colOf = el => { const m = metrics(); return Math.round(el.offsetLeft / (m.colW + m.gap)); };
 function go(p, instant) {
+  if (!instant && window.fullTipOff) fullTipOff();   // 쪽을 넘기면 「두 번 터치하면 전체화면」 안내는 내린다
   if (pf) { const n = pf.getPageCount(), k = Math.max(0, Math.min(n - 2, p * 2)); if (instant || !flipAnim()) pf.turnToPage(k); else { sheets = Math.min(6, Math.max(1, Math.abs(k - pf.getCurrentPageIndex()) / 2)); pf.flip(k); } return flipUi(); }
   killLeaf();
   const to = Math.max(0, Math.min(pages - 1, p)), from = page;
@@ -1278,10 +1288,16 @@ $('book').addEventListener('wheel', e => {
     for (const dy of [14, 40, 80, 140]) { const e = document.elementFromPoint(r.left + parseFloat(cs.paddingLeft) + 24, r.top + parseFloat(cs.paddingTop) + dy); if (e && e !== flow && flow.contains(e) && e.getClientRects()[0] && e.getClientRects()[0].left >= r.left - 2) return e; }
     return null; };
   const colAt = el => { const m = metrics(); return Math.round((el.getBoundingClientRect().left - flow.getBoundingClientRect().left) / (m.colW + m.gap)); };
+  /* 책을 펴면(넘기기 전) 「두 번 터치하면 전체화면」을 잠깐 알려 준다 — 쪽을 넘기면 바로 사라지고, 실제로 3번 써 봤으면 더는 안 띄운다 (2026-12-05 CEO) */
+  const tipN = () => +(LSget('pt_book_fullTip', '0')) || 0;
+  window.fullTip = () => { if (!isPhone() || document.body.classList.contains('full') || tipN() >= 3) return;
+    hint.textContent = '👆👆 ' + (KO ? '두 번 터치하면 전체화면' : 'Double-tap for full screen'); hint.classList.add('on'); clearTimeout(ht); ht = setTimeout(() => hint.classList.remove('on'), 4000); };
+  window.fullTipOff = () => { if (!document.body.classList.contains('full') && hint.classList.contains('on')) { clearTimeout(ht); hint.classList.remove('on'); } };
   window.toggleFull = on => {
     killLeaf();
     on = on === undefined ? !document.body.classList.contains('full') : on;
     if (on === document.body.classList.contains('full')) return;
+    if (on) LSset('pt_book_fullTip', String(tipN() + 1));
     const w = where(), was = page;
     document.body.classList.toggle('full', on);
     flow.style.transition = 'none'; layout(true);
@@ -1732,7 +1748,7 @@ async function openBook(id) {
   apply(r); cur._loaded = true;
   liveFrom = turns.length ? turns[turns.length - 1].i : 0;
   render(true); await restorePos(id);
-  if (cur && cur.id === id) cur._ready = true;
+  if (cur && cur.id === id) { cur._ready = true; if (window.fullTip) fullTip(); }
 }
 async function loadEarlier() {
   const id = cur.id, r = await api('GET', '/api/sessions/' + id + '/book?last=30&before=' + start);

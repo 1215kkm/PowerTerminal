@@ -441,6 +441,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.109", "date": "2026-12-05",
+      "items": {
+        "en": ["📖 Note mode: with large text, request boxes, tables, code and long contents lines that are taller than a page now scroll inside instead of being cut off.", "👆👆 Note mode on phones: opening a book briefly shows \"Double-tap for full screen\"."],
+        "ko": ["📖 노트 모드: 글자를 키워 요청 상자 · 표 · 코드 · 차례의 긴 줄이 한 쪽보다 길어지면, 잘리지 않고 그 안에서 스크롤돼요.", "👆👆 폰 노트 모드: 책을 펴면 「두 번 터치하면 전체화면」이 잠깐 떠요."],
+        "ja": ["📖 ノートモード：文字を大きくして依頼欄・表・コード・目次の長い行が1ページより長くなっても、切れずに中でスクロールできます。", "👆👆 スマホのノートモード：本を開くと「2回タップで全画面」が少し表示されます。"],
+        "zh": ["📖 笔记模式：放大字体后，比一页还长的请求框、表格、代码和目录长行不再被截断，可在框内滚动。", "👆👆 手机笔记模式：打开书时会短暂提示“双击全屏”。"],
+        "es": ["📖 Modo nota: con letra grande, los cuadros de petición, tablas, código y líneas largas del índice más altos que una página ahora se desplazan dentro en vez de cortarse.", "👆👆 Modo nota en el móvil: al abrir un libro aparece brevemente \"Toca dos veces para pantalla completa\"."],
+        "de": ["📖 Notizmodus: Bei großer Schrift werden Anfragekästen, Tabellen, Code und lange Inhaltszeilen, die höher als eine Seite sind, nicht mehr abgeschnitten, sondern scrollen innen.", "👆👆 Notizmodus auf dem Handy: Beim Öffnen eines Buchs erscheint kurz „Doppeltippen für Vollbild“."],
+        "fr": ["📖 Mode note : en grand texte, les demandes, tableaux, codes et longues lignes du sommaire plus hauts qu’une page défilent à l’intérieur au lieu d’être coupés.", "👆👆 Mode note sur téléphone : ouvrir un livre affiche brièvement « Toucher deux fois pour le plein écran »."],
+        "pt": ["📖 Modo nota: com letra grande, caixas de pedido, tabelas, código e linhas longas do sumário maiores que uma página agora rolam por dentro em vez de serem cortados.", "👆👆 Modo nota no celular: ao abrir um livro aparece rapidamente \"Toque duas vezes para tela cheia\"."],
+        "ru": ["📖 Режим заметок: при крупном шрифте блоки запроса, таблицы, код и длинные строки оглавления выше страницы больше не обрезаются, а прокручиваются внутри.", "👆👆 Режим заметок на телефоне: при открытии книги ненадолго появляется «Дважды коснитесь — во весь экран»."],
+        "hi": ["📖 नोट मोड: बड़े अक्षरों में पेज से लंबे अनुरोध बॉक्स, टेबल, कोड और सूची की लंबी पंक्तियाँ अब कटती नहीं, अंदर स्क्रॉल होती हैं।", "👆👆 फ़ोन पर नोट मोड: किताब खोलने पर थोड़ी देर \"पूरी स्क्रीन के लिए दो बार टैप करें\" दिखता है।"]
+      }
+    },
+    {
       "v": "1.90.108", "date": "2026-12-02",
       "items": {
         "en": ["✍ Typing a long request no longer hides some of the choices in the terminal — the terminal keeps its size while the request box grows.", "👆👆 On phones, scrolling a session briefly shows \"Double-tap for full screen\"."],
