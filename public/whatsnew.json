@@ -441,6 +441,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.111", "date": "2026-12-06",
+      "items": {
+        "en": ["⏳ The session buttons at the top right now show a dashed yellow outline while a session's background work (shells, agents) is still running, like the session window does."],
+        "ko": ["⏳ 오른쪽 위 세션 단추에도 「뒤에서 실행 중」(AI가 맡겨 둔 셸 · 에이전트가 도는 중)이 세션창처럼 노란 점선으로 보여요."],
+        "ja": ["⏳ 右上のセッションボタンにも、裏で作業（シェル・エージェント）が動いている間は黄色の点線が出ます。"],
+        "zh": ["⏳ 右上角的会话按钮在后台任务（命令行、代理）运行时也会像会话窗口一样显示黄色虚线框。"],
+        "es": ["⏳ Los botones de sesión arriba a la derecha muestran un contorno amarillo punteado mientras el trabajo en segundo plano sigue corriendo."],
+        "de": ["⏳ Die Sitzungsknöpfe oben rechts zeigen einen gelb gestrichelten Rand, solange Hintergrundarbeit (Shells, Agenten) läuft."],
+        "fr": ["⏳ Les boutons de session en haut à droite affichent un contour jaune pointillé tant qu’un travail en arrière-plan tourne."],
+        "pt": ["⏳ Os botões de sessão no canto superior direito mostram um contorno amarelo tracejado enquanto há trabalho em segundo plano."],
+        "ru": ["⏳ Кнопки сессий справа вверху показывают жёлтую пунктирную рамку, пока работает фоновая задача (оболочки, агенты)."],
+        "hi": ["⏳ ऊपर दाईं ओर के सेशन बटन अब बैकग्राउंड काम (शेल, एजेंट) चलते समय पीली डैश वाली रेखा दिखाते हैं।"]
+      }
+    },
+    {
       "v": "1.90.110", "date": "2026-12-05",
       "items": {
         "en": ["📱 On phones and tablets, the keyboard Enter key now adds a new line in request boxes; requests are sent only with the Send button (on PC, Enter still sends)."],

@@ -48,6 +48,8 @@
   #hnBadge.on { display: flex; }
   #hdrNums .hn.busy { background: #facc15; border-color: #facc15; color: #1f2937; animation: hnPulse 1.4s ease-in-out infinite; }
   #hdrNums .hn.done { background: #16a34a; border-color: #22c55e; color: #fff; }
+  /* ⏳ AI 는 답을 끝냈지만 맡겨 둔 일(셸 · 에이전트)이 뒤에서 도는 중 — 세션창의 노란 점선과 같게 (2026-12-06 CEO: 작업 중인데 칩에 표시가 없을 때가 있다) */
+  #hdrNums .hn.bgrun { background: #1f2937; border: 1px dashed #facc15; color: #facc15; box-shadow: inset 0 0 0 1px rgba(250,204,21,.35); }
   #hdrNums .hn.ask { background: #f97316; border-color: #fdba74; color: #fff; animation: hnPulse .9s ease-in-out infinite; }
   #hdrNums .hn.cur { outline: 2px solid var(--pink); outline-offset: 1px; }
   @keyframes hnPulse { 50% { filter: brightness(1.25); } }
@@ -6703,7 +6705,7 @@ function buildPane(sess, idx) {
         // 화면에 스피너가 보이는 동안엔 완료 적용을 보류하고 2초마다 재확인 (사라지는 순간 완료 확정).
         clearInterval(el._doneGuardT);
         // ⏳ 뒤에서 도는 일이 있으면 점선 — 완료(초록)보다 우선해서 보인다
-        el.classList.toggle('bgrun', !!m.bg);
+        if (el.classList.contains('bgrun') !== !!m.bg) { el.classList.toggle('bgrun', !!m.bg); hdrNumsPaint(); }   // 머리줄 칩도 점선으로
         { const mmc = document.querySelector(`#minimap [data-mm="${el.dataset.id}"]`); if (mmc) mmc.classList.toggle('bgrun', !!m.bg); }
         // 🔔 announce = 서버가 '사용자가 시킨 작업이 끝났다'고 표시한 완료만 true.
         // (세션을 막 띄웠을 때·유휴 중 감지가 깜빡일 때 나던 헛소리 방지 — 화면 표시는 예전대로 다 갱신)
@@ -8732,21 +8734,21 @@ function hdrNumsPaint() {
     const els = [...grid.children].filter(el => el.classList && el.classList.contains('pane'));
     const accOf = paneAcc;
     mmAccPaint();   // 📱 폰 탭줄의 계정 표시도 같이
-    const key = els.map(el => el.dataset.id + (el.classList.contains('busy') ? 'b' : el.classList.contains('done') ? 'd' : '') + (askMap && askMap.has(el.dataset.id) ? 'a' : '') + accOf(el) + (paneAccGpt(el) ? 'g' : '')).join('|');
+    const key = els.map(el => el.dataset.id + (el.classList.contains('busy') ? 'b' : el.classList.contains('bgrun') ? 'g' : el.classList.contains('done') ? 'd' : '') + (askMap && askMap.has(el.dataset.id) ? 'a' : '') + accOf(el) + (paneAccGpt(el) ? 'g' : '')).join('|');
     if (key === box._key) return; box._key = key;
     const keepX = box.scrollLeft;
     const accMixed = accShown(els.map(accOf));   // 모두 기본 계정이면 배지 없음 (2번 계정만 쓸 때도 보이게)
     box.innerHTML = '';
     els.forEach((el, i) => {
       const id = el.dataset.id, p = panes.get(id), b = document.createElement('button');
-      b.type = 'button'; b.className = 'hn' + (askMap && askMap.has(id) ? ' ask' : el.classList.contains('busy') ? ' busy' : el.classList.contains('done') ? ' done' : '');
+      b.type = 'button'; b.className = 'hn' + (askMap && askMap.has(id) ? ' ask' : el.classList.contains('busy') ? ' busy' : el.classList.contains('bgrun') ? ' bgrun' : el.classList.contains('done') ? ' done' : '');
       const ttl = ((p && p.sess && p.sess.title) || '').trim();
       const two = (ttl.match(/[\p{L}\p{N}][\s\S]*/u) || [''])[0].replace(/\s+/g, '');   // 앞의 이모지·기호는 건너뛰고 글자부터
       b.textContent = Array.from(two).slice(0, 2).join('') || String(i + 1); b.dataset.id = id; b.dataset.n = i + 1;
       const acc = accMixed ? accOf(el) : 0;
       const gpt = acc && paneAccGpt(el);
       if (acc) { const a = document.createElement('i'); a.className = 'hn-acc' + (acc > 1 ? ' on' : '') + (gpt ? ' gpt' : ''); a.textContent = (gpt ? 'G' : '') + acc; b.appendChild(a); }
-      const st = askMap && askMap.has(id) ? (T.askWait || 'Waiting for you') : el.classList.contains('busy') ? (T.hnBusy || 'Working') : el.classList.contains('done') ? (T.hnDone || 'Done') : (T.hnIdle || 'Idle');
+      const st = askMap && askMap.has(id) ? (T.askWait || 'Waiting for you') : el.classList.contains('busy') ? (T.hnBusy || 'Working') : el.classList.contains('bgrun') ? (T.bgRunS || 'background') : el.classList.contains('done') ? (T.hnDone || 'Done') : (T.hnIdle || 'Idle');
       b.dataset.tip = ((p && p.sess && p.sess.title) || '') + ' · ' + st + (acc ? ' · ' + (gpt ? 'GPT ' : 'Claude ') + (T.hnAcc || 'account {n}').replace('{n}', acc) : '');   // 마우스를 올리면 바로 뜨는 이름표 (브라우저 말풍선은 늦어서 안 쓴다)
       b.setAttribute('aria-label', (i + 1) + '. ' + b.dataset.tip);
       b.onclick = ev => { ev.stopPropagation(); askGo(id); };
