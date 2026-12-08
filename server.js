@@ -1561,7 +1561,13 @@ function agentCommandRaw(sess, fresh, resume) {
 function codexEnterDelay(len) { return Math.max(300, 250 + len * 0.6); }
 /* Claude 도 긴 글 뒤에는 Enter 를 늦춰야 한다 — 100ms 고정이던 때, 1.5KB 짜리 여러 줄 지시문이 입력칸에 그대로
    남고 아무 일도 시작되지 않았다(2026-09-22 루틴 4단계 실측: 90분 뒤 시간 초과). 예약 전송도 같은 길로 나간다. */
-function claudeEnterDelay(len) { return Math.max(120, Math.min(2500, 120 + len * 0.5)); }
+function claudeEnterDelay(len) { return Math.max(250, Math.min(2500, 200 + len * 0.8)); }
+/* ↑ 2026-12-09 늘림(120+0.5/자 → 200+0.8/자, 최소 250ms). 글과 Enter 가 클로드에 한 덩어리로 들어가면 Enter 가
+   붙여넣기 속 줄바꿈으로 먹혀 제출이 안 될 때가 있다(실측 464자: 한 덩어리 2/2 남음, 80ms 띄우면 2/2 제출).
+   클로드가 화면을 그리느라 바쁘면 그 간격이 좁아져 붙는다 — 「가끔 Enter 를 한 번 더 눌러야 한다」(CEO 보고).
+   간격을 넓혀 붙을 확률을 줄인다. 화면을 읽고 Enter 를 다시 보내는 방식도 시험했지만, 클로드 입력칸 둘레에
+   흐린 추천 문장 · 대기 중 메시지 · 대화 기록의 「❯ 보낸 글」 이 섞여 정상 전송에도 Enter 가 한 번 더 나가서
+   (선택창이 떠 있으면 승인으로 먹힐 위험) 넣지 않았다. */
 /* 화면의 요청 입력줄은 "글 → 80ms 뒤 Enter" 로 보낸다. Claude 세션에서 그 Enter 를 그대로 흘려보내던 때, 긴 요청이
    입력칸에 들어가기만 하고 제출되지 않은 채 멈춰 있는 일이 있었다(2026-10-07 대표 보고 — 루틴·예약·음성 전송은
    이미 claudeEnterDelay 만큼 늦춰 보내고 있었고, 손으로 치는 입력줄만 빠져 있었다). 그래서 Claude 도 codex 처럼

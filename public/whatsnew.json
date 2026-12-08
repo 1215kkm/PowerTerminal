@@ -441,6 +441,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.114", "date": "2026-12-09",
+      "items": {
+        "en": ["⏎ Requests sent from the request box get submitted more reliably: PT now waits a little longer before pressing Enter after your text, so a long request no longer sometimes stays sitting in the terminal input waiting for a second Enter."],
+        "ko": ["⏎ 요청창에서 보낸 글이 터미널 입력칸에만 들어가고 멈춰, Enter 를 한 번 더 눌러야 하던 일이 줄어들어요. 글을 넣은 뒤 Enter 를 누르기 전에 조금 더 기다리게 했어요."],
+        "ja": ["⏎ リクエスト欄から送った文がターミナルの入力欄に入ったまま止まり、もう一度Enterが必要になることが減りました。文を入れてからEnterを押すまで少し長めに待つようにしました。"],
+        "zh": ["⏎ 从请求框发送的内容只进了终端输入框、还得再按一次 Enter 的情况会减少：现在输入文字后会多等一会儿再按 Enter。"],
+        "es": ["⏎ Las solicitudes del cuadro de petición se envían con más fiabilidad: PT espera un poco más antes de pulsar Enter, así una solicitud larga ya no se queda a veces en la entrada de la terminal esperando otro Enter."],
+        "de": ["⏎ Anfragen aus dem Eingabefeld werden zuverlässiger abgeschickt: PT wartet nach dem Text etwas länger mit Enter, damit lange Anfragen nicht mehr manchmal im Terminal-Eingabefeld hängen bleiben."],
+        "fr": ["⏎ Les demandes envoyées depuis la zone de saisie partent plus sûrement : PT attend un peu plus avant d’appuyer sur Entrée, pour qu’une longue demande ne reste plus parfois bloquée dans la saisie du terminal."],
+        "pt": ["⏎ Pedidos enviados pela caixa de pedido são enviados com mais confiança: o PT espera um pouco mais antes do Enter, para que um pedido longo não fique às vezes parado na entrada do terminal."],
+        "ru": ["⏎ Запросы из поля запроса отправляются надёжнее: PT чуть дольше ждёт перед нажатием Enter, и длинный запрос больше не застревает иногда в поле ввода терминала."],
+        "hi": ["⏎ अनुरोध बॉक्स से भेजे गए अनुरोध अब ज़्यादा भरोसे से जाते हैं: टेक्स्ट के बाद Enter दबाने से पहले PT थोड़ा ज़्यादा रुकता है, ताकि लंबा अनुरोध कभी-कभी टर्मिनल इनपुट में अटका न रहे।"]
+      }
+    },
+    {
       "v": "1.90.113", "date": "2026-12-08",
       "items": {
         "en": ["📥 Opening a file path from another device: when an AI writes a path with Korean right after it (e.g. \"…index.html에\"), PT no longer downloads a broken \"index.html에\" file — it opens the real file, and says \"File not found\" if it does not exist.", "🔵 Gemini sign-in now works from any device: open the address shown in the session, sign in, and paste the code Google gives you (before, it kept spinning on \"Waiting for authentication\")."],
