@@ -2575,7 +2575,7 @@ const I18N = {
     pvStarting:'Starting dev server…', pvFail:'That script is not a web dev server (no address found). Pick a page or open the folder instead:',
     dropPick:'Same-named folders found — enter the number to open:', dropMiss:"Couldn't locate this folder's real path — use [+ Session] → 📂 Browse.",
     ghCopyOpen:'Copy code → open GitHub', ghCopyOpenT:'Copies the code and opens the GitHub approval page',
-    fileOpened:'Opened', pathFetchView: '👁 Opened in a new tab', pathFetchDl: '📥 Downloading {n} — check the browser downloads', pathOutside: 'This file is outside the session folder, so it can only be opened on that PC', modeSwitched:'mode switched (Shift+Tab)',
+    fileOpened:'Opened', pathFetchView: '👁 Opened in a new tab', pathFetchDl: '📥 Downloading {n} — check the browser downloads', pathOutside: 'This file is outside the session folder, so it can only be opened on that PC', pathMissing: 'File not found', modeSwitched:'mode switched (Shift+Tab)',
     gbDirty:'uncommitted changes', gbAhead:'commits to push', gbBehind:'commits to pull',
     gbPrT:'Open this branch on GitHub (its pull request, or a new one)',
     gbLocal:'local', gbLocalT:'This folder is not connected to GitHub',
@@ -2674,7 +2674,7 @@ const I18N = {
     pvStarting:'개발서버 시작 중…', pvFail:'이 스크립트는 웹 개발서버가 아니에요(주소 없음). 대신 아래에서 페이지를 고르거나 폴더를 여세요:',
     dropPick:'같은 이름의 폴더가 여러 개예요 — 열 번호를 입력하세요:', dropMiss:'이 폴더의 실제 경로를 찾지 못했어요 — [+세션] → 📂 찾아보기로 열어주세요.',
     ghCopyOpen:'코드 복사 → GitHub 열기', ghCopyOpenT:'코드를 복사하고 GitHub 승인 페이지를 엽니다',
-    fileOpened:'열었어요', pathFetchView: '👁 새 탭에서 열었어요', pathFetchDl: '📥 {n} 받는 중 — 브라우저 다운로드를 확인하세요', pathOutside: '세션 폴더 밖 파일이라 그 PC 에서만 열 수 있어요', modeSwitched:'모드 전환 (Shift+Tab)',
+    fileOpened:'열었어요', pathFetchView: '👁 새 탭에서 열었어요', pathFetchDl: '📥 {n} 받는 중 — 브라우저 다운로드를 확인하세요', pathOutside: '세션 폴더 밖 파일이라 그 PC 에서만 열 수 있어요', pathMissing: '파일을 찾을 수 없어요', modeSwitched:'모드 전환 (Shift+Tab)',
     gbDirty:'커밋 안 된 변경', gbAhead:'push할 커밋', gbBehind:'pull할 커밋',
     gbPrT:'이 브랜치의 GitHub PR 페이지 열기 (열린 PR이 있으면 그것, 없으면 새 PR)',
     gbLocal:'로컬', gbLocalT:'GitHub에 연결되지 않은 폴더예요',
@@ -6123,9 +6123,18 @@ function buildPane(sess, idx) {
   try {
     // 후보를 긴 것부터 차례로 — 서버는 실제로 있는 파일만 연다(없으면 오류) → 줄을 잘못 이었어도 맞는 후보가 열린다
     const openPath = async cands => {
+      // 「폴더\\파일에서」처럼 한글 조사가 붙어 잡힌 경로 — 뗀 것도 뒤에 후보로 (2026-12-08 CEO: index.html에 로 받아짐)
+      cands = [...new Set(cands.flatMap(c => { const b = c.replace(/[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]+$/, ''); return b && b !== c ? [c, b] : [c]; }))];
       // 다른 PC 세션이거나 PT 가 도는 PC 앞이 아니면(밖에서 접속) — 그 PC 탐색기를 여는 대신 지금 이 기기로 보기·받기
       if (sess.peer || IS_REMOTE_VIEW) {
-        for (const t of cands) { const u = ptFileUrl(sess.id, sess.path, t); if (u) { ptFetchFile(u); return; } }
+        let inside = false;
+        for (const t of cands) {
+          const u = ptFileUrl(sess.id, sess.path, t); if (!u) continue; inside = true;
+          // 있는 파일인지 먼저 물어본다 — 예전엔 첫 후보를 그냥 받아서, 없는 파일이면 오류 화면이 「index.html에」 같은 파일로 저장됐다
+          let okF = false; try { okF = (await fetch(u.url, { method: 'HEAD' })).ok; } catch (e) {}
+          if (okF) { ptFetchFile(u); return; }
+        }
+        if (inside) { flashToast('⚠ ' + (T.pathMissing || 'File not found')); return; }
         if (sess.peer) { flashToast('⚠ ' + (T.pathOutside || 'This file is outside the session folder')); return; }
       }
       let r = null;
@@ -6241,7 +6250,7 @@ function buildPane(sess, idx) {
         while ((m = reQuoted.exec(s))) add(m.index + 1, m[2], 'path');
         // ③ 따옴표 없는 절대경로 (D:\폴더\파일) — 공백에서 끝, 끝의 문장부호는 제외
         const reAbs = /[A-Za-z]:\\[^\s"'`<>|*?]+/g;
-        while ((m = reAbs.exec(s))) { const t = m[0].replace(/[.,;'")\]»…]+$/, ''); if (t.length > 3) add(m.index, t, 'path'); }
+        while ((m = reAbs.exec(s))) { const t = m[0].replace(/[.,;'")\]»…]+$/, '').replace(/(\.[A-Za-z0-9]{1,8})[\u1100-\u11ff\u3130-\u318f\uac00-\ud7af]+$/, '$1'); if (t.length > 3) add(m.index, t, 'path'); }   // 「…\index.html에」 → 조사 「에」는 빼고
         // ④ 확장자 있는 파일명 — 앞에 상대 폴더(.pt-images\ 등)가 붙어 있으면 같이 (세션 폴더 기준)
         const reFile = /(?:[^\s\\/"'`<>|:*?]+[\\/])*[^\s\\/"'`<>|:*?]{1,120}\.(?:html?|mdx?|txt|pdf|png|jpe?g|gif|svg|webp|mp4|xlsx?|csv|json|zip|log|md)\b/gi;
         while ((m = reFile.exec(s))) {

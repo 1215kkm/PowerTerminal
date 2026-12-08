@@ -441,6 +441,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.113", "date": "2026-12-08",
+      "items": {
+        "en": ["📥 Opening a file path from another device: when an AI writes a path with Korean right after it (e.g. \"…index.html에\"), PT no longer downloads a broken \"index.html에\" file — it opens the real file, and says \"File not found\" if it does not exist.", "🔵 Gemini sign-in now works from any device: open the address shown in the session, sign in, and paste the code Google gives you (before, it kept spinning on \"Waiting for authentication\")."],
+        "ko": ["📥 다른 기기에서 파일 경로 열기: AI 가 경로 바로 뒤에 조사를 붙여 쓰면(예: 「…index.html에」) 「index.html에」라는 열 수 없는 파일이 받아지던 문제를 고쳤어요. 이제 진짜 파일이 열리고, 없는 파일이면 「파일을 찾을 수 없어요」라고 알려 줘요.", "🔵 Gemini 로그인이 어느 기기에서나 돼요. 세션에 나온 주소를 열어 로그인한 뒤, 구글이 보여 주는 코드를 붙여 넣으면 끝나요(전에는 「Waiting for authentication...」에서 계속 돌았어요)."],
+        "ja": ["📥 別の端末からファイルパスを開くとき、パスの直後に韓国語の助詞が付いていても(例「…index.html에」)壊れたファイルをダウンロードせず本物を開きます。無ければ「ファイルが見つかりません」と表示します。", "🔵 Geminiのログインがどの端末でもできるようになりました。表示されたアドレスでログインし、Googleが示すコードを貼り付けてください(以前は「Waiting for authentication...」のまま止まっていました)。"],
+        "zh": ["📥 在其他设备上打开文件路径：路径后面紧跟韩文助词时(如「…index.html에」)不再下载打不开的文件，而是打开真正的文件；文件不存在时提示「找不到文件」。", "🔵 Gemini 登录现在在任何设备上都可以：打开会话里显示的地址登录，再粘贴 Google 给的代码即可(以前会一直卡在「Waiting for authentication...」)。"],
+        "es": ["📥 Abrir una ruta desde otro dispositivo: si la IA escribe texto coreano pegado a la ruta (p. ej. \"…index.html에\"), PT ya no descarga un archivo roto; abre el archivo real o avisa \"No se encontró el archivo\".", "🔵 El inicio de sesión de Gemini funciona desde cualquier dispositivo: abre la dirección que aparece, inicia sesión y pega el código que te da Google (antes se quedaba en \"Waiting for authentication...\")."],
+        "de": ["📥 Dateipfad von einem anderen Gerät öffnen: Steht koreanischer Text direkt am Pfad (z. B. \"…index.html에\"), lädt PT keine kaputte Datei mehr, sondern öffnet die echte – oder meldet \"Datei nicht gefunden\".", "🔵 Gemini-Anmeldung klappt jetzt von jedem Gerät: angezeigte Adresse öffnen, anmelden und den Code von Google einfügen (vorher hing es bei \"Waiting for authentication...\")."],
+        "fr": ["📥 Ouvrir un chemin depuis un autre appareil : si l’IA colle du coréen au chemin (ex. « …index.html에 »), PT ne télécharge plus un fichier cassé ; il ouvre le vrai fichier ou indique « Fichier introuvable ».", "🔵 La connexion Gemini fonctionne depuis n’importe quel appareil : ouvrez l’adresse affichée, connectez-vous et collez le code donné par Google (avant, cela restait sur « Waiting for authentication... »)."],
+        "pt": ["📥 Abrir um caminho de arquivo em outro aparelho: se a IA escrever coreano colado ao caminho (ex. \"…index.html에\"), o PT não baixa mais um arquivo quebrado; abre o arquivo real ou avisa \"Arquivo não encontrado\".", "🔵 O login do Gemini agora funciona em qualquer aparelho: abra o endereço mostrado, entre e cole o código que o Google mostrar (antes ficava em \"Waiting for authentication...\")."],
+        "ru": ["📥 Открытие пути к файлу с другого устройства: если ИИ пишет корейский текст сразу после пути (напр. «…index.html에»), PT больше не скачивает битый файл, а открывает настоящий или сообщает «Файл не найден».", "🔵 Вход в Gemini теперь работает с любого устройства: откройте показанный адрес, войдите и вставьте код от Google (раньше зависало на «Waiting for authentication...»)."],
+        "hi": ["📥 दूसरे डिवाइस से फ़ाइल पथ खोलना: अगर AI पथ के ठीक बाद कोरियाई शब्द जोड़ दे (जैसे \"…index.html에\"), तो PT अब टूटी फ़ाइल नहीं, असली फ़ाइल खोलता है; न हो तो \"फ़ाइल नहीं मिली\" बताता है।", "🔵 Gemini लॉगिन अब किसी भी डिवाइस से होता है: दिखाया गया पता खोलें, लॉगिन करें और Google का दिया कोड चिपकाएँ (पहले \"Waiting for authentication...\" पर अटका रहता था)।"]
+      }
+    },
+    {
       "v": "1.90.112", "date": "2026-12-08",
       "items": {
         "en": ["🔵 Gemini (Google) can now run in PT sessions: pick Gemini in the AI menu. If Gemini CLI is missing it installs itself; the first run asks you to sign in with Google. It picks up the folder's last conversation, and you can choose Pro, Flash or Flash-Lite."],

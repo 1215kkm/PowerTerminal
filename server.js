@@ -1624,6 +1624,10 @@ function getPty(sess) {
                  env: Object.assign({}, process.env, { PT_SCRATCH: SCRATCH_DIR }) };
   if (isClaudeAgent && sess.account > 1) { const d = prepAccount(sess.account); if (d) opts.env.CLAUDE_CONFIG_DIR = d; }
   if (sess.agent === 'codex' && sess.gptAccount > 1) { const d = prepGptAccount(sess.gptAccount); if (d) opts.env.CODEX_HOME = d; }
+  /* 🔵 Gemini 로그인은 브라우저가 127.0.0.1:<포트> 로 돌아와야 끝나는 방식이 기본이다. 다른 컴퓨터 · 폰에서 PT 를 보며
+     로그인 주소를 누르면 그 기기의 127.0.0.1 로 가서 영영 「Waiting for authentication...」(2026-12-08 CEO).
+     NO_BROWSER=true 면 주소를 보여 주고, 로그인 뒤 구글이 주는 코드를 붙여 넣는 방식 — 어느 기기에서나 된다. 로그인에만 쓰인다. */
+  if (sess.agent === 'gemini') opts.env.NO_BROWSER = 'true';
   let proc;
   const oneShot = !!(sess.autoClose && sess.agent === 'custom' && sess.cmd);
   try {
