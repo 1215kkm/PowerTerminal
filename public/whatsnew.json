@@ -129,16 +129,16 @@
           "hi": "चुनाव का इंतज़ार कर रहे सेशन दाईं ओर तैरते बॉक्स में बटन बनकर दिखते हैं (दबाएँ तो वहीं पहुँचें); नोट मोड शेल्फ़ पर निशान लगाता है।"
         },
         {
-          "en": "Run several AI sessions (Claude, GPT, shell) side by side on one screen.",
-          "ko": "여러 AI 세션(Claude·GPT·셸)을 한 화면에 나란히 띄워 동시에 일을 시켜요.",
-          "ja": "複数のAIセッション(Claude・GPT・シェル)を1画面に並べて同時に動かせます。",
-          "zh": "在一个屏幕上并排运行多个 AI 会话(Claude、GPT、命令行)。",
-          "es": "Varias sesiones de IA (Claude, GPT, terminal) lado a lado en una pantalla.",
-          "de": "Mehrere KI-Sitzungen (Claude, GPT, Shell) nebeneinander auf einem Bildschirm.",
-          "fr": "Plusieurs sessions IA (Claude, GPT, terminal) côte à côte sur un écran.",
-          "pt": "Várias sessões de IA (Claude, GPT, terminal) lado a lado numa tela.",
-          "ru": "Несколько ИИ-сессий (Claude, GPT, терминал) рядом на одном экране.",
-          "hi": "कई AI सेशन (Claude, GPT, शेल) एक स्क्रीन पर साथ-साथ चलाएँ।"
+          "en": "Run several AI sessions (Claude, GPT, Gemini, shell) side by side on one screen.",
+          "ko": "여러 AI 세션(Claude·GPT·Gemini·셸)을 한 화면에 나란히 띄워 동시에 일을 시켜요.",
+          "ja": "複数のAIセッション(Claude・GPT・Gemini・シェル)を1画面に並べて同時に動かせます。",
+          "zh": "在一个屏幕上并排运行多个 AI 会话(Claude、GPT、Gemini、命令行)。",
+          "es": "Varias sesiones de IA (Claude, GPT, Gemini, terminal) lado a lado en una pantalla.",
+          "de": "Mehrere KI-Sitzungen (Claude, GPT, Gemini, Shell) nebeneinander auf einem Bildschirm.",
+          "fr": "Plusieurs sessions IA (Claude, GPT, Gemini, terminal) côte à côte sur un écran.",
+          "pt": "Várias sessões de IA (Claude, GPT, Gemini, terminal) lado a lado numa tela.",
+          "ru": "Несколько ИИ-сессий (Claude, GPT, Gemini, терминал) рядом на одном экране.",
+          "hi": "कई AI सेशन (Claude, GPT, Gemini, शेल) एक स्क्रीन पर साथ-साथ चलाएँ।"
         },
         {
           "en": "Click a session number to open a copy session (tree) on the same folder — they never clash.",
@@ -440,6 +440,21 @@
     }
   ],
   "releases": [
+    {
+      "v": "1.90.112", "date": "2026-12-08",
+      "items": {
+        "en": ["🔵 Gemini (Google) can now run in PT sessions: pick Gemini in the AI menu. If Gemini CLI is missing it installs itself; the first run asks you to sign in with Google. It picks up the folder's last conversation, and you can choose Pro, Flash or Flash-Lite."],
+        "ko": ["🔵 이제 PT 세션에서 Gemini(Google)도 쓸 수 있어요. AI 목록에서 Gemini 를 고르세요. Gemini CLI 가 없으면 알아서 설치하고, 처음 한 번은 Google 로그인을 물어요. 그 폴더의 지난 대화를 이어 가고, 모델은 Pro · Flash · Flash-Lite 중에서 고를 수 있어요."],
+        "ja": ["🔵 PTセッションでGemini(Google)も使えるようになりました。AI一覧でGeminiを選んでください。Gemini CLIがなければ自動でインストールし、初回はGoogleログインを求めます。そのフォルダの前回の会話を続け、モデルはPro・Flash・Flash-Liteから選べます。"],
+        "zh": ["🔵 PT 会话现在也能用 Gemini(Google)：在 AI 列表里选 Gemini。没有 Gemini CLI 会自动安装，第一次需要登录 Google。会接着该文件夹上次的对话，模型可选 Pro、Flash、Flash-Lite。"],
+        "es": ["🔵 Ahora puedes usar Gemini (Google) en las sesiones de PT: elige Gemini en el menú de IA. Si falta Gemini CLI se instala solo; la primera vez pide iniciar sesión con Google. Continúa la última conversación de la carpeta y puedes elegir Pro, Flash o Flash-Lite."],
+        "de": ["🔵 Gemini (Google) läuft jetzt in PT-Sitzungen: Gemini im KI-Menü wählen. Fehlt Gemini CLI, wird es automatisch installiert; beim ersten Start fragt es nach der Google-Anmeldung. Es setzt das letzte Gespräch des Ordners fort; Modell Pro, Flash oder Flash-Lite wählbar."],
+        "fr": ["🔵 Gemini (Google) fonctionne maintenant dans les sessions PT : choisissez Gemini dans le menu IA. Si Gemini CLI manque, il s’installe tout seul ; au premier lancement il demande la connexion Google. Il reprend la dernière conversation du dossier ; modèle au choix Pro, Flash ou Flash-Lite."],
+        "pt": ["🔵 Agora dá para usar o Gemini (Google) nas sessões do PT: escolha Gemini no menu de IA. Se o Gemini CLI faltar, ele se instala sozinho; na primeira vez pede login do Google. Continua a última conversa da pasta, e dá para escolher Pro, Flash ou Flash-Lite."],
+        "ru": ["🔵 В сессиях PT теперь можно использовать Gemini (Google): выберите Gemini в меню ИИ. Если Gemini CLI нет, он установится сам; при первом запуске попросит войти в Google. Продолжает последний разговор в папке; модель — Pro, Flash или Flash-Lite."],
+        "hi": ["🔵 अब PT सेशन में Gemini (Google) भी चलता है: AI सूची में Gemini चुनें। Gemini CLI न हो तो अपने-आप इंस्टॉल होता है; पहली बार Google लॉगिन माँगता है। उस फ़ोल्डर की पिछली बातचीत आगे चलती है, और मॉडल Pro, Flash या Flash-Lite चुन सकते हैं।"]
+      }
+    },
     {
       "v": "1.90.111", "date": "2026-12-06",
       "items": {

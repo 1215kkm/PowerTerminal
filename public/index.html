@@ -2227,6 +2227,7 @@
     <select id="addAgent" onchange="onAddAgentChange()" style="flex:1;min-width:132px;background:#111827;border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:7px 10px;font-family:inherit">
       <option value="claude" data-i18n="agClaude">🟣 Claude Code</option>
       <option value="codex" data-i18n="agCodex">🟢 Codex (OpenAI)</option>
+      <option value="gemini" data-i18n="agGemini">🔵 Gemini (Google)</option>
       <option value="shell" data-i18n="agShell">🔷 PowerShell only</option>
       <option value="custom" data-i18n="agCustom">⚙ Custom command</option>
     </select>
@@ -2537,7 +2538,7 @@ const I18N = {
     copyImg:'📋 Copy', saveImg:'💾 Save', close:'Close', cancel:'Cancel', add:'Add',
     addTitleH:'Add Session', orManual:'Or enter a folder path directly:', pathPh:'D:\\projects\\folder', titlePh:'Title (folder name if empty)',
     sessionAdded:'Session added', addOtherFolder:"📁 Open another folder…", sessOnT:"Added to the screen", sessOffT:"Removed from the screen",
-    agClaude:'🟣 Claude Code (default)', agCodex:'🟢 Codex (OpenAI)', agShell:'🔷 PowerShell only (no AI)', agCustom:'⚙ Custom command',
+    agClaude:'🟣 Claude Code (default)', agCodex:'🟢 Codex (OpenAI)', agGemini:'🔵 Gemini (Google)', agShell:'🔷 PowerShell only (no AI)', agCustom:'⚙ Custom command',
     npTitle:'🆕 New Project + GitHub', npDesc:'Create folder + git + private GitHub repo in one go', npPh:'project-name (letters/numbers/-)', npGo:'Create & Start', npCreating:'Creating...',
     curSession:'Claude session', weeklyAll:'Claude weekly', weeklyPfx:'Weekly ', resets:'resets',
     renameHint:'Double-click to rename', previewT:'Preview — opens the best page automatically (right-click / long-press to choose)', fontUp:'Bigger font', fontDn:'Smaller font', closeT:'Close this session',
@@ -2636,7 +2637,7 @@ const I18N = {
     copyImg:'📋 이미지 복사', saveImg:'💾 저장', close:'닫기', cancel:'취소', add:'추가',
     addTitleH:'세션 추가', orManual:'또는 폴더 경로 직접 입력:', pathPh:'D:\\프로젝트\\폴더경로', titlePh:'제목 (비우면 폴더명)',
     sessionAdded:'세션이 추가됐어요', addOtherFolder:"📁 다른 폴더 열기…", sessOnT:"화면에 추가했어요", sessOffT:"화면에서 뺐어요",
-    agClaude:'🟣 Claude Code (기본)', agCodex:'🟢 Codex (OpenAI)', agShell:'🔷 PowerShell만 (AI 없이)', agCustom:'⚙ 직접 명령 입력',
+    agClaude:'🟣 Claude Code (기본)', agCodex:'🟢 Codex (OpenAI)', agGemini:'🔵 Gemini (Google)', agShell:'🔷 PowerShell만 (AI 없이)', agCustom:'⚙ 직접 명령 입력',
     npTitle:'🆕 새 프로젝트 + GitHub', npDesc:'폴더 생성 + git + GitHub 비공개 저장소 연결까지 한 번에', npPh:'프로젝트 이름 (영문/숫자/-)', npGo:'만들고 시작', npCreating:'생성 중...',
     curSession:'클로드 세션', weeklyAll:'클로드 주간', weeklyPfx:'주간 ', resets:'재설정',
     renameHint:'더블클릭으로 이름 수정', previewT:'미리보기 — 알아서 제일 나은 화면을 엶 (우클릭·길게눌러 직접 선택)', fontUp:'글자 크게', fontDn:'글자 작게', closeT:'이 세션 닫기',
@@ -2737,7 +2738,7 @@ const I18N = {
     qrTitle:'📱 モバイル接続QR', qrWarn:'⚠ このQRで接続した人は同じように操作できます — 信頼できる人にだけ共有。',
     copyImg:'📋 コピー', saveImg:'💾 保存', close:'閉じる', cancel:'キャンセル', add:'追加',
     addTitleH:'セッション追加', orManual:'またはフォルダパスを直接入力:', pathPh:'D:\\projects\\folder', titlePh:'タイトル (空ならフォルダ名)',
-    agClaude:'🟣 Claude Code (既定)', agCodex:'🟢 Codex (OpenAI)', agShell:'🔷 PowerShellのみ (AIなし)', agCustom:'⚙ カスタムコマンド',
+    agClaude:'🟣 Claude Code (既定)', agCodex:'🟢 Codex (OpenAI)', agGemini:'🔵 Gemini (Google)', agShell:'🔷 PowerShellのみ (AIなし)', agCustom:'⚙ カスタムコマンド',
     npTitle:'🆕 新規プロジェクト + GitHub', npDesc:'フォルダ + git + GitHubプライベートリポジトリを一括作成', npPh:'project-name (英数字/-)', npGo:'作成して開始', npCreating:'作成中...',
     curSession:'現在のセッション', weeklyAll:'週間上限', weeklyPfx:'週間 ', resets:'リセット',
     renameHint:'ダブルクリックで名前変更', previewT:'プレビュー切替', fontUp:'文字を大きく', fontDn:'文字を小さく', closeT:'このセッションを閉じる',
@@ -2754,7 +2755,7 @@ const I18N = {
     qrTitle:'📱 移动端访问二维码', qrWarn:'⚠ 扫码者可同样操作会话 — 仅分享给信任的人。',
     copyImg:'📋 复制', saveImg:'💾 保存', close:'关闭', cancel:'取消', add:'添加',
     addTitleH:'添加会话', orManual:'或直接输入文件夹路径:', pathPh:'D:\\projects\\folder', titlePh:'标题 (留空则用文件夹名)',
-    agClaude:'🟣 Claude Code (默认)', agCodex:'🟢 Codex (OpenAI)', agShell:'🔷 仅 PowerShell (无AI)', agCustom:'⚙ 自定义命令',
+    agClaude:'🟣 Claude Code (默认)', agCodex:'🟢 Codex (OpenAI)', agGemini:'🔵 Gemini (Google)', agShell:'🔷 仅 PowerShell (无AI)', agCustom:'⚙ 自定义命令',
     npTitle:'🆕 新项目 + GitHub', npDesc:'一键创建文件夹 + git + GitHub私有仓库', npPh:'project-name (字母/数字/-)', npGo:'创建并开始', npCreating:'创建中...',
     curSession:'当前会话', weeklyAll:'每周上限', weeklyPfx:'每周 ', resets:'重置',
     renameHint:'双击重命名', previewT:'切换实时预览', fontUp:'放大字体', fontDn:'缩小字体', closeT:'关闭此会话',
@@ -2771,7 +2772,7 @@ const I18N = {
     qrTitle:'📱 QR de Acceso Móvil', qrWarn:'⚠ Quien escanee este QR puede controlar las sesiones — compártelo solo con gente de confianza.',
     copyImg:'📋 Copiar', saveImg:'💾 Guardar', close:'Cerrar', cancel:'Cancelar', add:'Añadir',
     addTitleH:'Añadir Sesión', orManual:'O escribe la ruta de carpeta:', pathPh:'D:\\proyectos\\carpeta', titlePh:'Título (nombre de carpeta si vacío)',
-    agClaude:'🟣 Claude Code (predeterminado)', agCodex:'🟢 Codex (OpenAI)', agShell:'🔷 Solo PowerShell (sin IA)', agCustom:'⚙ Comando personalizado',
+    agClaude:'🟣 Claude Code (predeterminado)', agCodex:'🟢 Codex (OpenAI)', agGemini:'🔵 Gemini (Google)', agShell:'🔷 Solo PowerShell (sin IA)', agCustom:'⚙ Comando personalizado',
     npTitle:'🆕 Nuevo Proyecto + GitHub', npDesc:'Carpeta + git + repo privado de GitHub de una vez', npPh:'nombre-proyecto (letras/números/-)', npGo:'Crear e Iniciar', npCreating:'Creando...',
     curSession:'Sesión actual', weeklyAll:'Límite semanal', weeklyPfx:'Semanal ', resets:'se reinicia',
     renameHint:'Doble clic para renombrar', previewT:'Alternar vista previa', fontUp:'Fuente más grande', fontDn:'Fuente más pequeña', closeT:'Cerrar esta sesión',
@@ -3358,7 +3359,7 @@ const I18N_MORE = {
     cmBadName: 'この名前は使えません。', cmExists: '同じ名前がすでにあります。',
     cmTreeRoot: '最上位フォルダ', cmEmptyDir: '(空のフォルダ)',
     qrToggle: 'スマホ用QRの表示切替', infoBtn: '接続アドレス', copyImg: '📋 コピー', saveImg: '💾 保存',
-    orManual: 'または、フォルダのパスを直接入力:', agCodex: '🟢 Codex (OpenAI)',
+    orManual: 'または、フォルダのパスを直接入力:', agCodex: '🟢 Codex (OpenAI)', agGemini: '🔵 Gemini (Google)',
     npTitle: '🆕 新規プロジェクト + GitHub', npPh: 'プロジェクト名 (英数字・-)',
     fontUp: '文字を大きく', fontDn: '文字を小さく',
     previewPrompt: '新しいタブでどのページを開きますか? (開発サーバー、例 http://localhost:3000 — PowerTerminal が中継するのでスマホでも開けます · 空ならフォルダを開く)',
@@ -3642,7 +3643,7 @@ const I18N_MORE = {
     cmBadName: '这个名字不能用。', cmExists: '已经有同名的了。',
     cmTreeRoot: '顶层文件夹', cmEmptyDir: '(空文件夹)',
     qrToggle: '手机访问二维码 开/关', infoBtn: '访问地址', copyImg: '📋 复制', saveImg: '💾 保存',
-    orManual: '或者直接输入文件夹路径:', agCodex: '🟢 Codex (OpenAI)',
+    orManual: '或者直接输入文件夹路径:', agCodex: '🟢 Codex (OpenAI)', agGemini: '🔵 Gemini (Google)',
     npTitle: '🆕 新建项目 + GitHub', npPh: '项目名 (字母/数字/-)',
     fontUp: '字体放大', fontDn: '字体缩小',
     previewPrompt: '在新标签页打开哪个页面? (你的开发服务器，例如 http://localhost:3000 — PowerTerminal 会转发，手机上也能打开 · 留空则打开文件夹)',
@@ -3927,7 +3928,7 @@ const I18N_MORE = {
     cmTreeRoot: 'carpeta raíz', cmEmptyDir: '(carpeta vacía)',
     qrToggle: 'Mostrar/ocultar el QR para el móvil', infoBtn: 'Direcciones de acceso',
     copyImg: '📋 Copiar', saveImg: '💾 Guardar',
-    orManual: 'O escribe directamente la ruta de una carpeta:', agCodex: '🟢 Codex (OpenAI)',
+    orManual: 'O escribe directamente la ruta de una carpeta:', agCodex: '🟢 Codex (OpenAI)', agGemini: '🔵 Gemini (Google)',
     npTitle: '🆕 Proyecto nuevo + GitHub', npPh: 'nombre-del-proyecto (letras/números/-)',
     fontUp: 'Letra más grande', fontDn: 'Letra más pequeña',
     previewPrompt: '¿Qué página abrir en una pestaña nueva? (tu servidor de desarrollo, p. ej. http://localhost:3000 — PowerTerminal lo retransmite para que también se abra en el móvil · vacío = abrir la carpeta)',
@@ -4217,7 +4218,7 @@ const I18N_MORE = {
     cmBadName: 'Dieser Name geht nicht.', cmExists: 'So etwas gibt es dort schon.',
     cmTreeRoot: 'oberster Ordner', cmEmptyDir: '(leerer Ordner)',
     qrToggle: 'QR fürs Handy ein/aus', infoBtn: 'Zugriffsadressen', copyImg: '📋 Kopieren', saveImg: '💾 Speichern',
-    orManual: 'Oder einen Ordnerpfad direkt eingeben:', agCodex: '🟢 Codex (OpenAI)',
+    orManual: 'Oder einen Ordnerpfad direkt eingeben:', agCodex: '🟢 Codex (OpenAI)', agGemini: '🔵 Gemini (Google)',
     npTitle: '🆕 Neues Projekt + GitHub', npPh: 'projekt-name (Buchstaben/Zahlen/-)',
     fontUp: 'Schrift größer', fontDn: 'Schrift kleiner',
     previewPrompt: 'Welche Seite in einem neuen Tab öffnen? (dein Dev-Server, z. B. http://localhost:3000 — PowerTerminal leitet ihn weiter, dann geht er auch am Handy auf · leer = Ordner öffnen)',
@@ -4501,7 +4502,7 @@ const I18N_MORE = {
     cmTreeRoot: 'dossier racine', cmEmptyDir: '(dossier vide)',
     qrToggle: 'Afficher/masquer le QR pour le mobile', infoBtn: 'Adresses d’accès',
     copyImg: '📋 Copier', saveImg: '💾 Enregistrer',
-    orManual: 'Ou saisis directement un chemin de dossier :', agCodex: '🟢 Codex (OpenAI)',
+    orManual: 'Ou saisis directement un chemin de dossier :', agCodex: '🟢 Codex (OpenAI)', agGemini: '🔵 Gemini (Google)',
     npTitle: '🆕 Nouveau projet + GitHub', npPh: 'nom-du-projet (lettres/chiffres/-)',
     fontUp: 'Police plus grande', fontDn: 'Police plus petite',
     previewPrompt: 'Quelle page ouvrir dans un nouvel onglet ? (ton serveur de dev, p. ex. http://localhost:3000 — PowerTerminal le relaie, donc ça s’ouvre aussi sur le mobile · vide = ouvrir le dossier)',
@@ -4787,7 +4788,7 @@ const I18N_MORE = {
     cmTreeRoot: 'pasta raiz', cmEmptyDir: '(pasta vazia)',
     qrToggle: 'Mostrar/ocultar o QR do celular', infoBtn: 'Endereços de acesso',
     copyImg: '📋 Copiar', saveImg: '💾 Salvar',
-    orManual: 'Ou digite direto o caminho de uma pasta:', agCodex: '🟢 Codex (OpenAI)',
+    orManual: 'Ou digite direto o caminho de uma pasta:', agCodex: '🟢 Codex (OpenAI)', agGemini: '🔵 Gemini (Google)',
     npTitle: '🆕 Novo projeto + GitHub', npPh: 'nome-do-projeto (letras/números/-)',
     fontUp: 'Fonte maior', fontDn: 'Fonte menor',
     previewPrompt: 'Qual página abrir em uma aba nova? (seu servidor de dev, ex. http://localhost:3000 — o PowerTerminal repassa, então abre no celular também · vazio = abrir a pasta)',
@@ -5072,7 +5073,7 @@ const I18N_MORE = {
     cmBadName: 'Такое имя использовать нельзя.', cmExists: 'Что-то с таким именем уже есть.',
     cmTreeRoot: 'корневая папка', cmEmptyDir: '(пустая папка)',
     qrToggle: 'QR для телефона вкл/выкл', infoBtn: 'Адреса доступа', copyImg: '📋 Копировать', saveImg: '💾 Сохранить',
-    orManual: 'Или введите путь к папке напрямую:', agCodex: '🟢 Codex (OpenAI)',
+    orManual: 'Или введите путь к папке напрямую:', agCodex: '🟢 Codex (OpenAI)', agGemini: '🔵 Gemini (Google)',
     npTitle: '🆕 Новый проект + GitHub', npPh: 'имя-проекта (буквы/цифры/-)',
     fontUp: 'Шрифт крупнее', fontDn: 'Шрифт мельче',
     previewPrompt: 'Какую страницу открыть в новой вкладке? (ваш dev-сервер, например http://localhost:3000 — PowerTerminal передаёт его, поэтому откроется и на телефоне · пусто = открыть папку)',
@@ -5357,7 +5358,7 @@ const I18N_MORE = {
     cmBadName: 'यह नाम इस्तेमाल नहीं हो सकता।', cmExists: 'इस नाम की कोई चीज़ पहले से मौजूद है।',
     cmTreeRoot: 'सबसे ऊपर वाला फ़ोल्डर', cmEmptyDir: '(खाली फ़ोल्डर)',
     qrToggle: 'मोबाइल के लिए QR चालू/बंद', infoBtn: 'पहुँच के पते', copyImg: '📋 कॉपी', saveImg: '💾 सेव',
-    orManual: 'या फ़ोल्डर का पता सीधे लिखें:', agCodex: '🟢 Codex (OpenAI)',
+    orManual: 'या फ़ोल्डर का पता सीधे लिखें:', agCodex: '🟢 Codex (OpenAI)', agGemini: '🔵 Gemini (Google)',
     npTitle: '🆕 नया प्रोजेक्ट + GitHub', npPh: 'प्रोजेक्ट-नाम (अक्षर/अंक/-)',
     fontUp: 'अक्षर बड़े', fontDn: 'अक्षर छोटे',
     previewPrompt: 'नए टैब में कौन-सा पेज खोलें? (आपका dev सर्वर, जैसे http://localhost:3000 — PowerTerminal उसे आगे भेजता है, इसलिए फ़ोन पर भी खुलेगा · खाली छोड़ें तो फ़ोल्डर खुलेगा)',
@@ -5734,11 +5735,24 @@ setTimeout(loadCodexInfo, 0);
    GPT 목록에 'opus' 가 끼어 보이거나, 터미널 글자에서 다른 AI 모델 이름을 읽어 기록하던 문제를 막는다. */
 const CLAUDE_MODEL_RE_UI = /^(opus|sonnet|haiku|fable|opusplan)(\[1m\])?$|^claude-/i;
 const GPT_MODEL_RE_UI = /^(gpt-|o\d|codex-)/i;
+const GEMINI_MODEL_RE_UI = /^(gemini-|gemma-|auto-gemini|pro$|flash$|flash-lite$)/i;
+/* 🔵 Gemini 모델 — Gemini CLI 의 별칭(pro · flash · flash-lite)을 그대로 넘긴다. CLI 가 계정에서 쓸 수 있는 최신 모델로 잇는다
+   (gemini-cli 0.72 models.js 확인). 자동 = --model 안 붙임 → CLI 기본(자동 고르기). */
+const GEMINI_MODELS = [['pro', 'Gemini Pro'], ['flash', 'Gemini Flash'], ['flash-lite', 'Gemini Flash-Lite']];
+function geminiOptionsHtml(cur) {
+  if (!GEMINI_MODEL_RE_UI.test(cur || '')) cur = 'default';
+  const sel = v => (cur === v ? ' selected' : '');
+  let h = '<option value="default"' + sel('default') + '>' + esc(T.mDefault || 'Auto') + '</option>';
+  h += GEMINI_MODELS.map(m => '<option value="' + m[0] + '"' + sel(m[0]) + '>' + esc(m[1]) + '</option>').join('');
+  if (cur !== 'default' && !GEMINI_MODELS.some(m => m[0] === cur)) h += '<option value="' + esc(cur) + '" selected>' + esc(cur) + '</option>';
+  return h;
+}
 function modelOkFor(agent, m) {
   if (!m || m === 'default') return m;
   const a = agent || 'claude';
-  if (a === 'codex') return CLAUDE_MODEL_RE_UI.test(m) ? null : m;
-  if (a === 'claude') return GPT_MODEL_RE_UI.test(m) ? null : m;
+  if (a === 'codex') return CLAUDE_MODEL_RE_UI.test(m) || GEMINI_MODEL_RE_UI.test(m) ? null : m;
+  if (a === 'claude') return GPT_MODEL_RE_UI.test(m) || GEMINI_MODEL_RE_UI.test(m) ? null : m;
+  if (a === 'gemini') return GEMINI_MODEL_RE_UI.test(m) ? m : null;
   return m;
 }
 function gptOptionsHtml(cur) {
@@ -5752,7 +5766,7 @@ function gptOptionsHtml(cur) {
   return h;
 }
 // AI 종류에 맞는 목록 — 세션 헤더와 [＋세션] 창이 이 한 곳을 같이 쓴다
-function modelOptionsFor(agent, cur) { return agent === 'codex' ? gptOptionsHtml(cur) : modelOptionsHtml(cur); }
+function modelOptionsFor(agent, cur) { return agent === 'codex' ? gptOptionsHtml(cur) : agent === 'gemini' ? geminiOptionsHtml(cur) : modelOptionsHtml(cur); }
 function modelOptionsHtml(cur) {
   if (!modelOkFor('claude', cur)) cur = 'default';  // GPT 모델 이름이 남아 있으면 '자동'으로 보여 준다
   const sel = v => (cur === v ? ' selected' : '');
@@ -5983,16 +5997,16 @@ function buildPane(sess, idx) {
   el.dataset.id = sess.id;
   const isClaude = !sess.agent || sess.agent === 'claude';
   // 세션에 연결된 AI를 색으로 구분해 모델선택 왼쪽에 표시
-  const AI_META = { claude: { label: 'Claude', color: '#8a38f5' }, codex: { label: 'GPT', color: '#10a37f' }, shell: { label: 'Shell', color: '#38bdf8' }, custom: { label: 'Custom', color: '#6b7280' } };
+  const AI_META = { claude: { label: 'Claude', color: '#8a38f5' }, codex: { label: 'GPT', color: '#10a37f' }, gemini: { label: 'Gemini', color: '#4285f4' }, shell: { label: 'Shell', color: '#38bdf8' }, custom: { label: 'Custom', color: '#6b7280' } };
   const ai = AI_META[sess.agent || 'claude'] || AI_META.custom;
-  const AI_LIST = [['claude', 'Claude'], ['codex', 'GPT'], ['shell', 'Shell'], ['custom', 'Custom']];
+  const AI_LIST = [['claude', 'Claude'], ['codex', 'GPT'], ['gemini', 'Gemini'], ['shell', 'Shell'], ['custom', 'Custom']];
   const aiCur = sess.agent || 'claude';
   // 클릭해서 AI 변경 가능한 셀렉트 (현재 AI 색으로 표시)
   const aiBadge = `<select class="aiSel" title="${T.aiPick || 'Change the AI for this session'}" style="background:${ai.color}">${AI_LIST.map(a => `<option value="${a[0]}" ${a[0] === aiCur ? 'selected' : ''}>${a[1]}</option>`).join('')}</select>`;
   // 값은 alias(opus/sonnet/…) 그대로 — claude가 항상 최신 버전으로 자동 연결. 라벨의 숫자는 '지금 최신'을 보여줄 뿐이라
   // 새 버전이 나오면 여기 MODEL_LABELS 한 곳만 갱신하면 된다. (2026-07 기준)
   // GPT(codex) 세션도 모델을 고른다 — 목록만 그 AI 것으로 바뀐다
-  const modelSel = (isClaude || aiCur === 'codex') ? `<select class="modelSel" title="${T.modelTip}">
+  const modelSel = (isClaude || aiCur === 'codex' || aiCur === 'gemini') ? `<select class="modelSel" title="${T.modelTip}">
       ${modelOptionsFor(aiCur, sess.model || 'default')}
     </select>` : '';
   const effortSel = aiCur === 'codex' ? `<select class="modelSel effortSel" data-model="${esc(sess.model || '')}" title="${esc(T.effortTip || 'Reasoning effort — higher is more thorough but uses more GPT credits')}">
@@ -8395,7 +8409,7 @@ function buildPane(sess, idx) {
   }
   const shellOnly = () => {                       // 지금 화면이 셸 프롬프트뿐인가 (= AI 가 없다)
     const ag = sess.agent || 'claude';
-    if (ag !== 'claude' && ag !== 'codex') return false;        // 셸·커스텀 세션은 프롬프트가 정상 화면이다
+    if (ag !== 'claude' && ag !== 'codex' && ag !== 'gemini') return false;        // 셸·커스텀 세션은 프롬프트가 정상 화면이다
     try {
       const buf = term.buffer.active, tail = [];
       for (let y = buf.baseY; y < buf.baseY + term.rows; y++) {          // 스크롤백이 아니라 '지금 보이는 화면'
@@ -11581,12 +11595,12 @@ async function ghLogin() {
 function onAddAgentChange() {
   // Claude 와 GPT 는 모델을 고를 수 있다 — 목록도 그 AI 것으로 갈아 끼운다
   const el = document.getElementById('addModel'), ag = document.getElementById('addAgent').value;
-  if (el) el.style.display = (ag === 'claude' || ag === 'codex') ? '' : 'none';
+  if (el) el.style.display = (ag === 'claude' || ag === 'codex' || ag === 'gemini') ? '' : 'none';
   syncAddModelList();
 }
 function curAddModel() {
   const ag = document.getElementById('addAgent').value;
-  return (ag === 'claude' || ag === 'codex') ? (document.getElementById('addModel').value || 'default') : 'default';
+  return (ag === 'claude' || ag === 'codex' || ag === 'gemini') ? (document.getElementById('addModel').value || 'default') : 'default';
 }
 function showAddMsg(name) {
   const m = document.getElementById('addMsg'); if (!m) return;

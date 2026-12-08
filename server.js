@@ -253,12 +253,14 @@ function saveSessions() { setMark('세션목록 저장'); fs.writeFileSync(SESSI
    맞지 않으면 '자동'(default = --model 을 안 붙임)으로 본다. Shell·Custom 은 모델을 안 쓰니 손대지 않는다. */
 const CLAUDE_MODEL_RE = /^(opus|sonnet|haiku|fable|opusplan)(\[1m\])?$|^claude-/i;
 const GPT_MODEL_RE = /^(gpt-|o\d|codex-)/i;
+const GEMINI_MODEL_RE = /^(gemini-|gemma-|auto-gemini|pro$|flash$|flash-lite$)/i;
 function modelFor(agent, model) {
   const m = String(model || '').trim() || 'default';
   if (m === 'default') return m;
   const a = agent || 'claude';
-  if (a === 'claude') return GPT_MODEL_RE.test(m) ? 'default' : m;
-  if (a === 'codex') return CLAUDE_MODEL_RE.test(m) ? 'default' : m;
+  if (a === 'claude') return GPT_MODEL_RE.test(m) || GEMINI_MODEL_RE.test(m) ? 'default' : m;
+  if (a === 'codex') return CLAUDE_MODEL_RE.test(m) || GEMINI_MODEL_RE.test(m) ? 'default' : m;
+  if (a === 'gemini') return GEMINI_MODEL_RE.test(m) ? m : 'default';
   return m;
 }
 // 이미 잘못 저장된 세션도 불러올 때 바로잡는다 (다음 저장 때 파일에도 반영)
@@ -572,7 +574,7 @@ function sendSnapshot(p, ws) {
   } catch (e) { flush(p.buffer); }
 }
 
-// 세션별 선택: claude(기본) / codex / shell(순수 PowerShell) / custom(직접 명령)
+// 세션별 선택: claude(기본) / codex / gemini / shell(순수 PowerShell) / custom(직접 명령)
 // 모든 세션은 실제 powershell.exe(PTY)에 붙는다 — 브라우저는 그 화면을 비추는 창일 뿐.
 // Mac/Linux 셸 선택: $SHELL(맥 기본 zsh) → zsh → bash → sh 중 실제 있는 것 (zsh 없는 리눅스 대비)
 function pickShell() {
@@ -1485,6 +1487,12 @@ function agentCommandRaw(sess, fresh, resume) {
   const gptEffort = ge ? " -c 'model_reasoning_effort=" + (IS_WIN ? "''" + ge + "''" : '"' + ge + '"') + "'" : '';
   const gpt = sess.agent === 'codex' ? ' --no-alt-screen' + (gm !== 'default' ? ' --model ' + gm : '') + gptEffort + routineGpt + browserFlags(sess) : '';
   const contArgs = ' --continue' + (resume ? " '" + RESUME_MSG + "'" : '');
+  /* 🔵 Gemini 세션 = Google Gemini CLI (2026-12-08 CEO: 제미나이도 PT 에서). 기본이 인라인 화면(대체화면 아님 — 확인함)이라
+     PT 스크롤 · 드래그 복사가 그대로 된다. --resume latest 는 이 폴더에 지난 대화가 없으면 오류 없이 새 대화로 시작한다(코드 확인).
+     --skip-trust: PT 에서 이 폴더를 Gemini 로 연 것 자체가 맡기겠다는 뜻 — codex 신뢰창을 대신 답하는 것과 같은 이유. */
+  const gmm = modelFor('gemini', sess.model);
+  const gem = ' --skip-trust' + (gmm !== 'default' ? ' --model ' + gmm : '');
+  const gemRun = fresh ? 'gemini' + gem : 'gemini' + gem + ' --resume latest';
   if (IS_WIN) {
     switch (sess.agent) {
       // GPT 세션 = OpenAI Codex CLI 실행. 미설치면 자동 설치 후 곧바로 실행 → 설치되면 바로 쓸 수 있게
@@ -1499,6 +1507,15 @@ function agentCommandRaw(sess, fresh, resume) {
                               'else { Write-Host "  설치 실패 / Install failed — 수동: npm install -g @openai/codex" -ForegroundColor Yellow } } ' +
                             'else { Write-Host ""; Write-Host "  Node.js(npm)가 필요합니다 / Node.js (npm) is required first" -ForegroundColor Yellow; ' +
                             'Write-Host "  Node 설치 후 / after Node:  npm install -g @openai/codex" -ForegroundColor Cyan }';
+      case 'gemini': return 'if (Get-Command gemini -ErrorAction SilentlyContinue) { ' + gemRun + (fresh ? '' : '; if ($LASTEXITCODE -ne 0) { gemini' + gem + ' }') + ' } ' +
+                            'elseif (Get-Command npm -ErrorAction SilentlyContinue) { ' +
+                              'Write-Host ""; Write-Host "  Gemini CLI 설치 중… 잠시만요 / Installing Gemini CLI, please wait…" -ForegroundColor Cyan; ' +
+                              'npm install -g "@google/gemini-cli"; ' +
+                              '$env:Path = [Environment]::GetEnvironmentVariable("Path","User") + ";" + [Environment]::GetEnvironmentVariable("Path","Machine"); ' +
+                              'if (Get-Command gemini -ErrorAction SilentlyContinue) { Write-Host "  설치 완료 — 시작합니다 / Installed, starting…" -ForegroundColor Green; gemini' + gem + ' } ' +
+                              'else { Write-Host "  설치 실패 / Install failed — 수동: npm install -g @google/gemini-cli" -ForegroundColor Yellow } } ' +
+                            'else { Write-Host ""; Write-Host "  Node.js(npm)가 필요합니다 / Node.js (npm) is required first" -ForegroundColor Yellow; ' +
+                            'Write-Host "  Node 설치 후 / after Node:  npm install -g @google/gemini-cli" -ForegroundColor Cyan }';
       case 'shell':  return 'Write-Host "PowerShell 세션" -ForegroundColor Magenta';
       case 'custom': return sess.cmd || 'powershell';
       default:       return fresh ? 'claude' + model
@@ -1511,6 +1528,10 @@ function agentCommandRaw(sess, fresh, resume) {
                           'elif command -v npm >/dev/null 2>&1; then echo ""; echo "  GPT(codex) CLI 설치 중… / Installing GPT(codex) CLI…"; ' +
                           'npm install -g @openai/codex && command -v codex >/dev/null 2>&1 && { echo "  시작합니다 / starting…"; codex' + gpt + '; } || echo "  설치 실패 / install failed"; ' +
                           'else echo ""; echo "  Node.js(npm)가 필요합니다 / Node.js (npm) is required first"; echo "  npm install -g @openai/codex"; fi';
+    case 'gemini': return 'if command -v gemini >/dev/null 2>&1; then ' + (fresh ? gemRun : gemRun + ' || gemini' + gem) + '; ' +
+                          'elif command -v npm >/dev/null 2>&1; then echo ""; echo "  Gemini CLI 설치 중… / Installing Gemini CLI…"; ' +
+                          'npm install -g @google/gemini-cli && command -v gemini >/dev/null 2>&1 && { echo "  시작합니다 / starting…"; gemini' + gem + '; } || echo "  설치 실패 / install failed"; ' +
+                          'else echo ""; echo "  Node.js(npm)가 필요합니다 / Node.js (npm) is required first"; echo "  npm install -g @google/gemini-cli"; fi';
     case 'shell':  return 'echo "shell session"';
     case 'custom': return sess.cmd || '';
     // Claude 도 codex 와 같은 수준으로 — 없으면 세션 안에서 바로 설치하고 이어서 실행한다.
@@ -1546,7 +1567,7 @@ function claudeEnterDelay(len) { return Math.max(120, Math.min(2500, 120 + len *
    이미 claudeEnterDelay 만큼 늦춰 보내고 있었고, 손으로 치는 입력줄만 빠져 있었다). 그래서 Claude 도 codex 처럼
    글 직후에 온 Enter 를 글자 수에 비례해 늦춘다. 셸·사용자 지정 명령 세션은 건드리지 않는다. */
 function writeIn(sess, p, data) {
-  const kind = sess.agent === 'codex' ? 'codex' : (!sess.agent || sess.agent === 'claude') ? 'claude' : '';
+  const kind = (sess.agent === 'codex' || sess.agent === 'gemini') ? 'codex' : (!sess.agent || sess.agent === 'claude') ? 'claude' : '';
   if (!kind) { p.proc.write(data); return; }
   if (p.inHold) { p.inHold.push(data); return; }
   const now = Date.now();
@@ -1635,7 +1656,7 @@ function getPty(sess) {
   p.vt = makeVt(opts.cols, opts.rows);
   if (p.vt && pathWarn) { try { p.vt.t.write(pathWarn); } catch (e) {} }
   const isClaude = isClaudeAgent;
-  const isCodex = sess.agent === 'codex';
+  const isCodex = sess.agent === 'codex', isGemini = sess.agent === 'gemini';
   proc.onData(d => {
     p.buffer = (p.buffer + d).slice(-MAX_BUF);
     if (p.vt) { try { p.vt.t.write(d); } catch (e) {} }
@@ -1670,6 +1691,9 @@ function getPty(sess) {
         p.lastMarker = Date.now();
         scheduler.working(sess.id);   // 일하는 중 = 한도가 아니다 (배너 오작동 방지)
       }
+    } else if (isGemini) {
+      // 🔵 Gemini CLI: 답하는 동안 스피너 옆에 "(esc to cancel, 5s)" 가 붙는다(코드 확인). 이게 4초 안 보이면 완료.
+      if (p.buffer.slice(-1800).includes('esc to cancel')) { p.lastMarker = Date.now(); scheduler.working(sess.id); }
     } else if (isCodex) {
       // GPT(codex)도 마커로 판별. 예전엔 '출력이 있으면 무조건 busy'였는데, codex는 전체화면 TUI라
       // 상태줄·시계가 계속 다시 그려져 출력이 끊기지 않는다 → 영원히 '작업 중'이 되고 완료(초록)가 안 떴다.
@@ -1839,7 +1863,7 @@ setInterval(() => {
     if (p.dead) continue;
     const sess = sessions.find(s => s.id === id);
     const isClaude = !sess || !sess.agent || sess.agent === 'claude';
-    const markerBased = isClaude || (sess && sess.agent === 'codex');   // GPT도 마커 기반 (항상 busy 방지)
+    const markerBased = isClaude || (sess && (sess.agent === 'codex' || sess.agent === 'gemini'));   // GPT도 마커 기반 (항상 busy 방지)
     if (markerBased) {
       const working = p.lastMarker && Date.now() - p.lastMarker < 4000;
       // 재시작 이어하기 플래그는 Claude 전용(getPty가 Claude일 때만 씀) — codex엔 안 걸어 불필요한 저장을 막는다
@@ -2072,7 +2096,7 @@ app.get('/vendor/qrcode.js', (req, res) =>
 require('./export-render')(app, { findBrowserExe, spawn, IS_WIN });   // ⬇ 노트모드 PDF · JPG 내보내기
 
 const scheduler = require('./scheduler').createScheduler({ dataDir: DATA_DIR, sessions: () => sessions, ptys, notify: broadcastStatus,
-  enterDelay: (id, written) => { const s = sessions.find(x => x.id === id); return s && s.agent === 'codex' ? codexEnterDelay(written.length) : claudeEnterDelay(written.length); } });
+  enterDelay: (id, written) => { const s = sessions.find(x => x.id === id); return s && (s.agent === 'codex' || s.agent === 'gemini') ? codexEnterDelay(written.length) : claudeEnterDelay(written.length); } });
 scheduler.install(app);
 
 /* 🔁 루틴 — routines.js 가 회차마다 단계 세션을 만들고 닫을 때 쓰는 두 함수.
@@ -2128,7 +2152,7 @@ const routines = require('./routines').createRoutines({
   dataDir: DATA_DIR, sessions: () => sessions, ptys, signal: id => scheduler.signal(id),
   createSession: routineCreateSession, closeSession: routineCloseSession, reopenSession: routineReopenSession,
   defaultBaseDir: path.join(os.homedir(), 'pt-routines'),
-  enterDelay: (id, written) => { const s = sessions.find(x => x.id === id); return s && s.agent === 'codex' ? codexEnterDelay(written.length) : claudeEnterDelay(written.length); } });
+  enterDelay: (id, written) => { const s = sessions.find(x => x.id === id); return s && (s.agent === 'codex' || s.agent === 'gemini') ? codexEnterDelay(written.length) : claudeEnterDelay(written.length); } });
 routines.install(app);
 routineHooks.observe = routines.observe;
 /* 🔁 끝난 회차의 루틴 세션은 PT 를 다시 켤 때 목록에서 뺀다. 세션은 화면이 붙는 순간 새로 뜨는데, 대화는 이미 끝났으니
@@ -4246,7 +4270,7 @@ app.patch('/api/sessions/:id', (req, res) => {
     // GPT(codex) 도 --model 을 받으므로 여기서 같이 재시작해야 한다 — 예전엔 claude 만 재시작해서,
     // GPT 세션에서 모델을 골라도 값만 저장되고 지금 떠 있는 프로세스는 그대로였다.
     const p = ptys.get(s.id);
-    if (p && !p.dead && ((s.agent || 'claude') === 'claude' || s.agent === 'codex')) {
+    if (p && !p.dead && ((s.agent || 'claude') === 'claude' || s.agent === 'codex' || s.agent === 'gemini')) {
       try { p.proc.kill(); } catch (e) {}
       ptys.delete(s.id);
       for (const ws of p.sockets) { try { ws.close(); } catch (e) {} }   // 클라이언트가 자동 재접속 → 새 모델로 새 PTY 생성
@@ -4869,7 +4893,7 @@ function sendPrompt(sess, p, text, mark) {
   try {
     scheduler.input(sess.id, text);
     writeIn(sess, p, text);
-    const wait = sess.agent === 'codex' ? codexEnterDelay(text.length) : claudeEnterDelay(text.length);
+    const wait = (sess.agent === 'codex' || sess.agent === 'gemini') ? codexEnterDelay(text.length) : claudeEnterDelay(text.length);
     setTimeout(() => { try { scheduler.input(sess.id, '\r'); writeIn(sess, p, '\r'); p.armed = true; p.lastOut = Date.now(); } catch (e) {} }, wait);
     return true;
   } catch (e) { return false; }
@@ -5395,7 +5419,7 @@ async function prStateOf(s) {
   }
   const p = ptys.get(s.id);
   // 셸·직접명령 세션은 출력만 있어도 busy 라서 경고가 늘 뜬다 — AI 세션만 본다
-  const isAi = !s.agent || s.agent === 'claude' || s.agent === 'codex';
+  const isAi = !s.agent || s.agent === 'claude' || s.agent === 'codex' || s.agent === 'gemini';
   const onBase = branch === base;
   return { branch, base, repo, files, secrets: files.filter(f => PR_SECRET_RE.test(f)), ahead, aheadBase, login, prUrl, onBase,
            nothing: !files.length && !ahead && (onBase || !!prUrl || !aheadBase),
@@ -5957,7 +5981,7 @@ wss.on('connection', (ws, req) => {
       if (isSubmitInput(m.data)) p.armed = true;
       if (browserMode(sess) === 'normal' && isSubmitInput(m.data)) preLaunchBrowser(sessProfile(sess));
       // Claude·codex 는 화면 마커가 busy를 결정 — 여기서 켜면 타이핑만 해도 '작업 중'이 돼 버린다
-      const markerBased = !sess.agent || sess.agent === 'claude' || sess.agent === 'codex';
+      const markerBased = !sess.agent || sess.agent === 'claude' || sess.agent === 'codex' || sess.agent === 'gemini';
       const wasDone = p.done, wasBusy = p.busy;
       if (p.done) p.done = false;          // 입력하면 초록(완료) 해제
       if (!markerBased) p.busy = true;
