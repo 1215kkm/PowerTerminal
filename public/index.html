@@ -319,6 +319,13 @@
   html.light .pane-head .memberSel.has { background: #f3e8ff; color: #6b21a8; border-color: #c084fc; }
   .pane-head .aiSel { flex: 0 0 auto; font-size: 10px; font-weight: 700; color: #fff; border: 0; border-radius: 4px; padding: 3px 6px; letter-spacing: .3px; cursor: pointer; -webkit-appearance: none; appearance: none; }
   .pane-head .aiSel option { background: #1f2937; color: #fff; }
+  /* 🌿 모든 tree — AI 선택 왼쪽. 켜지면 초록(🌿 tree 표시와 같은 색) */
+  .pane-head .famAll { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 700; color: var(--mut, #9ca3af);
+    border: 1px solid var(--line); border-radius: 4px; padding: 2px 6px 2px 4px; cursor: pointer; white-space: nowrap; user-select: none; }
+  .pane-head .famAll input { margin: 0; width: 12px; height: 12px; cursor: pointer; accent-color: #22c55e; }
+  .pane-head .famAll:hover { color: var(--fg); }
+  .pane-head .famAll.on { color: #4ade80; border-color: #22c55e; background: rgba(34,197,94,.12); }
+  html.light .pane-head .famAll.on { color: #15803d; background: rgba(34,197,94,.10); }
   /* 🌿 worktree 배지 — 분리된 작업폴더임을 한눈에 */
   .pane-head .wtBadge { flex: 0 0 auto; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px;
                         background: #14532d; color: #bbf7d0; border: 1px solid #166534; cursor: pointer; max-width: 190px;
@@ -1855,6 +1862,7 @@
     .pane-head { padding: 8px 10px; gap: 5px; }
     .pane-head .folder { font-size: 12px; }
     .pane-head .modelSel { font-size: 13px; padding: 5px 8px; }
+    .pane-head .famAll { display: none !important; }   /* 🌿 모든 tree 는 PC 에서만 — 폰 폭(390)에선 이 칸이 들어가면 모델 칸 67→46px · advisor 46→10px 로 눌려 🌐 밑에 깔렸다(실측) */
     .btnMax, .btnTasks { display: none; }  /* 폰: 인라인확대·작업목록 버튼 숨김. 👁 미리보기는 폰에서도 표시 — 내장 미리보기(폴더 index.html)는 서버 경유라 폰에서도 잘 열림 */
     /* ⛶ 전체화면 버튼은 폰에서도 숨김 — 터미널을 두 번 터치하면 전체창이 된다 (2026-10-25 사용자 요청) */
     /* 이미지 첨부/찾기·취소 버튼 — 폰에서 누르기 쉽게 크게 (입력줄 높이에 맞춤) */
@@ -2805,6 +2813,20 @@ const QRGATE = {
   hi: { qrGateWarn:'यह QR या पता पाने वाला इस कंप्यूटर पर कमांड चला सकता है।', qrGateResp:'केवल भरोसेमंद लोगों से साझा करें। लीक होने पर ज़िम्मेदारी आपकी है।', qrGateRevoke:'लीक हो जाए तो: PowerTerminal बंद करें — बाहरी एक्सेस तुरंत रुक जाता है और पता हट जाता है (अगली बार नया, पुराना लिंक बेकार)।', qrGateOk:'समझ गया — QR दिखाएँ' }
 };
 Object.keys(QRGATE).forEach(l => { if (I18N[l]) Object.assign(I18N[l], QRGATE[l]); });
+// 🌿 「모든 tree」 — 같은 레포 세션(원본 · tree)의 AI · 모델 · 강도를 한 번에 — 전 언어
+const FAMALL = {
+  en: { famAll:'All trees', famT:'When on, changing the AI, model or effort here also changes every other session of the same repo (the original and its trees) at once. Remembered per repo.', famAiAsk:'Switch this session and {n} other session(s) of the same repo to {m}? They restart.', famModelAsk:'Restart this session and {n} other session(s) of the same repo on {m}?\n\nConversations continue (via --continue).', famBusy:'\n\n⚠ {b} of them are working right now — that work will be cut off.', famDone:'Also applied to {n} other session(s) of this repo', famFail:'Could not change {n} session(s)' },
+  ko: { famAll:'모든 tree', famT:'켜 두면 여기서 AI · 모델 · 강도를 바꿀 때 같은 레포의 다른 세션(원본 · tree)도 한꺼번에 같이 바뀝니다. 레포마다 기억합니다.', famAiAsk:'이 세션과 같은 레포의 세션 {n}개를 모두 {m}(으)로 바꿀까요? 세션들이 재시작됩니다.', famModelAsk:'이 세션과 같은 레포의 세션 {n}개를 {m}(으)로 함께 재시작할까요?\n\n대화는 이어집니다(--continue).', famBusy:'\n\n⚠ 그중 {b}개는 지금 작업 중이라 하던 일이 끊깁니다.', famDone:'같은 레포의 다른 세션 {n}개에도 적용했어요', famFail:'세션 {n}개는 바꾸지 못했어요' },
+  ja: { famAll:'全tree', famT:'オンにすると、ここでAI・モデル・強度を変えたとき、同じリポジトリの他のセッション(元・tree)も一度に変わります。リポジトリごとに記憶します。', famAiAsk:'このセッションと同じリポジトリの他のセッション{n}個をすべて{m}に変えますか? 再起動します。', famModelAsk:'このセッションと同じリポジトリの他のセッション{n}個を{m}で一緒に再起動しますか?\n\n会話は続きます (--continue)。', famBusy:'\n\n⚠ うち{b}個は作業中のため、その作業は中断されます。', famDone:'同じリポジトリの他のセッション{n}個にも適用しました', famFail:'{n}個のセッションは変更できませんでした' },
+  zh: { famAll:'全部tree', famT:'打开后，在这里更改 AI、模型或强度时，同一仓库的其他会话(原始和 tree)也会一起更改。按仓库记住。', famAiAsk:'把这个会话和同一仓库的另外 {n} 个会话都换成 {m}? 会话会重启。', famModelAsk:'用 {m} 一起重启这个会话和同一仓库的另外 {n} 个会话?\n\n对话会继续 (通过 --continue)。', famBusy:'\n\n⚠ 其中 {b} 个正在工作，进行中的工作会被中断。', famDone:'也已应用到同一仓库的另外 {n} 个会话', famFail:'有 {n} 个会话未能更改' },
+  es: { famAll:'Todos los tree', famT:'Si está activado, al cambiar aquí la IA, el modelo o el esfuerzo también cambian a la vez las demás sesiones del mismo repo (la original y sus tree). Se recuerda por repo.', famAiAsk:'¿Cambiar esta sesión y otras {n} del mismo repo a {m}? Se reinician.', famModelAsk:'¿Reiniciar esta sesión y otras {n} del mismo repo con {m}?\n\nLas conversaciones continúan (con --continue).', famBusy:'\n\n⚠ {b} de ellas están trabajando ahora — ese trabajo se cortará.', famDone:'También aplicado a otras {n} sesiones de este repo', famFail:'No se pudieron cambiar {n} sesiones' },
+  de: { famAll:'Alle Trees', famT:'Wenn an: Ändern Sie hier KI, Modell oder Stärke, ändern sich alle anderen Sitzungen desselben Repos (Original und Trees) gleich mit. Wird pro Repo gemerkt.', famAiAsk:'Diese Sitzung und {n} weitere desselben Repos auf {m} umstellen? Sie starten neu.', famModelAsk:'Diese Sitzung und {n} weitere desselben Repos mit {m} neu starten?\n\nGespräche gehen weiter (über --continue).', famBusy:'\n\n⚠ {b} davon arbeiten gerade — diese Arbeit wird abgebrochen.', famDone:'Auch auf {n} weitere Sitzungen dieses Repos angewendet', famFail:'{n} Sitzung(en) konnten nicht geändert werden' },
+  fr: { famAll:'Tous les tree', famT:'Activé : changer ici l’IA, le modèle ou l’effort change aussi en une fois toutes les autres sessions du même dépôt (l’original et ses tree). Mémorisé par dépôt.', famAiAsk:'Passer cette session et {n} autre(s) du même dépôt à {m} ? Elles redémarrent.', famModelAsk:'Redémarrer cette session et {n} autre(s) du même dépôt avec {m} ?\n\nLes conversations continuent (via --continue).', famBusy:'\n\n⚠ {b} d’entre elles travaillent en ce moment — ce travail sera interrompu.', famDone:'Appliqué aussi à {n} autre(s) session(s) de ce dépôt', famFail:'{n} session(s) n’ont pas pu être changées' },
+  pt: { famAll:'Todos os tree', famT:'Ligado: ao mudar aqui a IA, o modelo ou o esforço, as outras sessões do mesmo repo (a original e os tree) mudam juntas. Lembrado por repo.', famAiAsk:'Mudar esta sessão e outras {n} do mesmo repo para {m}? Elas reiniciam.', famModelAsk:'Reiniciar esta sessão e outras {n} do mesmo repo com {m}?\n\nAs conversas continuam (via --continue).', famBusy:'\n\n⚠ {b} delas estão trabalhando agora — esse trabalho será interrompido.', famDone:'Aplicado também a outras {n} sessões deste repo', famFail:'Não foi possível mudar {n} sessão(ões)' },
+  ru: { famAll:'Все tree', famT:'Если включено, смена ИИ, модели или усилия здесь сразу меняет и остальные сессии того же репозитория (оригинал и tree). Запоминается для каждого репозитория.', famAiAsk:'Переключить эту сессию и ещё {n} того же репозитория на {m}? Они перезапустятся.', famModelAsk:'Перезапустить эту сессию и ещё {n} того же репозитория на {m}?\n\nРазговоры продолжатся (через --continue).', famBusy:'\n\n⚠ {b} из них сейчас работают — эта работа прервётся.', famDone:'Применено и к ещё {n} сессиям этого репозитория', famFail:'Не удалось изменить сессий: {n}' },
+  hi: { famAll:'सभी tree', famT:'चालू होने पर यहाँ AI, मॉडल या प्रयास बदलने से उसी रिपो के बाकी सत्र (मूल और tree) भी एक साथ बदल जाते हैं। हर रिपो के लिए याद रहता है।', famAiAsk:'यह सत्र और उसी रिपो के {n} अन्य सत्र {m} पर बदलें? वे फिर से शुरू होंगे।', famModelAsk:'यह सत्र और उसी रिपो के {n} अन्य सत्र {m} के साथ फिर से शुरू करें?\n\nबातचीत जारी रहेगी (--continue से)।', famBusy:'\n\n⚠ उनमें से {b} अभी काम कर रहे हैं — वह काम रुक जाएगा।', famDone:'इस रिपो के {n} अन्य सत्रों पर भी लागू किया', famFail:'{n} सत्र नहीं बदले जा सके' }
+};
+Object.keys(FAMALL).forEach(l => { if (I18N[l]) Object.assign(I18N[l], FAMALL[l]); });
 // 머리줄 [⏱ 자동 실행] 단추 · 남은 메모리 — 전 언어 (영어 화면에 한국어가 남아 있었다)
 const HDR2 = {
   en: { ramLbl:"Memory", ramVirtT:"incl. virtual memory", ramPhysT:"Physical RAM", ramPtT:"PowerTerminal sessions", ramTopT:"Top programs on this PC", cmPickFile:'Pick a file in the tree on the right →', schedBtn:'⏱ Auto-run', schedT:'Send requests to sessions at a set time, on repeat, or when the usage limit resets', ramLeft:'free', upTooBig:'File too large', upMax:'max', askWait:'Waiting for you', hnBusy:'Working', hnAcc:'account {n}', hnDone:'Done', hnIdle:'Idle', askGoT:'Go to this session', mmMore:'More', mmLess:'Fold', mmMoreT:'Show all session titles', mmLessT:'Show one and a half rows', cpuNowL:'now (10-second average)', cpu1mL:'1-minute average', cpuCoresL:'{n} cores', cpuNote:'A short spike to 100% is normal. It turns orange / red only when the 1-minute average stays at 70% / 90% or more.', cpuPtL:'PowerTerminal sessions', cpuTopL:'Programs using the CPU now', gpuTopL:'Programs using the graphics card', gpuTopU:'work · memory', gpuReading:'Reading… (takes a few seconds)', gpuMemL:'GPU memory', gpuNote:'Tests and video rendering now draw on the graphics card — this shows when it, not the CPU, is the busy one. Orange / red only when the 1-minute average stays at 70% / 90% or more.', routBtn:'🔁 Routines', routT:'At the set time, runs a chain of steps — a fresh session per step, each picking up where the last left off', setRoutinesL:'🔁 Routines (experimental)', setNotifyL:'📨 Outside address by email / Telegram', setNotifyH:'Each time PowerTerminal starts and the outside (LTE) address changes, the new address is sent to your own email or Telegram. No AI needed — set it up once.', setNotifyBtn:'Set up', setFeatL:'📋 Everything PowerTerminal can do', setFeatH:'All features one line each, plus every update so far.', setFeatBtn:'View', setRoutinesHint:'Puts a 🔁 Routines button where ⏱ Auto-run is in the top bar. A routine runs several steps in order at a set time, opening a new session for each step and handing the previous step’s result to the next. Still being tested — things may change.' },
@@ -5989,6 +6011,80 @@ function modelPretty(id) {
   return id;
 }
 
+/* 🌿 「모든 tree」 — 같은 레포 세션(원본 + tree) 묶음. 다른 PC 세션은 그 PC 끼리만(흐름 정렬 famOf 와 같은 규칙).
+   체크는 레포마다 이 브라우저에 기억(pt_famAll). 바꾸기는 서버 세션 목록 기준이라 다른 창에 열린 tree 도 같이 바뀐다. */
+const famNorm = p => (p || '').replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
+function famKeyOf(s) { return (s.peer ? s.peer + '~' : '') + famNorm(s.repo || s.path); }
+function famMap() { try { return JSON.parse(localStorage.getItem('pt_famAll') || '{}') || {}; } catch (e) { return {}; } }
+function famIsOn(s) { return !!famMap()[famKeyOf(s)]; }
+function famSet(s, on) { const m = famMap(), k = famKeyOf(s); if (on) m[k] = 1; else delete m[k]; try { localStorage.setItem('pt_famAll', JSON.stringify(m)); } catch (e) {} }
+// 칸마다: 같은 레포 세션이 이 화면에 2개 이상일 때만 체크칸을 보인다
+function famPaint() {
+  const cnt = new Map();
+  for (const p of panes.values()) { const k = famKeyOf(p.sess); cnt.set(k, (cnt.get(k) || 0) + 1); }
+  for (const p of panes.values()) {
+    const lb = p.el.querySelector('.famAll'); if (!lb) continue;
+    const show = (cnt.get(famKeyOf(p.sess)) || 0) > 1, on = show && famIsOn(p.sess);
+    lb.style.display = show ? '' : 'none';
+    lb.classList.toggle('on', on);
+    const cb = lb.querySelector('input'); if (cb) cb.checked = on;
+  }
+}
+// 바꿀 다른 세션들 — 서버 목록(다른 창 · 다른 PC 칸 포함). 못 받으면 이 화면의 칸으로.
+async function famMates(s, pick) {
+  let list = await api('GET', '/api/sessions', null, 6000);
+  if (!Array.isArray(list)) list = [...panes.values()].map(p => ({ ...p.sess, busy: p.el.classList.contains('busy') }));
+  const k = famKeyOf(s);
+  return list.filter(x => x.id !== s.id && famKeyOf(x) === k && (!pick || pick(x)));
+}
+const famBusyNote = mates => { const b = mates.filter(x => x.busy).length; return b ? (T.famBusy || '').replace('{b}', b) : ''; };
+function famReport(okN, failN) {
+  if (okN) flashToast((T.famDone || '').replace('{n}', okN));
+  if (failN) flashToast((T.famFail || '').replace('{n}', failN));
+}
+// 세션 하나의 AI 바꾸기 — 칸이 이 화면에 있으면 머리를 새로 그린다(자리 유지)
+async function paneSetAgent(sid, next) {
+  const p0 = panes.get(sid);
+  const anchor = p0 ? p0.el.nextSibling : null;
+  const changed = await api('PATCH', '/api/sessions/' + sid, { agent: next });
+  if (!changed || changed.error || !changed.id) return false;
+  if (!p0) return true;
+  const s = p0.sess;
+  s.agent = next;
+  if (typeof changed.model === 'string') s.model = changed.model;   // 서버가 새 AI 에 맞게 정리한 모델
+  removePaneLocal(sid);
+  buildPane(s, 0);
+  const np = panes.get(sid);
+  if (np && anchor && anchor.parentNode === grid) grid.insertBefore(np.el, anchor);   // 원래 자리로
+  renumber();
+  return true;
+}
+// 세션 하나의 모델 / 강도 바꾸기 — 칸의 선택칸도 맞춘다
+async function paneSetModel(sid, next) {
+  const r = await api('PATCH', '/api/sessions/' + sid, { model: next });
+  if (!r || r.error || !r.id) return false;
+  const p = panes.get(sid); if (!p) return true;
+  p.sess.model = next;
+  const md = p.el.querySelector('.modelSel:not(.effortSel)');
+  if (md) { md.value = next; if (md._autoCollapse) md._autoCollapse(); }
+  const ed = p.el.querySelector('.effortSel');
+  if (ed) { const inf = codexInfo.models[next]; if (p.sess.effort && inf && !inf.efforts.includes(p.sess.effort)) p.sess.effort = ''; ed.dataset.model = next; ed.innerHTML = effortOptionsHtml(next, p.sess.effort || ''); }
+  return true;
+}
+async function paneSetEffort(sid, next) {
+  const r = await api('PATCH', '/api/sessions/' + sid, { effort: next });
+  if (!r || r.error || !r.id) return false;
+  const p = panes.get(sid); if (!p) return true;
+  p.sess.effort = next;
+  const ed = p.el.querySelector('.effortSel'); if (ed) ed.innerHTML = effortOptionsHtml(p.sess.model || '', next);
+  return true;
+}
+async function famApply(mates, fn) {
+  let ok = 0, fail = 0;
+  for (const x of mates) { let r = false; try { r = await fn(x.id); } catch (e) {} if (r) ok++; else fail++; }
+  famReport(ok, fail);
+}
+
 function buildPane(sess, idx) {
   if (panes.has(sess.id)) return;   // 이미 그려진 세션은 다시 안 그림 — 생성 직후 addHere와 5초 reconcile이 겹치면
                                     // (특히 느린 GitHub+폴더 생성) 같은 세션이 두 pane으로 중복되던 레이스 방지
@@ -6050,6 +6146,7 @@ function buildPane(sess, idx) {
         ${sess.rtree && sess.peer ? `<button class="small wtBadge rtBadge" title="${escA((T.rtTip || '').replace('{n}', sess.peerName || 'PC').replace('{p}', sess.rtree.homePath || ''))}">🖥🌿 ${esc((T.rtMergeL || 'Merge back'))}</button>` : ''}
         ${sess.worktree ? `<button class="small wtBadge" title="${esc((T.wtTip || '분리된 작업 폴더(worktree) — 다른 세션과 파일이 안 겹칩니다. 눌러서 원본 브랜치로 합치기') + '\n' + (sess.repo || ''))}">🌿 ${esc(sess.branch || '')}</button>` : ''}
         <span class="dragsp" title="${esc(T.dragMove || 'Drag to move this pane')}"></span>
+        <label class="famAll" style="display:none" title="${escA(T.famT || '')}"><input type="checkbox"><span>${esc(T.famAll || 'All trees')}</span></label>
         ${aiBadge}
         ${modelSel}${effortSel}
         ${isClaude ? `<span class="advWrap" style="display:none"><select class="small advSel" title="${escA(T.advT || '')}"></select></span>` : ''}
@@ -7014,7 +7111,12 @@ function buildPane(sess, idx) {
     const prev = sess.agent || 'claude';
     const next = aiDrop.value;
     if (next === prev) return;
-    if (!confirm(T.aiChangeAsk || 'Switch this session to a different AI? It restarts the session.')) { aiDrop.value = prev; return; }
+    // 🌿 모든 tree 가 켜져 있으면 같은 레포의 다른 세션도 같은 AI 로
+    const mates = famIsOn(sess) ? await famMates(sess, x => (x.agent || 'claude') !== next) : [];
+    const label = (aiDrop.options[aiDrop.selectedIndex] || {}).text || next;
+    const ask = mates.length ? (T.famAiAsk || '').replace('{n}', mates.length).replace('{m}', label) + famBusyNote(mates)
+      : (T.aiChangeAsk || 'Switch this session to a different AI? It restarts the session.');
+    if (!confirm(ask)) { aiDrop.value = prev; return; }
     const p0 = panes.get(sess.id);
     const anchor = p0 ? p0.el.nextSibling : null;
     const changed = await api('PATCH', '/api/sessions/' + sess.id, { agent: next });
@@ -7025,6 +7127,7 @@ function buildPane(sess, idx) {
     const np = panes.get(sess.id);
     if (np && anchor && anchor.parentNode === grid) grid.insertBefore(np.el, anchor);   // 원래 자리로
     renumber();
+    if (mates.length) await famApply(mates, id => paneSetAgent(id, next));
   };
 
   // AI 모델 선택 (Claude 세션) — 확실히 바꾸려면 세션을 그 모델로 재시작 (대화는 --continue로 이어짐)
@@ -7036,7 +7139,11 @@ function buildPane(sess, idx) {
     const next = modelDrop.value;
     if (next === prev) return;
     const label = (modelDrop.options[modelDrop.selectedIndex] || {}).text || next;
-    const msg = (T.modelRestartAsk || '').replace('{m}', label).replace('{t}', sess.title || '');
+    // 🌿 모든 tree — 같은 AI 의 같은 레포 세션만(모델 이름은 AI 마다 다르다)
+    const agentNow = sess.agent || 'claude';
+    const mates = famIsOn(sess) ? await famMates(sess, x => (x.agent || 'claude') === agentNow && (x.model || 'default') !== next) : [];
+    const msg = mates.length ? (T.famModelAsk || '').replace('{n}', mates.length).replace('{m}', label) + famBusyNote(mates)
+      : (T.modelRestartAsk || '').replace('{m}', label).replace('{t}', sess.title || '');
     if (!(await paneConfirm(el, msg))) { modelDrop.value = prev; return; }
     sess.model = next;
     // GPT 면 강도 목록도 새 모델 것으로 — 못 받는 강도는 서버가 자동으로 돌린다(같은 규칙을 여기서도)
@@ -7044,6 +7151,7 @@ function buildPane(sess, idx) {
     if (effDrop) { const inf = codexInfo.models[next]; if (sess.effort && inf && !inf.efforts.includes(sess.effort)) sess.effort = ''; effDrop.dataset.model = next; effDrop.innerHTML = effortOptionsHtml(next, sess.effort || ''); }
     await api('PATCH', '/api/sessions/' + sess.id, { model: next });
     // 서버가 PTY를 새 모델로 재시작하고 소켓을 닫음 → ws.onclose가 자동 재접속
+    if (mates.length) await famApply(mates, id => paneSetModel(id, next));
   };
 
   // 🧠 GPT 추론 강도 — 실행 옵션이라 바꾸면 이 세션만 재시작(대화는 이어짐). 모델 변경과 같은 길.
@@ -7054,11 +7162,21 @@ function buildPane(sess, idx) {
     const next = effortDrop.value;
     if (next === prev) return;
     const label = (effortDrop.options[effortDrop.selectedIndex] || {}).text || next;
-    const msg = (T.modelRestartAsk || '').replace('{m}', label).replace('{t}', sess.title || '');
+    // 🌿 모든 tree — 같은 레포의 GPT 세션만
+    const mates = famIsOn(sess) ? await famMates(sess, x => x.agent === 'codex' && (x.effort || '') !== next) : [];
+    const msg = mates.length ? (T.famModelAsk || '').replace('{n}', mates.length).replace('{m}', label) + famBusyNote(mates)
+      : (T.modelRestartAsk || '').replace('{m}', label).replace('{t}', sess.title || '');
     if (!(await paneConfirm(el, msg))) { effortDrop.value = prev; return; }
     sess.effort = next;
     await api('PATCH', '/api/sessions/' + sess.id, { effort: next });
+    if (mates.length) await famApply(mates, id => paneSetEffort(id, next));
   };
+  // 🌿 모든 tree 체크 — 같은 레포 칸 모두에 같이 켜지고 꺼진다
+  const famCb = el.querySelector('.famAll input');
+  if (famCb) {
+    famCb.addEventListener('click', ev => ev.stopPropagation());
+    famCb.onchange = () => { famSet(sess, famCb.checked); famPaint(); };
+  }
 
   // 🌐 브라우저 조작 — 일반창 / 시크릿창 / 끄기 중에서 고른다. 모델 변경과 같은 길: 서버가 재시작(대화는 이어짐)하고
   // 소켓을 닫으면 자동 재접속. 예전(v1.77.0) 값 true 는 일반창.
@@ -8730,6 +8848,7 @@ function renumber() {
   [...grid.children].forEach((el, i) => el.querySelector('.num').textContent = i + 1);
   renderMinimap();
   hdrNumsPaint();
+  famPaint();   // 🌿 같은 레포 칸 수가 바뀌면 「모든 tree」 체크칸을 보이거나 숨긴다
 }
 /* 👤 세션이 쓰는 AI 계정 — 세션 머리의 👤 단추가 있을 때만(Claude·GPT). 1 이면 기본 계정, 0 이면 계정 없는 세션 */
 function paneAccGpt(el) { const a = el.querySelector('.pane-head .accBtn'); return !!(a && a.classList.contains('gpt')); }

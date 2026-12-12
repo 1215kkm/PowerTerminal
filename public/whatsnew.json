@@ -441,6 +441,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.115", "date": "2026-12-12",
+      "items": {
+        "en": ["🌿 New 「All trees」 checkbox left of the AI picker in the session header: tick it, and changing the AI, model or GPT effort in one session changes the original and every tree session of the same repo at once — one confirmation, with a warning if some of them are working right now. Shown only when two or more sessions of the same repo are open; remembered per repo (PC screen)."],
+        "ko": ["🌿 세션 머리의 AI 선택 왼쪽에 「모든 tree」 체크칸이 생겼어요. 체크하고 한 세션에서 AI · 모델 · GPT 강도를 바꾸면 같은 레포의 원본과 tree 세션이 한꺼번에 같이 바뀝니다. 확인은 한 번만 묻고, 그중 작업 중인 세션이 있으면 미리 알려 줘요. 같은 레포 세션이 2개 이상 열려 있을 때만 보이고, 레포마다 기억해요(PC 화면)."],
+        "ja": ["🌿 セッション見出しのAI選択の左に「全tree」チェックができました。チェックして1つのセッションでAI・モデル・GPT強度を変えると、同じリポジトリの元セッションとtreeセッションが一度に変わります。確認は1回だけで、作業中のものがあれば事前に知らせます。同じリポジトリのセッションが2つ以上開いているときだけ表示され、リポジトリごとに記憶します(PC画面)。"],
+        "zh": ["🌿 会话标题栏的 AI 选择左侧新增「全部tree」勾选框：勾选后，在一个会话里更改 AI、模型或 GPT 强度，同一仓库的原始会话和所有 tree 会话会一起更改。只确认一次，若其中有正在工作的会话会先提醒。仅在同一仓库打开了 2 个以上会话时显示，按仓库记住(PC 画面)。"],
+        "es": ["🌿 Nueva casilla «Todos los tree» a la izquierda del selector de IA: márcala y al cambiar la IA, el modelo o el esfuerzo GPT en una sesión cambian a la vez la original y todas las sesiones tree del mismo repo — una sola confirmación, con aviso si alguna está trabajando. Solo aparece con 2+ sesiones del mismo repo; se recuerda por repo (pantalla de PC)."],
+        "de": ["🌿 Neues Kästchen „Alle Trees“ links neben der KI-Auswahl: angehakt ändert ein Wechsel von KI, Modell oder GPT-Stärke in einer Sitzung das Original und alle Tree-Sitzungen desselben Repos auf einmal — eine Rückfrage, mit Hinweis, falls welche gerade arbeiten. Nur sichtbar bei 2+ Sitzungen desselben Repos; pro Repo gemerkt (PC-Ansicht)."],
+        "fr": ["🌿 Nouvelle case « Tous les tree » à gauche du choix de l’IA : cochée, changer l’IA, le modèle ou l’effort GPT dans une session change en une fois l’original et toutes les sessions tree du même dépôt — une seule confirmation, avec un avertissement si certaines travaillent. Visible seulement avec 2+ sessions du même dépôt ; mémorisée par dépôt (écran PC)."],
+        "pt": ["🌿 Nova caixa «Todos os tree» à esquerda do seletor de IA: marcada, mudar a IA, o modelo ou o esforço GPT numa sessão muda de uma vez a original e todas as sessões tree do mesmo repo — uma só confirmação, com aviso se alguma estiver trabalhando. Só aparece com 2+ sessões do mesmo repo; lembrada por repo (tela do PC)."],
+        "ru": ["🌿 Новая галочка «Все tree» слева от выбора ИИ: если она стоит, смена ИИ, модели или усилия GPT в одной сессии сразу меняет оригинал и все tree-сессии того же репозитория — одно подтверждение и предупреждение, если какие-то сейчас работают. Видна только при 2+ сессиях одного репозитория; запоминается для репозитория (экран ПК)."],
+        "hi": ["🌿 सत्र शीर्ष में AI चयन के बाईं ओर नया 「सभी tree」 चेकबॉक्स: टिक करने पर एक सत्र में AI, मॉडल या GPT प्रयास बदलने से उसी रिपो का मूल और सभी tree सत्र एक साथ बदलते हैं — एक ही पुष्टि, और कोई काम कर रहा हो तो पहले चेतावनी। केवल उसी रिपो के 2+ सत्र खुले हों तब दिखता है; हर रिपो के लिए याद रहता है (PC स्क्रीन)।"]
+      }
+    },
+    {
       "v": "1.90.114", "date": "2026-12-09",
       "items": {
         "en": ["⏎ Requests sent from the request box get submitted more reliably: PT now waits a little longer before pressing Enter after your text, so a long request no longer sometimes stays sitting in the terminal input waiting for a second Enter."],
