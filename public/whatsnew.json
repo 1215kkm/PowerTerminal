@@ -441,6 +441,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.116", "date": "2026-12-12",
+      "items": {
+        "en": ["🌿 With 「All trees」 ticked, picking the SAME AI, model or GPT effort again now asks whether to change the other sessions of the repo to it — 「Change all」 or Cancel. This session stays as it is; if they already all match, a short note says so."],
+        "ko": ["🌿 「모든 tree」를 체크한 채로 지금과 같은 AI · 모델 · GPT 강도를 다시 골라도, 같은 레포의 다른 세션을 그걸로 바꿀지 묻는 창이 떠요 — [모두 바꾸기] 또는 [취소]. 이 세션은 그대로이고, 이미 모두 같으면 짧은 알림만 나와요."],
+        "ja": ["🌿 「全tree」をチェックしたまま今と同じAI・モデル・GPT強度を選び直しても、同じリポジトリの他のセッションをそれに変えるか確認が出ます — [すべて変更] または [キャンセル]。このセッションはそのままで、既に全部同じなら短い通知だけです。"],
+        "zh": ["🌿 勾选「全部tree」后，再次选择与当前相同的 AI、模型或 GPT 强度时，也会询问是否把同一仓库的其他会话改成它 — [全部更改] 或 [取消]。这个会话保持不变；若已全部相同，只显示简短提示。"],
+        "es": ["🌿 Con «Todos los tree» marcado, volver a elegir la MISMA IA, modelo o esfuerzo GPT pregunta si cambiar a eso las demás sesiones del repo — «Cambiar todas» o Cancelar. Esta sesión queda igual; si ya coinciden todas, sale un aviso corto."],
+        "de": ["🌿 Mit „Alle Trees“ angehakt fragt jetzt auch die erneute Auswahl DERSELBEN KI, desselben Modells oder derselben GPT-Stärke, ob die anderen Sitzungen des Repos darauf umgestellt werden — „Alle ändern“ oder Abbrechen. Diese Sitzung bleibt; stimmen schon alle überein, kommt nur ein kurzer Hinweis."],
+        "fr": ["🌿 Avec « Tous les tree » coché, rechoisir la MÊME IA, le même modèle ou le même effort GPT demande maintenant s’il faut y passer les autres sessions du dépôt — « Tout changer » ou Annuler. Cette session ne change pas ; si tout est déjà pareil, un court message le dit."],
+        "pt": ["🌿 Com «Todos os tree» marcado, escolher de novo a MESMA IA, modelo ou esforço GPT agora pergunta se deve mudar para isso as outras sessões do repo — «Mudar todas» ou Cancelar. Esta sessão fica igual; se já forem todas iguais, aparece só um aviso curto."],
+        "ru": ["🌿 При отмеченной «Все tree» повторный выбор ТОГО ЖЕ ИИ, модели или усилия GPT теперь спрашивает, переключить ли на него остальные сессии репозитория — «Изменить все» или «Отмена». Эта сессия не меняется; если все уже совпадают, появится короткое уведомление."],
+        "hi": ["🌿 「सभी tree」 टिक होने पर वही AI, मॉडल या GPT प्रयास दोबारा चुनने पर भी पूछा जाता है कि रिपो के बाकी सत्र उस पर बदलें या नहीं — [सभी बदलें] या [रद्द करें]। यह सत्र वैसा ही रहता है; सब पहले से एक जैसे हों तो बस छोटी सूचना आती है।"]
+      }
+    },
+    {
       "v": "1.90.115", "date": "2026-12-12",
       "items": {
         "en": ["🌿 New 「All trees」 checkbox left of the AI picker in the session header: tick it, and changing the AI, model or GPT effort in one session changes the original and every tree session of the same repo at once — one confirmation, with a warning if some of them are working right now. Shown only when two or more sessions of the same repo are open; remembered per repo (PC screen)."],
