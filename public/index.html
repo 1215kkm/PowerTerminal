@@ -1311,6 +1311,9 @@
                   background: rgba(0,0,0,.55); padding: 16px; }
   .pane-confirm .pc-box { background: var(--panel,#1f2937); color: var(--fg); border: 1px solid var(--line);
                           border-radius: 12px; padding: 16px 18px; max-width: 340px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+  .pane-confirm .pc-check { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; line-height: 1.5; cursor: pointer; user-select: none; }
+  .pane-confirm .pc-check input { margin: 3px 0 0; width: 15px; height: 15px; flex: 0 0 auto; cursor: pointer; accent-color: #22c55e; }
+  .pane-confirm .pc-check.on { border-color: #22c55e; background: rgba(34,197,94,.12); }
   .pane-confirm .pc-msg { font-size: 13px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }   /* 긴 URL 이 좁은 창에서 가로 스크롤을 만들지 않게 */
   .pane-confirm .pc-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
   .pane-confirm .pc-btns button { padding: 7px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; font-family: inherit; }
@@ -2815,16 +2818,16 @@ const QRGATE = {
 Object.keys(QRGATE).forEach(l => { if (I18N[l]) Object.assign(I18N[l], QRGATE[l]); });
 // 🌿 「모든 tree」 — 같은 레포 세션(원본 · tree)의 AI · 모델 · 강도를 한 번에 — 전 언어
 const FAMALL = {
-  en: { famYes:'Change all', famOthersAsk:'Change the other {n} session(s) of this repo to {m} as well? They restart (conversations continue). This session stays as it is.', famAllSame:'All sessions of this repo already use {m}', famAll:'All trees', famT:'When on, changing the AI, model or effort here also changes every other session of the same repo (the original and its trees) at once. Remembered per repo.', famAiAsk:'Switch this session and {n} other session(s) of the same repo to {m}? They restart.', famModelAsk:'Restart this session and {n} other session(s) of the same repo on {m}?\n\nConversations continue (via --continue).', famBusy:'\n\n⚠ {b} of them are working right now — that work will be cut off.', famDone:'Also applied to {n} other session(s) of this repo', famFail:'Could not change {n} session(s)' },
-  ko: { famYes:'모두 바꾸기', famOthersAsk:'같은 레포의 다른 세션 {n}개도 {m}(으)로 바꿀까요? 그 세션들이 재시작됩니다(대화는 이어집니다). 이 세션은 그대로예요.', famAllSame:'같은 레포 세션이 모두 이미 {m}이에요', famAll:'모든 tree', famT:'켜 두면 여기서 AI · 모델 · 강도를 바꿀 때 같은 레포의 다른 세션(원본 · tree)도 한꺼번에 같이 바뀝니다. 레포마다 기억합니다.', famAiAsk:'이 세션과 같은 레포의 세션 {n}개를 모두 {m}(으)로 바꿀까요? 세션들이 재시작됩니다.', famModelAsk:'이 세션과 같은 레포의 세션 {n}개를 {m}(으)로 함께 재시작할까요?\n\n대화는 이어집니다(--continue).', famBusy:'\n\n⚠ 그중 {b}개는 지금 작업 중이라 하던 일이 끊깁니다.', famDone:'같은 레포의 다른 세션 {n}개에도 적용했어요', famFail:'세션 {n}개는 바꾸지 못했어요' },
-  ja: { famYes:'すべて変更', famOthersAsk:'同じリポジトリの他のセッション{n}個も{m}に変えますか? それらは再起動します(会話は続きます)。このセッションはそのままです。', famAllSame:'同じリポジトリのセッションはすべて既に{m}です', famAll:'全tree', famT:'オンにすると、ここでAI・モデル・強度を変えたとき、同じリポジトリの他のセッション(元・tree)も一度に変わります。リポジトリごとに記憶します。', famAiAsk:'このセッションと同じリポジトリの他のセッション{n}個をすべて{m}に変えますか? 再起動します。', famModelAsk:'このセッションと同じリポジトリの他のセッション{n}個を{m}で一緒に再起動しますか?\n\n会話は続きます (--continue)。', famBusy:'\n\n⚠ うち{b}個は作業中のため、その作業は中断されます。', famDone:'同じリポジトリの他のセッション{n}個にも適用しました', famFail:'{n}個のセッションは変更できませんでした' },
-  zh: { famYes:'全部更改', famOthersAsk:'把同一仓库的另外 {n} 个会话也换成 {m}? 它们会重启(对话会继续)。这个会话保持不变。', famAllSame:'同一仓库的会话都已经是 {m}', famAll:'全部tree', famT:'打开后，在这里更改 AI、模型或强度时，同一仓库的其他会话(原始和 tree)也会一起更改。按仓库记住。', famAiAsk:'把这个会话和同一仓库的另外 {n} 个会话都换成 {m}? 会话会重启。', famModelAsk:'用 {m} 一起重启这个会话和同一仓库的另外 {n} 个会话?\n\n对话会继续 (通过 --continue)。', famBusy:'\n\n⚠ 其中 {b} 个正在工作，进行中的工作会被中断。', famDone:'也已应用到同一仓库的另外 {n} 个会话', famFail:'有 {n} 个会话未能更改' },
-  es: { famYes:'Cambiar todas', famOthersAsk:'¿Cambiar también las otras {n} sesiones de este repo a {m}? Se reinician (las conversaciones continúan). Esta sesión se queda igual.', famAllSame:'Todas las sesiones de este repo ya usan {m}', famAll:'Todos los tree', famT:'Si está activado, al cambiar aquí la IA, el modelo o el esfuerzo también cambian a la vez las demás sesiones del mismo repo (la original y sus tree). Se recuerda por repo.', famAiAsk:'¿Cambiar esta sesión y otras {n} del mismo repo a {m}? Se reinician.', famModelAsk:'¿Reiniciar esta sesión y otras {n} del mismo repo con {m}?\n\nLas conversaciones continúan (con --continue).', famBusy:'\n\n⚠ {b} de ellas están trabajando ahora — ese trabajo se cortará.', famDone:'También aplicado a otras {n} sesiones de este repo', famFail:'No se pudieron cambiar {n} sesiones' },
-  de: { famYes:'Alle ändern', famOthersAsk:'Die anderen {n} Sitzungen dieses Repos auch auf {m} umstellen? Sie starten neu (Gespräche gehen weiter). Diese Sitzung bleibt, wie sie ist.', famAllSame:'Alle Sitzungen dieses Repos nutzen schon {m}', famAll:'Alle Trees', famT:'Wenn an: Ändern Sie hier KI, Modell oder Stärke, ändern sich alle anderen Sitzungen desselben Repos (Original und Trees) gleich mit. Wird pro Repo gemerkt.', famAiAsk:'Diese Sitzung und {n} weitere desselben Repos auf {m} umstellen? Sie starten neu.', famModelAsk:'Diese Sitzung und {n} weitere desselben Repos mit {m} neu starten?\n\nGespräche gehen weiter (über --continue).', famBusy:'\n\n⚠ {b} davon arbeiten gerade — diese Arbeit wird abgebrochen.', famDone:'Auch auf {n} weitere Sitzungen dieses Repos angewendet', famFail:'{n} Sitzung(en) konnten nicht geändert werden' },
-  fr: { famYes:'Tout changer', famOthersAsk:'Passer aussi les {n} autres sessions de ce dépôt à {m} ? Elles redémarrent (les conversations continuent). Cette session reste telle quelle.', famAllSame:'Toutes les sessions de ce dépôt utilisent déjà {m}', famAll:'Tous les tree', famT:'Activé : changer ici l’IA, le modèle ou l’effort change aussi en une fois toutes les autres sessions du même dépôt (l’original et ses tree). Mémorisé par dépôt.', famAiAsk:'Passer cette session et {n} autre(s) du même dépôt à {m} ? Elles redémarrent.', famModelAsk:'Redémarrer cette session et {n} autre(s) du même dépôt avec {m} ?\n\nLes conversations continuent (via --continue).', famBusy:'\n\n⚠ {b} d’entre elles travaillent en ce moment — ce travail sera interrompu.', famDone:'Appliqué aussi à {n} autre(s) session(s) de ce dépôt', famFail:'{n} session(s) n’ont pas pu être changées' },
-  pt: { famYes:'Mudar todas', famOthersAsk:'Mudar também as outras {n} sessões deste repo para {m}? Elas reiniciam (as conversas continuam). Esta sessão fica como está.', famAllSame:'Todas as sessões deste repo já usam {m}', famAll:'Todos os tree', famT:'Ligado: ao mudar aqui a IA, o modelo ou o esforço, as outras sessões do mesmo repo (a original e os tree) mudam juntas. Lembrado por repo.', famAiAsk:'Mudar esta sessão e outras {n} do mesmo repo para {m}? Elas reiniciam.', famModelAsk:'Reiniciar esta sessão e outras {n} do mesmo repo com {m}?\n\nAs conversas continuam (via --continue).', famBusy:'\n\n⚠ {b} delas estão trabalhando agora — esse trabalho será interrompido.', famDone:'Aplicado também a outras {n} sessões deste repo', famFail:'Não foi possível mudar {n} sessão(ões)' },
-  ru: { famYes:'Изменить все', famOthersAsk:'Переключить и остальные {n} сессий этого репозитория на {m}? Они перезапустятся (разговоры продолжатся). Эта сессия останется как есть.', famAllSame:'Все сессии этого репозитория уже используют {m}', famAll:'Все tree', famT:'Если включено, смена ИИ, модели или усилия здесь сразу меняет и остальные сессии того же репозитория (оригинал и tree). Запоминается для каждого репозитория.', famAiAsk:'Переключить эту сессию и ещё {n} того же репозитория на {m}? Они перезапустятся.', famModelAsk:'Перезапустить эту сессию и ещё {n} того же репозитория на {m}?\n\nРазговоры продолжатся (через --continue).', famBusy:'\n\n⚠ {b} из них сейчас работают — эта работа прервётся.', famDone:'Применено и к ещё {n} сессиям этого репозитория', famFail:'Не удалось изменить сессий: {n}' },
-  hi: { famYes:'सभी बदलें', famOthersAsk:'इस रिपो के बाकी {n} सत्र भी {m} पर बदलें? वे फिर से शुरू होंगे (बातचीत जारी रहेगी)। यह सत्र वैसा ही रहेगा।', famAllSame:'इस रिपो के सभी सत्र पहले से {m} इस्तेमाल कर रहे हैं', famAll:'सभी tree', famT:'चालू होने पर यहाँ AI, मॉडल या प्रयास बदलने से उसी रिपो के बाकी सत्र (मूल और tree) भी एक साथ बदल जाते हैं। हर रिपो के लिए याद रहता है।', famAiAsk:'यह सत्र और उसी रिपो के {n} अन्य सत्र {m} पर बदलें? वे फिर से शुरू होंगे।', famModelAsk:'यह सत्र और उसी रिपो के {n} अन्य सत्र {m} के साथ फिर से शुरू करें?\n\nबातचीत जारी रहेगी (--continue से)।', famBusy:'\n\n⚠ उनमें से {b} अभी काम कर रहे हैं — वह काम रुक जाएगा।', famDone:'इस रिपो के {n} अन्य सत्रों पर भी लागू किया', famFail:'{n} सत्र नहीं बदले जा सके' }
+  en: { accFamChk:'🌿 Also switch the other {n} session(s) of this repo to this account', accFamBusy:' ({b} working now — that work will be cut off)', famYes:'Change all', famOthersAsk:'Change the other {n} session(s) of this repo to {m} as well? They restart (conversations continue). This session stays as it is.', famAllSame:'All sessions of this repo already use {m}', famAll:'All trees', famT:'When on, changing the AI, model or effort here also changes every other session of the same repo (the original and its trees) at once. Remembered per repo.', famAiAsk:'Switch this session and {n} other session(s) of the same repo to {m}? They restart.', famModelAsk:'Restart this session and {n} other session(s) of the same repo on {m}?\n\nConversations continue (via --continue).', famBusy:'\n\n⚠ {b} of them are working right now — that work will be cut off.', famDone:'Also applied to {n} other session(s) of this repo', famFail:'Could not change {n} session(s)' },
+  ko: { accFamChk:'🌿 같은 레포의 다른 세션 {n}개도 이 계정으로 같이 바꾸기', accFamBusy:' (그중 {b}개는 작업 중 — 하던 일이 끊겨요)', famYes:'모두 바꾸기', famOthersAsk:'같은 레포의 다른 세션 {n}개도 {m}(으)로 바꿀까요? 그 세션들이 재시작됩니다(대화는 이어집니다). 이 세션은 그대로예요.', famAllSame:'같은 레포 세션이 모두 이미 {m}이에요', famAll:'모든 tree', famT:'켜 두면 여기서 AI · 모델 · 강도를 바꿀 때 같은 레포의 다른 세션(원본 · tree)도 한꺼번에 같이 바뀝니다. 레포마다 기억합니다.', famAiAsk:'이 세션과 같은 레포의 세션 {n}개를 모두 {m}(으)로 바꿀까요? 세션들이 재시작됩니다.', famModelAsk:'이 세션과 같은 레포의 세션 {n}개를 {m}(으)로 함께 재시작할까요?\n\n대화는 이어집니다(--continue).', famBusy:'\n\n⚠ 그중 {b}개는 지금 작업 중이라 하던 일이 끊깁니다.', famDone:'같은 레포의 다른 세션 {n}개에도 적용했어요', famFail:'세션 {n}개는 바꾸지 못했어요' },
+  ja: { accFamChk:'🌿 同じリポジトリの他のセッション{n}個もこのアカウントに変える', accFamBusy:' (うち{b}個は作業中 — 作業が中断されます)', famYes:'すべて変更', famOthersAsk:'同じリポジトリの他のセッション{n}個も{m}に変えますか? それらは再起動します(会話は続きます)。このセッションはそのままです。', famAllSame:'同じリポジトリのセッションはすべて既に{m}です', famAll:'全tree', famT:'オンにすると、ここでAI・モデル・強度を変えたとき、同じリポジトリの他のセッション(元・tree)も一度に変わります。リポジトリごとに記憶します。', famAiAsk:'このセッションと同じリポジトリの他のセッション{n}個をすべて{m}に変えますか? 再起動します。', famModelAsk:'このセッションと同じリポジトリの他のセッション{n}個を{m}で一緒に再起動しますか?\n\n会話は続きます (--continue)。', famBusy:'\n\n⚠ うち{b}個は作業中のため、その作業は中断されます。', famDone:'同じリポジトリの他のセッション{n}個にも適用しました', famFail:'{n}個のセッションは変更できませんでした' },
+  zh: { accFamChk:'🌿 同一仓库的另外 {n} 个会话也换成这个账号', accFamBusy:' (其中 {b} 个正在工作 — 会被中断)', famYes:'全部更改', famOthersAsk:'把同一仓库的另外 {n} 个会话也换成 {m}? 它们会重启(对话会继续)。这个会话保持不变。', famAllSame:'同一仓库的会话都已经是 {m}', famAll:'全部tree', famT:'打开后，在这里更改 AI、模型或强度时，同一仓库的其他会话(原始和 tree)也会一起更改。按仓库记住。', famAiAsk:'把这个会话和同一仓库的另外 {n} 个会话都换成 {m}? 会话会重启。', famModelAsk:'用 {m} 一起重启这个会话和同一仓库的另外 {n} 个会话?\n\n对话会继续 (通过 --continue)。', famBusy:'\n\n⚠ 其中 {b} 个正在工作，进行中的工作会被中断。', famDone:'也已应用到同一仓库的另外 {n} 个会话', famFail:'有 {n} 个会话未能更改' },
+  es: { accFamChk:'🌿 Cambiar también las otras {n} sesiones de este repo a esta cuenta', accFamBusy:' ({b} trabajando ahora — se cortará)', famYes:'Cambiar todas', famOthersAsk:'¿Cambiar también las otras {n} sesiones de este repo a {m}? Se reinician (las conversaciones continúan). Esta sesión se queda igual.', famAllSame:'Todas las sesiones de este repo ya usan {m}', famAll:'Todos los tree', famT:'Si está activado, al cambiar aquí la IA, el modelo o el esfuerzo también cambian a la vez las demás sesiones del mismo repo (la original y sus tree). Se recuerda por repo.', famAiAsk:'¿Cambiar esta sesión y otras {n} del mismo repo a {m}? Se reinician.', famModelAsk:'¿Reiniciar esta sesión y otras {n} del mismo repo con {m}?\n\nLas conversaciones continúan (con --continue).', famBusy:'\n\n⚠ {b} de ellas están trabajando ahora — ese trabajo se cortará.', famDone:'También aplicado a otras {n} sesiones de este repo', famFail:'No se pudieron cambiar {n} sesiones' },
+  de: { accFamChk:'🌿 Auch die anderen {n} Sitzungen dieses Repos auf dieses Konto umstellen', accFamBusy:' ({b} arbeiten gerade — wird abgebrochen)', famYes:'Alle ändern', famOthersAsk:'Die anderen {n} Sitzungen dieses Repos auch auf {m} umstellen? Sie starten neu (Gespräche gehen weiter). Diese Sitzung bleibt, wie sie ist.', famAllSame:'Alle Sitzungen dieses Repos nutzen schon {m}', famAll:'Alle Trees', famT:'Wenn an: Ändern Sie hier KI, Modell oder Stärke, ändern sich alle anderen Sitzungen desselben Repos (Original und Trees) gleich mit. Wird pro Repo gemerkt.', famAiAsk:'Diese Sitzung und {n} weitere desselben Repos auf {m} umstellen? Sie starten neu.', famModelAsk:'Diese Sitzung und {n} weitere desselben Repos mit {m} neu starten?\n\nGespräche gehen weiter (über --continue).', famBusy:'\n\n⚠ {b} davon arbeiten gerade — diese Arbeit wird abgebrochen.', famDone:'Auch auf {n} weitere Sitzungen dieses Repos angewendet', famFail:'{n} Sitzung(en) konnten nicht geändert werden' },
+  fr: { accFamChk:'🌿 Passer aussi les {n} autres sessions de ce dépôt sur ce compte', accFamBusy:' ({b} au travail — ce travail sera coupé)', famYes:'Tout changer', famOthersAsk:'Passer aussi les {n} autres sessions de ce dépôt à {m} ? Elles redémarrent (les conversations continuent). Cette session reste telle quelle.', famAllSame:'Toutes les sessions de ce dépôt utilisent déjà {m}', famAll:'Tous les tree', famT:'Activé : changer ici l’IA, le modèle ou l’effort change aussi en une fois toutes les autres sessions du même dépôt (l’original et ses tree). Mémorisé par dépôt.', famAiAsk:'Passer cette session et {n} autre(s) du même dépôt à {m} ? Elles redémarrent.', famModelAsk:'Redémarrer cette session et {n} autre(s) du même dépôt avec {m} ?\n\nLes conversations continuent (via --continue).', famBusy:'\n\n⚠ {b} d’entre elles travaillent en ce moment — ce travail sera interrompu.', famDone:'Appliqué aussi à {n} autre(s) session(s) de ce dépôt', famFail:'{n} session(s) n’ont pas pu être changées' },
+  pt: { accFamChk:'🌿 Mudar também as outras {n} sessões deste repo para esta conta', accFamBusy:' ({b} trabalhando agora — será interrompido)', famYes:'Mudar todas', famOthersAsk:'Mudar também as outras {n} sessões deste repo para {m}? Elas reiniciam (as conversas continuam). Esta sessão fica como está.', famAllSame:'Todas as sessões deste repo já usam {m}', famAll:'Todos os tree', famT:'Ligado: ao mudar aqui a IA, o modelo ou o esforço, as outras sessões do mesmo repo (a original e os tree) mudam juntas. Lembrado por repo.', famAiAsk:'Mudar esta sessão e outras {n} do mesmo repo para {m}? Elas reiniciam.', famModelAsk:'Reiniciar esta sessão e outras {n} do mesmo repo com {m}?\n\nAs conversas continuam (via --continue).', famBusy:'\n\n⚠ {b} delas estão trabalhando agora — esse trabalho será interrompido.', famDone:'Aplicado também a outras {n} sessões deste repo', famFail:'Não foi possível mudar {n} sessão(ões)' },
+  ru: { accFamChk:'🌿 Переключить и остальные {n} сессий этого репозитория на этот аккаунт', accFamBusy:' ({b} сейчас работают — работа прервётся)', famYes:'Изменить все', famOthersAsk:'Переключить и остальные {n} сессий этого репозитория на {m}? Они перезапустятся (разговоры продолжатся). Эта сессия останется как есть.', famAllSame:'Все сессии этого репозитория уже используют {m}', famAll:'Все tree', famT:'Если включено, смена ИИ, модели или усилия здесь сразу меняет и остальные сессии того же репозитория (оригинал и tree). Запоминается для каждого репозитория.', famAiAsk:'Переключить эту сессию и ещё {n} того же репозитория на {m}? Они перезапустятся.', famModelAsk:'Перезапустить эту сессию и ещё {n} того же репозитория на {m}?\n\nРазговоры продолжатся (через --continue).', famBusy:'\n\n⚠ {b} из них сейчас работают — эта работа прервётся.', famDone:'Применено и к ещё {n} сессиям этого репозитория', famFail:'Не удалось изменить сессий: {n}' },
+  hi: { accFamChk:'🌿 इस रिपो के बाकी {n} सत्र भी इसी खाते पर बदलें', accFamBusy:' ({b} अभी काम कर रहे हैं — वह काम रुक जाएगा)', famYes:'सभी बदलें', famOthersAsk:'इस रिपो के बाकी {n} सत्र भी {m} पर बदलें? वे फिर से शुरू होंगे (बातचीत जारी रहेगी)। यह सत्र वैसा ही रहेगा।', famAllSame:'इस रिपो के सभी सत्र पहले से {m} इस्तेमाल कर रहे हैं', famAll:'सभी tree', famT:'चालू होने पर यहाँ AI, मॉडल या प्रयास बदलने से उसी रिपो के बाकी सत्र (मूल और tree) भी एक साथ बदल जाते हैं। हर रिपो के लिए याद रहता है।', famAiAsk:'यह सत्र और उसी रिपो के {n} अन्य सत्र {m} पर बदलें? वे फिर से शुरू होंगे।', famModelAsk:'यह सत्र और उसी रिपो के {n} अन्य सत्र {m} के साथ फिर से शुरू करें?\n\nबातचीत जारी रहेगी (--continue से)।', famBusy:'\n\n⚠ उनमें से {b} अभी काम कर रहे हैं — वह काम रुक जाएगा।', famDone:'इस रिपो के {n} अन्य सत्रों पर भी लागू किया', famFail:'{n} सत्र नहीं बदले जा सके' }
 };
 Object.keys(FAMALL).forEach(l => { if (I18N[l]) Object.assign(I18N[l], FAMALL[l]); });
 // 머리줄 [⏱ 자동 실행] 단추 · 남은 메모리 — 전 언어 (영어 화면에 한국어가 남아 있었다)
@@ -6079,6 +6082,16 @@ async function paneSetEffort(sid, next) {
   const ed = p.el.querySelector('.effortSel'); if (ed) ed.innerHTML = effortOptionsHtml(p.sess.model || '', next);
   return true;
 }
+// 세션 하나의 계정 바꾸기(👤) — key = account(Claude) / gptAccount(GPT)
+async function paneSetAcc(sid, key, n) {
+  const r = await api('PATCH', '/api/sessions/' + sid, { [key]: n });
+  if (!r || r.error || !r.id) return false;
+  const p = panes.get(sid); if (!p) return true;
+  p.sess[key] = n > 1 ? n : undefined;
+  const b = p.el.querySelector('.accBtn'); if (b) { b.innerHTML = '<i>👤</i>' + (n > 1 ? n : ''); b.classList.toggle('on', n > 1); }
+  hdrNumsPaint();
+  return true;
+}
 /* 🌿 같은 값을 다시 골라도 묻게 — 보통 <select> 는 같은 항목을 다시 고르면 change 가 안 난다.
    「모든 tree」가 켜져 있을 때만, 펼치는 순간 선택을 잠깐 비워(-1) 무엇을 고르든 change 가 나게 하고,
    아무것도 안 고르고 닫으면 원래 값으로 되돌린다. */
@@ -7281,12 +7294,23 @@ function buildPane(sess, idx) {
   const accBtn = el.querySelector('.accBtn'), accKind = sess.agent === 'codex' ? 'gpt' : 'claude', accKey = accKind === 'gpt' ? 'gptAccount' : 'account';
   if (accBtn) accBtn.onclick = async ev => {
     ev.stopPropagation();
-    const n = await pickAccount(el, ((accKind === 'gpt' ? T.gaccAsk : T.accAsk) || '').replace('{t}', sess.title || ''), sess[accKey] || 1, false, accKind);
-    if (n === null || n === (sess[accKey] || 1)) return;
-    sess[accKey] = n > 1 ? n : undefined;
-    accBtn.innerHTML = '<i>👤</i>' + (n > 1 ? n : ''); accBtn.classList.toggle('on', n > 1); hdrNumsPaint();   // 머리줄 칩의 계정 동그라미도
-    await api('PATCH', '/api/sessions/' + sess.id, { [accKey]: n });
-    flashToast(((accKind === 'gpt' ? T.gaccSwitched : T.accSwitched) || '').replace('{n}', n));
+    // 🌿 같은 레포의 같은 AI 세션이 있으면 창 안에 「같이 바꾸기」 체크칸 — 처음 값은 「모든 tree」 체크 상태
+    const kin = await famMates(sess, x => accKind === 'gpt' ? x.agent === 'codex' : (x.agent || 'claude') === 'claude');
+    const kb = kin.filter(x => x.busy).length;
+    const check = kin.length ? { label: (T.accFamChk || '').replace('{n}', kin.length) + (kb ? (T.accFamBusy || '').replace('{b}', kb) : ''), checked: famIsOn(sess) } : null;
+    const n = await pickAccount(el, ((accKind === 'gpt' ? T.gaccAsk : T.accAsk) || '').replace('{t}', sess.title || ''), sess[accKey] || 1, false, accKind, check);
+    if (n === null) return;
+    if (n !== (sess[accKey] || 1)) {
+      sess[accKey] = n > 1 ? n : undefined;
+      accBtn.innerHTML = '<i>👤</i>' + (n > 1 ? n : ''); accBtn.classList.toggle('on', n > 1); hdrNumsPaint();   // 머리줄 칩의 계정 동그라미도
+      await api('PATCH', '/api/sessions/' + sess.id, { [accKey]: n });
+      flashToast(((accKind === 'gpt' ? T.gaccSwitched : T.accSwitched) || '').replace('{n}', n));
+    }
+    if (check && check.checked) {
+      const ms = kin.filter(x => (x[accKey] || 1) !== n);
+      if (ms.length) await famApply(ms, id => paneSetAcc(id, accKey, n));
+      else flashToast((T.famAllSame || '').replace('{m}', ((accKind === 'gpt' ? T.gaccN : T.accN) || 'Account {n}').replace('{n}', n)));
+    }
   };
 
   // ＋ (마우스 올렸을 때의 번호 자리) — 같은 폴더로 세션 하나 더. git 레포면 서버가 worktree 로 분리해
@@ -12342,14 +12366,14 @@ async function loadAccounts(force, kind) {
   return Array.isArray(ACCS[k]) ? ACCS[k] : [{ n: 1 }];
 }
 // 계정 고르기 — 고른 번호, 트리용(tree)이면 'fresh'(새 대화) 도 있음, 취소면 null. '＋ 새 계정' 을 고르면 만들고 그 번호를 돌려준다.
-async function pickAccount(el, title, cur, tree, kind) {
+async function pickAccount(el, title, cur, tree, kind, check) {
   const gpt = kind === 'gpt', list = await loadAccounts(true, kind);
   const lab = a => '👤 ' + ((gpt ? T.gaccN : T.accN) || 'Account {n}').replace('{n}', a.n) + ' · ' + (a.email || (a.loggedIn ? '' : (T.accNoLogin || 'not signed in yet')))
     + (tree ? ' — ' + (T.accCont || 'continue this conversation') : '');
   const choices = list.map(a => [String(a.n), lab(a), '', a.n > 1 ? { v: '__del__' + a.n, title: T.accDel || 'Remove this account' } : null]);
   if (tree) choices.push(['fresh', '🌿 ' + (T.accFresh || 'New conversation (same account)')]);
   choices.push(['__new__', '＋ ' + (T.accNew || 'Add an account'), 'pc-no']);
-  const pick = await paneChoice(el, title, choices, cur ? String(cur) : null);
+  const pick = await paneChoice(el, title, choices, cur ? String(cur) : null, undefined, check);
   if (pick === null || pick === undefined) return null;
   if (pick === 'fresh') return 'fresh';
   if (pick.startsWith('__del__')) {   // 🗑 계정 빼기 — 끝나면 고르는 창으로 돌아온다
@@ -12361,7 +12385,7 @@ async function pickAccount(el, title, cur, tree, kind) {
       else if (r && r.inUse) await paneChoice(el, (T.accDelUse || 'Sessions are using {a}. Switch them to another account first:').replace('{a}', name) + '\n\n' + r.inUse.map(x => '• ' + x).join('\n'), [], null, T.accDelOk || 'OK');
       else flashToast((r && r.error) || 'failed');
     }
-    return pickAccount(el, title, cur, tree, kind);
+    return pickAccount(el, title, cur, tree, kind, check);
   }
   if (pick === '__new__') {
     const r = await api('POST', '/api/accounts', gpt ? { kind: 'gpt' } : {});
@@ -16176,13 +16200,21 @@ function paneConfirm(paneEl, msg, yesLabel) {
   });
 }
 // 세션 안 선택창 — choices: [[값, 라벨], …]. 고른 값을, 취소·바깥 클릭이면 null 을 준다. 지금 값(cur)은 ✓ 표시 후 비활성.
-function paneChoice(paneEl, msg, choices, cur, cancelLabel) {
+function paneChoice(paneEl, msg, choices, cur, cancelLabel, check) {
   return new Promise(resolve => {
     paneEl.querySelectorAll('.pane-confirm').forEach(n => n.remove());
     const ov = document.createElement('div');
     ov.className = 'pane-confirm';
     ov.innerHTML = '<div class="pc-box"><div class="pc-msg"></div><div class="pc-btns"></div></div>';
     ov.querySelector('.pc-msg').textContent = msg;
+    if (check) {   // ☑ 고르기 전에 같이 정하는 체크칸 (예: 🌿 같은 레포 세션도 같이) — 고른 뒤 check.checked 로 읽는다
+      const lb = document.createElement('label'); lb.className = 'pc-check' + (check.checked ? ' on' : '');
+      lb.innerHTML = '<input type="checkbox"><span></span>';
+      const cb = lb.querySelector('input'); cb.checked = !!check.checked; lb.querySelector('span').textContent = check.label;
+      cb.onchange = () => { check.checked = cb.checked; lb.classList.toggle('on', cb.checked); };
+      lb.addEventListener('click', e => e.stopPropagation());
+      ov.querySelector('.pc-msg').after(lb);
+    }
     const btns = ov.querySelector('.pc-btns');
     const done = v => { ov.remove(); resolve(v); };
     const add = (cls, label, v) => {

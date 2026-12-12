@@ -441,6 +441,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.117", "date": "2026-12-12",
+      "items": {
+        "en": ["👤 The account window now has a 「🌿 Also switch the other N session(s) of this repo to this account」 checkbox when the repo has other sessions of the same AI. It starts ticked when 「All trees」 is on; tick it and pick an account (even the current one) to switch them all."],
+        "ko": ["👤 계정 고르는 창에 「🌿 같은 레포의 다른 세션 N개도 이 계정으로 같이 바꾸기」 체크칸이 생겼어요(같은 AI 를 쓰는 세션이 같은 레포에 있을 때). 「모든 tree」가 켜져 있으면 처음부터 체크돼 있고, 체크한 채로 계정을 고르면(지금 계정이어도) 모두 같이 바뀌어요."],
+        "ja": ["👤 アカウント選択の画面に「🌿 同じリポジトリの他のセッションN個もこのアカウントに変える」チェックができました(同じリポジトリに同じAIのセッションがあるとき)。「全tree」がオンなら最初からチェック済みで、チェックしたままアカウントを選ぶと(今のアカウントでも)全部一緒に変わります。"],
+        "zh": ["👤 选择账号的窗口新增「🌿 同一仓库的另外 N 个会话也换成这个账号」勾选框(同一仓库有使用同一 AI 的会话时)。打开「全部tree」时默认勾选；勾选后选择账号(即使是当前账号)会一起更换。"],
+        "es": ["👤 La ventana de cuenta tiene ahora la casilla «🌿 Cambiar también las otras N sesiones de este repo a esta cuenta» cuando el repo tiene otras sesiones con la misma IA. Viene marcada si «Todos los tree» está activo; márcala y elige una cuenta (aunque sea la actual) para cambiarlas todas."],
+        "de": ["👤 Im Kontofenster gibt es jetzt das Kästchen „🌿 Auch die anderen N Sitzungen dieses Repos auf dieses Konto umstellen“, wenn das Repo weitere Sitzungen derselben KI hat. Bei „Alle Trees“ ist es vorab angehakt; angehakt ein Konto wählen (auch das aktuelle) stellt alle um."],
+        "fr": ["👤 La fenêtre de compte propose maintenant « 🌿 Passer aussi les N autres sessions de ce dépôt sur ce compte » quand le dépôt a d’autres sessions de la même IA. Cochée d’office si « Tous les tree » est activé ; cochez-la et choisissez un compte (même l’actuel) pour tout changer."],
+        "pt": ["👤 A janela de conta agora tem a caixa «🌿 Mudar também as outras N sessões deste repo para esta conta» quando o repo tem outras sessões da mesma IA. Vem marcada se «Todos os tree» estiver ligado; marque e escolha uma conta (mesmo a atual) para mudar todas."],
+        "ru": ["👤 В окне выбора аккаунта появилась галочка «🌿 Переключить и остальные N сессий этого репозитория на этот аккаунт», если в репозитории есть сессии того же ИИ. При включённой «Все tree» она отмечена сразу; отметьте и выберите аккаунт (даже текущий), чтобы переключить все."],
+        "hi": ["👤 खाता चुनने वाली विंडो में अब 「🌿 इस रिपो के बाकी N सत्र भी इसी खाते पर बदलें」 चेकबॉक्स है (जब रिपो में उसी AI के और सत्र हों)। 「सभी tree」 चालू हो तो पहले से टिक रहता है; टिक करके खाता चुनें (मौजूदा भी) तो सब एक साथ बदलते हैं।"]
+      }
+    },
+    {
       "v": "1.90.116", "date": "2026-12-12",
       "items": {
         "en": ["🌿 With 「All trees」 ticked, picking the SAME AI, model or GPT effort again now asks whether to change the other sessions of the repo to it — 「Change all」 or Cancel. This session stays as it is; if they already all match, a short note says so."],
