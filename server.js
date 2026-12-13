@@ -2092,6 +2092,9 @@ peersApi = require('./peers')(app, { dataFile, readJson, config, saveConfig, POR
   git, gitMainRoot, claudeProjectDir, getSessions: () => sessions, addSessionRecord, saveSessions });
 guideApi = require('./guide')(app, { DATA_DIR, ROOT, PORT, IS_WIN, isLocal, getSessions: () => sessions, ptys,
   browserMode, sessProfile, browserProfile, ensureBrowser, spawn, getToken: () => config.token, sendPrompt: (s, p, t) => sendPrompt(s, p, t, { guide: true }) });
+// 📧 전용 메일 → 세션 (mailwatch.js) — PT 브라우저 창에 로그인한 Gmail 의 새 메일을 지정 세션에 요청으로
+require('./mailwatch')(app, { config, saveConfig, dataFile, getSessions: () => sessions, ptys, sendPrompt, browserProfile, cdpConnect,
+  notifyTg: text => { const n = notifyCfg(); if (n.telegram && n.telegram.token && n.telegram.chatId) tgSend(n.telegram.token, n.telegram.chatId, text).catch(() => {}); } });
 
 // HTML/JS는 캐시 금지 — 업데이트 후 옛 화면이 남지 않도록
 app.use((req, res, next) => {
@@ -6092,6 +6095,27 @@ function tunnelPidAlive(pid) {
       (err, so) => resolve(err ? true : /cloudflared/i.test(String(so || ''))));
   });
 }
+/* 🌐 터널 주소가 바깥에서 진짜 열리는지 — 'dead' | 'alive' | null(모름).
+   2026-12-14 사고: 광주 PC 의 cloudflared 는 살아 있는데 Cloudflare 쪽 주소가 이미 지워져(없는 도메인·530) 다른 PC·폰이
+   못 들어왔다. 프로세스만 보던 감시는 이걸 몰라 죽은 주소를 계속 알렸다. 그래서 바깥에서 직접 두드려 본다.
+   오탐으로 멀쩡한 터널을 갈아엎으면 안 된다(11-07 사고) — 확실한 증거만 'dead': Cloudflare DNS 가 「없는 이름」(Status 3)이라고
+   답하거나, Cloudflare 가 530(그 주소의 터널이 없음)으로 답할 때. 동네 DNS 의 오래된 기억에 속지 않게 Cloudflare DNS 에 직접 묻는다. */
+function tunnelUrlProbe(url) {
+  return new Promise(resolve => {
+    let host; try { host = new URL(url).hostname; } catch (e) { return resolve(null); }
+    const get = (opts, cb) => { const r = https.get(opts, res => { let d = ''; res.on('data', c => { if (d.length < 4096) d += c; }); res.on('end', () => cb(res.statusCode, d)); });
+      r.setTimeout(10000, () => r.destroy()); r.on('error', () => cb(0, '')); };
+    get({ host: 'cloudflare-dns.com', path: '/dns-query?name=' + encodeURIComponent(host) + '&type=A', headers: { accept: 'application/dns-json' } }, (st, body) => {
+      let j = null; try { j = JSON.parse(body); } catch (e) {}
+      if (st !== 200 || !j) return resolve(null);
+      if (j.Status === 3) return resolve('dead');
+      const ip = ((j.Answer || []).find(a => a.type === 1) || {}).data;
+      if (!ip) return resolve(null);
+      get({ host, path: '/favicon.ico', servername: host, lookup: (h, o, cb) => (o && o.all) ? cb(null, [{ address: ip, family: 4 }]) : cb(null, ip, 4) },
+        st2 => resolve(st2 === 530 ? 'dead' : st2 ? 'alive' : null));
+    });
+  });
+}
 function killTunnel() {
   try {
     const info = JSON.parse(fs.readFileSync(TUN_FILE, 'utf8'));
@@ -6142,11 +6166,26 @@ async function startTunnel(wifiUrl) {
     tunRespawnT = setTimeout(() => { tunRespawnT = null; spawnDetached(); }, ms);
   };
   const watch = (pid, gen) => {   // 터널 생존 감시(비동기) — 두 번 연속 죽음 확인 후에만 재스폰 (오탐 → 중복 터널 방지)
-    let checking = false;
+    let checking = false, ticks = 0, deadN = 0;
     const t = setInterval(async () => {
       if (gen !== tunGen) { clearInterval(t); return; }   // 그새 다른 터널이 떴다 — 이 감시는 은퇴
       if (checking) return; checking = true;
       try {
+        // 프로세스는 살아 있어도 주소가 지워졌을 수 있다 — 2분마다 바깥에서 두드려 보고, 6분(3번 연속) 확실히 죽었으면 새로 연다
+        ticks++;
+        const url = global.__tunnelUrl;
+        if (url && ticks % 4 === 0 && await tunnelPidAlive(pid)) {
+          const v = await tunnelUrlProbe(url);
+          if (v === 'alive') deadN = 0; else if (v === 'dead') deadN++;
+          if (deadN < 3 || gen !== tunGen) return;
+          clearInterval(t);
+          console.log('  ⚠ 외부 접속 주소가 Cloudflare 에서 사라졌습니다 (' + url + ') — 새 주소로 다시 엽니다.');
+          global.__tunnelUrl = '';
+          try { process.kill(pid); } catch (e) {}
+          const now = Date.now(); tunDeaths = tunDeaths.filter(x => now - x < 60 * 60000); tunDeaths.push(now);
+          respawnLater(Math.min(15 * 60000, 30000 * Math.pow(2, tunDeaths.length - 1)));
+          return;
+        }
         if (await tunnelPidAlive(pid)) return;
         await new Promise(r => setTimeout(r, 3000));       // 일시 오탐(시스템 바쁨) 대비 재확인
         if (await tunnelPidAlive(pid)) return;

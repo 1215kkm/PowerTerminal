@@ -441,6 +441,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.119", "date": "2026-12-14",
+      "items": {
+        "en": ["🌐 Fixed: another PC (or your phone) could not reach this PC because its outside address had quietly stopped working — the tunnel program was still running, but Cloudflare had already dropped the address. PT now checks every 2 minutes that the address really opens from outside, and if it is clearly gone for about 6 minutes it opens a new one and tells your linked PCs."],
+        "ko": ["🌐 다른 PC(또는 폰)가 이 PC 에 못 들어오던 문제를 고쳤어요. 터널 프로그램은 켜져 있는데 Cloudflare 쪽 주소가 이미 사라진 경우였어요. 이제 2분마다 바깥에서 주소가 진짜 열리는지 확인하고, 6분쯤 확실히 안 열리면 새 주소로 다시 열어 이어 둔 PC 들에 알려 줘요."],
+        "ja": ["🌐 他のPC(またはスマホ)がこのPCに入れなかった問題を直しました。トンネルのプログラムは動いているのに、Cloudflare側のアドレスがすでに消えていたケースです。2分ごとに外からアドレスが本当に開くか確かめ、6分ほど確実に開かなければ新しいアドレスで開き直し、つないだPCに知らせます。"],
+        "zh": ["🌐 修复了其他电脑(或手机)无法连到这台电脑的问题：隧道程序仍在运行，但 Cloudflare 那边的地址已经失效。现在每 2 分钟从外部确认地址是否真的能打开，若约 6 分钟都确定打不开，就换新地址重新打开并通知已连接的电脑。"],
+        "es": ["🌐 Arreglado: otro PC (o el móvil) no podía entrar en este PC porque su dirección externa había dejado de funcionar sin avisar — el programa del túnel seguía en marcha, pero Cloudflare ya había quitado la dirección. Ahora PT comprueba cada 2 minutos que la dirección abre de verdad desde fuera y, si lleva unos 6 minutos claramente caída, abre una nueva y avisa a los PC enlazados."],
+        "de": ["🌐 Behoben: Ein anderer PC (oder das Handy) kam nicht mehr auf diesen PC, weil dessen externe Adresse unbemerkt ausgefallen war — das Tunnelprogramm lief noch, aber Cloudflare hatte die Adresse schon gelöscht. PT prüft jetzt alle 2 Minuten, ob die Adresse von außen wirklich aufgeht, und öffnet nach etwa 6 Minuten eindeutigem Ausfall eine neue und meldet sie den verbundenen PCs."],
+        "fr": ["🌐 Corrigé : un autre PC (ou le téléphone) ne pouvait plus joindre ce PC car son adresse externe avait cessé de fonctionner sans prévenir — le programme du tunnel tournait encore, mais Cloudflare avait déjà supprimé l’adresse. PT vérifie désormais toutes les 2 minutes que l’adresse s’ouvre vraiment depuis l’extérieur ; si elle est clairement hors service pendant environ 6 minutes, il en ouvre une nouvelle et prévient les PC reliés."],
+        "pt": ["🌐 Corrigido: outro PC (ou o telemóvel) não conseguia entrar neste PC porque o endereço externo tinha deixado de funcionar sem aviso — o programa do túnel continuava a correr, mas a Cloudflare já tinha apagado o endereço. Agora o PT verifica a cada 2 minutos se o endereço abre mesmo de fora e, se estiver claramente em baixo durante cerca de 6 minutos, abre um novo e avisa os PCs ligados."],
+        "ru": ["🌐 Исправлено: другой ПК (или телефон) не мог подключиться к этому ПК, потому что его внешний адрес незаметно перестал работать — программа туннеля ещё работала, но Cloudflare уже удалил адрес. Теперь PT каждые 2 минуты проверяет, открывается ли адрес снаружи, и если он явно не работает около 6 минут, открывает новый и сообщает связанным ПК."],
+        "hi": ["🌐 ठीक किया: दूसरा PC (या फ़ोन) इस PC तक नहीं पहुँच पा रहा था, क्योंकि इसका बाहरी पता चुपचाप बंद हो गया था — टनल प्रोग्राम चल रहा था, पर Cloudflare ने पता हटा दिया था। अब PT हर 2 मिनट में बाहर से जाँचता है कि पता सच में खुलता है, और लगभग 6 मिनट तक साफ़ बंद रहे तो नया पता खोलकर जुड़े PCs को बता देता है।"]
+      }
+    },
+    {
       "v": "1.90.118", "date": "2026-12-14",
       "items": {
         "en": ["🤖 New GPT models in the model list: GPT-6.3 Astra (most capable), GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.1 Terra, GPT-6 Sol and GPT-6 Luna. GPT-5.5 (now refused for ChatGPT accounts) and the hidden GPT-5.6 Sol/Terra were removed; sessions already set to them keep their choice. GPT-6.3 Astra needs codex 0.177 or later: if it says 「not supported」, update codex with npm install -g @openai/codex."],
