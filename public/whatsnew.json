@@ -441,7 +441,7 @@
   ],
   "releases": [
     {
-      "v": "1.90.119", "date": "2026-12-14",
+      "v": "1.90.120", "date": "2026-12-14",
       "items": {
         "en": ["🌐 Fixed: another PC (or your phone) could not reach this PC because its outside address had quietly stopped working — the tunnel program was still running, but Cloudflare had already dropped the address. PT now checks every 2 minutes that the address really opens from outside, and if it is clearly gone for about 6 minutes it opens a new one and tells your linked PCs."],
         "ko": ["🌐 다른 PC(또는 폰)가 이 PC 에 못 들어오던 문제를 고쳤어요. 터널 프로그램은 켜져 있는데 Cloudflare 쪽 주소가 이미 사라진 경우였어요. 이제 2분마다 바깥에서 주소가 진짜 열리는지 확인하고, 6분쯤 확실히 안 열리면 새 주소로 다시 열어 이어 둔 PC 들에 알려 줘요."],

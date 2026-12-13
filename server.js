@@ -2092,9 +2092,6 @@ peersApi = require('./peers')(app, { dataFile, readJson, config, saveConfig, POR
   git, gitMainRoot, claudeProjectDir, getSessions: () => sessions, addSessionRecord, saveSessions });
 guideApi = require('./guide')(app, { DATA_DIR, ROOT, PORT, IS_WIN, isLocal, getSessions: () => sessions, ptys,
   browserMode, sessProfile, browserProfile, ensureBrowser, spawn, getToken: () => config.token, sendPrompt: (s, p, t) => sendPrompt(s, p, t, { guide: true }) });
-// 📧 전용 메일 → 세션 (mailwatch.js) — PT 브라우저 창에 로그인한 Gmail 의 새 메일을 지정 세션에 요청으로
-require('./mailwatch')(app, { config, saveConfig, dataFile, getSessions: () => sessions, ptys, sendPrompt, browserProfile, cdpConnect,
-  notifyTg: text => { const n = notifyCfg(); if (n.telegram && n.telegram.token && n.telegram.chatId) tgSend(n.telegram.token, n.telegram.chatId, text).catch(() => {}); } });
 
 // HTML/JS는 캐시 금지 — 업데이트 후 옛 화면이 남지 않도록
 app.use((req, res, next) => {
