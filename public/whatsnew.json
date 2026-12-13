@@ -441,6 +441,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.118", "date": "2026-12-14",
+      "items": {
+        "en": ["🤖 New GPT models in the model list: GPT-6.3 Astra (most capable), GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.1 Terra, GPT-6 Sol and GPT-6 Luna. GPT-5.5 (now refused for ChatGPT accounts) and the hidden GPT-5.6 Sol/Terra were removed; sessions already set to them keep their choice. GPT-6.3 Astra needs codex 0.177 or later: if it says 「not supported」, update codex with npm install -g @openai/codex."],
+        "ko": ["🤖 GPT 모델 목록에 새 모델이 들어왔어요: GPT-6.3 Astra(가장 뛰어남), GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.1 Terra, GPT-6 Sol, GPT-6 Luna. 이제 ChatGPT 계정으로 거부되는 GPT-5.5 와 숨겨진 GPT-5.6 Sol·Terra 는 뺐어요(이미 그 모델로 둔 세션은 그대로 보여요). GPT-6.3 Astra 는 codex 0.177 이상이 필요해요 — 「not supported」가 나오면 npm install -g @openai/codex 로 codex 를 올리세요."],
+        "ja": ["🤖 GPTモデル一覧に新モデルが入りました: GPT-6.3 Astra(最も高性能)、GPT-6.2 Sol、GPT-6.2 Astra、GPT-6.1 Terra、GPT-6 Sol、GPT-6 Luna。ChatGPTアカウントで拒否されるようになったGPT-5.5と、非表示のGPT-5.6 Sol・Terraは外しました(すでにそのモデルのセッションはそのまま表示)。GPT-6.3 Astraにはcodex 0.177以上が必要です —「not supported」と出たら npm install -g @openai/codex で更新してください。"],
+        "zh": ["🤖 GPT 模型列表加入了新模型：GPT-6.3 Astra(最强)、GPT-6.2 Sol、GPT-6.2 Astra、GPT-6.1 Terra、GPT-6 Sol、GPT-6 Luna。移除了 ChatGPT 账号已无法使用的 GPT-5.5 以及已隐藏的 GPT-5.6 Sol/Terra(已设为这些模型的会话保持不变)。GPT-6.3 Astra 需要 codex 0.177 以上——若提示「not supported」，请用 npm install -g @openai/codex 更新 codex。"],
+        "es": ["🤖 Nuevos modelos GPT en la lista: GPT-6.3 Astra (el más capaz), GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.1 Terra, GPT-6 Sol y GPT-6 Luna. Se quitaron GPT-5.5 (ya rechazado con cuentas de ChatGPT) y los ocultos GPT-5.6 Sol/Terra; las sesiones que ya los usan conservan su elección. GPT-6.3 Astra necesita codex 0.177 o posterior: si dice «not supported», actualiza con npm install -g @openai/codex."],
+        "de": ["🤖 Neue GPT-Modelle in der Liste: GPT-6.3 Astra (das stärkste), GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.1 Terra, GPT-6 Sol und GPT-6 Luna. Entfernt wurden GPT-5.5 (für ChatGPT-Konten inzwischen abgelehnt) und die ausgeblendeten GPT-5.6 Sol/Terra; Sitzungen, die sie schon nutzen, behalten ihre Wahl. GPT-6.3 Astra braucht codex 0.177 oder neuer: Bei „not supported“ codex mit npm install -g @openai/codex aktualisieren."],
+        "fr": ["🤖 Nouveaux modèles GPT dans la liste : GPT-6.3 Astra (le plus capable), GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.1 Terra, GPT-6 Sol et GPT-6 Luna. GPT-5.5 (désormais refusé avec un compte ChatGPT) et les GPT-5.6 Sol/Terra masqués ont été retirés ; les sessions qui les utilisent gardent leur choix. GPT-6.3 Astra demande codex 0.177 ou plus : si « not supported » s’affiche, mettez codex à jour avec npm install -g @openai/codex."],
+        "pt": ["🤖 Novos modelos GPT na lista: GPT-6.3 Astra (o mais capaz), GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.1 Terra, GPT-6 Sol e GPT-6 Luna. Saíram o GPT-5.5 (agora recusado em contas ChatGPT) e os ocultos GPT-5.6 Sol/Terra; sessões que já os usam mantêm a escolha. O GPT-6.3 Astra precisa do codex 0.177 ou mais novo: se aparecer «not supported», atualize com npm install -g @openai/codex."],
+        "ru": ["🤖 В списке GPT появились новые модели: GPT-6.3 Astra (самая мощная), GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.1 Terra, GPT-6 Sol и GPT-6 Luna. Убраны GPT-5.5 (теперь отклоняется для аккаунтов ChatGPT) и скрытые GPT-5.6 Sol/Terra; сессии, где они уже выбраны, сохраняют выбор. Для GPT-6.3 Astra нужен codex 0.177 или новее: если видите «not supported», обновите codex командой npm install -g @openai/codex."],
+        "hi": ["🤖 GPT मॉडल सूची में नए मॉडल: GPT-6.3 Astra (सबसे सक्षम), GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.1 Terra, GPT-6 Sol और GPT-6 Luna। GPT-5.5 (अब ChatGPT खातों पर अस्वीकार) और छिपे GPT-5.6 Sol/Terra हटाए गए; जिन सत्रों में ये पहले से चुने हैं, वे वैसे ही रहेंगे। GPT-6.3 Astra के लिए codex 0.177 या नया चाहिए — 「not supported」 दिखे तो npm install -g @openai/codex से codex अपडेट करें।"]
+      }
+    },
+    {
       "v": "1.90.117", "date": "2026-12-12",
       "items": {
         "en": ["👤 The account window now has a 「🌿 Also switch the other N session(s) of this repo to this account」 checkbox when the repo has other sessions of the same AI. It starts ticked when 「All trees」 is on; tick it and pick an account (even the current one) to switch them all."],

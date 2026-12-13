@@ -5726,11 +5726,18 @@ const MODEL_PINNED = [
    gpt-5.4 는 뺐다 — 실제로 물어보면 "The 'gpt-5.4' model is not supported when using Codex
    with a ChatGPT account" 로 매번 거부된다(다른 5개는 실측으로 정상 동작 확인). 카탈로그엔
    있어도 ChatGPT 계정 로그인으로는 못 쓰는 모델인 듯 — 이후 또 이런 게 나오면 같은 식으로 뺀다. */
+/* 2026-12-14: codex 0.177.4 의 목록(visibility=list)으로 바꿨다. 모두 ChatGPT 계정으로 실측 「OK」.
+   gpt-6.3-astra 는 codex 0.169 에서는 "not supported" 로 거부됐다 — 새 모델은 codex 를 올려야 된다.
+   gpt-5.5 는 이제 거부돼서 뺐고, gpt-5.6-sol·terra 는 codex 가 숨긴 옛 모델이라 뺐다
+   (이미 그 모델로 저장된 세션은 아래 gptOptionsHtml 이 따로 한 줄 보여 준다). */
 const GPT_MODELS = [
-  ['gpt-6.1-sol', 'GPT-6.1 Sol'],   // 2026-09-30 새 주력 모델 (codex 0.159)
-  ['gpt-6-astra', 'GPT-6 Astra'],
-  ['gpt-5.6-sol', 'GPT-5.6 Sol'], ['gpt-5.6-terra', 'GPT-5.6 Terra'], ['gpt-5.6-luna', 'GPT-5.6 Luna'],
-  ['gpt-5.5', 'GPT-5.5']
+  ['gpt-6.3-astra', 'GPT-6.3 Astra'],   // 가장 뛰어난 모델
+  ['gpt-6.2-sol', 'GPT-6.2 Sol'],       // 빠른 주력 모델
+  ['gpt-6.2-astra', 'GPT-6.2 Astra'],
+  ['gpt-6.1-terra', 'GPT-6.1 Terra'],   // 화면 이해·컴퓨터 사용에 강함
+  ['gpt-6.1-sol', 'GPT-6.1 Sol'],
+  ['gpt-6-astra', 'GPT-6 Astra'], ['gpt-6-sol', 'GPT-6 Sol'], ['gpt-6-luna', 'GPT-6 Luna'],
+  ['gpt-5.6-luna', 'GPT-5.6 Luna']
 ];
 /* 🧠 GPT 추론 강도 — codex 의 model_reasoning_effort. 높을수록 꼼꼼하지만 크레딧을 더 쓴다.
    모델마다 고를 수 있는 단계가 달라서 서버(/api/codex-models)가 codex 의 모델 목록에서 읽어 준다.
