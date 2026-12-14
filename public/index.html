@@ -102,10 +102,13 @@
           display: flex; flex-direction: column; overflow: hidden; min-height: 340px;
           min-width: 0;   /* 그리드 아이템이 터미널 내용폭(min-content) 아래로도 줄어들게 — 없으면 '크게보기'의 3fr 1fr가 균등폭으로 무시됨 */
           transition: border-color .3s; }
-  /* 🖥 다른 PC 의 세션 — 기본 테두리를 보라로 (작업 중 노랑·완료 초록은 그대로 덮는다) */
-  .pane.peer { border-color: var(--violet); }
+  /* 🖥 다른 PC 의 세션 — 굵은 흰 테두리 (2026-12-14 CEO: 보라 → 흰색, 조금 더 두껍게). ⚙ 설정에서 색을 바꾸면 --peer-border 가 덮는다.
+     밝은 화면에서는 흰색이 배경에 묻혀 기본값만 짙은 회색. 작업 중 노랑·완료 초록은 바깥 고리(outline)로 보인다 */
+  :root { --peer-border-def: #ffffff; }
+  html.light { --peer-border-def: #1f2937; }
+  .pane.peer { border-color: var(--peer-border, var(--peer-border-def)); border-width: 3px; }
   /* 다른 PC 세션은 작업 중·완료여도 안쪽 테두리는 보라 그대로 — 노랑·초록은 바깥 고리(outline)로만 (초록이 보라를 덮어 안 보였다) */
-  .pane.peer.busy, .pane.peer.done { border-color: var(--violet) !important; }
+  .pane.peer.busy, .pane.peer.done { border-color: var(--peer-border, var(--peer-border-def)) !important; }
   /* 작업 중 — 노란 테두리, 깜빡이지 않고 가만히 (CEO 2026-09-30: 회색 숨쉬기 → 노랑 고정) */
   .pane.busy { border-color: #facc15; outline: 2px solid rgba(250,204,21,.55);
                box-shadow: 0 0 14px rgba(250,204,21,.35); }
@@ -114,7 +117,7 @@
                box-shadow: 0 0 14px rgba(34,197,94,.55); }
   /* ⏳ 답은 끝냈지만 맡긴 셸·에이전트가 뒤에서 도는 중 — 노랑 점선 (작업 중=노랑 실선, 완료=초록과 구별. 깜빡임 없음) */
   .pane.bgrun:not(.busy) { border-color: #facc15; outline: 2px dashed rgba(250,204,21,.85); box-shadow: none; }
-  .pane.peer.bgrun:not(.busy) { border-color: var(--violet) !important; }
+  .pane.peer.bgrun:not(.busy) { border-color: var(--peer-border, var(--peer-border-def)) !important; }
   .pane-head .bgBadge { display: none; align-items: center; gap: 3px; flex: 0 0 auto; font-size: 11px; font-weight: 700; color: #ca8a04; }
   .pane.bgrun:not(.busy) .pane-head .bgBadge { display: inline-flex; }
   /* 🌐 한/영 두 벌로 쓴 안내문 — 화면 언어가 한국어면 .ko-only, 아니면 .en-only 만 보인다 */
@@ -724,6 +727,8 @@
   /* 👥 서로 쓰기 — PC 마다 「내가 그 PC 를 쓰는 것」 / 「그 PC 에게 줄 내 세션」 */
   #peerBox .pr-name { display: flex; gap: 6px; align-items: center; margin: 8px 0 2px; font-size: 13px; }
   #peerBox .pr-name input { flex: 1; min-width: 0; margin: 0; font-weight: 700; }
+  #peerBox .pr-color input[type=color] { flex: 0 0 44px; width: 44px; height: 30px; padding: 2px; border: 1px solid var(--line); border-radius: 6px; background: transparent; cursor: pointer; }
+  #peerBox .pr-color span { flex: 1; }
   #peerBox .pr-pc { border-bottom: 1px solid var(--line); padding: 8px 0; }
   #peerBox .pr-pc .pr-row { border-bottom: 0; padding: 0; }
   #peerBox .pr-line { font-size: 12px; color: var(--muted); margin: 5px 0 0 17px; line-height: 1.6; }
@@ -2904,7 +2909,7 @@ const I18N_MORE = {
     peerHideQ: "Remove \"{t}\" from this screen?\nIt keeps running on {n}; bring it back from ⚙ Settings › Hidden here.", peerHidden: "Hidden here:", peerUnhideT: "Click to show it here again",
     pairNew: "New code", pairNewT: "The link code stays the same after a restart. Changing it cuts the other PCs using this PC.",
     pairNewQ: "Make a new link code?\nOther PCs using this PC are cut off right away; link them again with the new code.", pairNewDone: "New code {c} — cut {n} PC(s)",
-    meNameL: "This PC's name", meNameSave: "Save", meNameSaved: "Name changed", peerTheirN: "{n} sessions shared with you", peerTheirNone: "That PC hasn't shared any sessions yet (choose them in its ⚙ Settings)",
+    meNameL: "This PC's name", peerColorL: "Border of other-PC sessions", peerColorDef: "Default", peerColorReset: "Border color back to default", meNameSave: "Save", meNameSaved: "Name changed", peerTheirN: "{n} sessions shared with you", peerTheirNone: "That PC hasn't shared any sessions yet (choose them in its ⚙ Settings)",
     peerIUse: "You're using: {s}", peerTheyUse: "They're using: {s}", shareL: "Share with that PC:", shareAll: "All", shareSome: "Chosen only", shareNone: "None", shareSaved: "Updated what {n} can use",
     shareOld: "That PC runs an older PowerTerminal, so it can't use this PC — update it and link again", peerLone: "Linked to this PC",
     chipT: "This PC's name · click for settings", chipUse: "using {k} on {pc}", chipUsed: "👥 {pc} using {k} of mine", useTagT: "{n} is using this session",
@@ -3094,7 +3099,7 @@ const I18N_MORE = {
     peerHideQ: "「{t}」을 이 화면에서 뺄까요?\n{n} 에서는 그대로 돌고, ⚙ 설정의 「이 화면에서 뺀 세션」에서 다시 보이게 할 수 있어요.", peerHidden: "이 화면에서 뺀 세션:", peerUnhideT: "누르면 이 화면에 다시 나옵니다",
     pairNew: "코드 바꾸기", pairNewT: "연결 코드는 PT·PC 를 다시 켜도 그대로입니다. 바꾸면 이 PC 를 쓰던 다른 PC 연결이 끊어집니다.",
     pairNewQ: "연결 코드를 새로 바꿀까요?\n이 PC 를 쓰던 다른 PC 연결이 바로 끊어집니다. 다시 쓰려면 그 PC 에서 새 코드로 다시 연결하세요.", pairNewDone: "새 코드 {c} — 다른 PC {n}대의 연결을 끊었어요",
-    meNameL: "이 PC 이름", meNameSave: "저장", meNameSaved: "이름을 바꿨어요", peerTheirN: "그 PC 가 준 세션 {n}개", peerTheirNone: "그 PC 가 아직 준 세션이 없어요 (그 PC 의 ⚙ 설정에서 고릅니다)",
+    meNameL: "이 PC 이름", peerColorL: "다른 PC 세션 테두리", peerColorDef: "기본값", peerColorReset: "테두리 색을 기본값으로 돌렸어요", meNameSave: "저장", meNameSaved: "이름을 바꿨어요", peerTheirN: "그 PC 가 준 세션 {n}개", peerTheirNone: "그 PC 가 아직 준 세션이 없어요 (그 PC 의 ⚙ 설정에서 고릅니다)",
     peerIUse: "내가 쓰는 중: {s}", peerTheyUse: "그 PC 가 쓰는 중: {s}", shareL: "그 PC 에게 줄 내 세션:", shareAll: "전부", shareSome: "고른 세션만", shareNone: "안 줌", shareSaved: "{n} 에게 줄 세션을 바꿨어요",
     shareOld: "그 PC 의 PT 가 옛 버전이라 그 PC 에서 이 PC 를 쓸 수는 없어요 — 그 PC 를 업데이트한 뒤 다시 연결하세요", peerLone: "이 PC 를 이어 둔 PC",
     chipT: "이 PC 이름 · 누르면 설정", chipUse: "{pc} 세션 {k}개 쓰는 중", chipUsed: "👥 {pc} 에서 내 세션 {k}개 쓰는 중", useTagT: "{n} 에서 이 세션을 쓰는 중",
@@ -11966,6 +11971,16 @@ function ptFileUrl(sessId, root, p) {
   if (/\.html?$/i.test(rel)) return { view: true, name: rel.split('/').pop(), url: base + '/preview/' + encodeURIComponent(sid) + '/' + rel.split('/').map(encodeURIComponent).join('/') + '?token=' + encodeURIComponent(TOKEN || '') };   // 🌐 html 은 소스 대신 화면으로
   const view = PF_VIEW.test(rel);
   return { view, name: rel.split('/').pop(), url: base + '/api/files/get?sid=' + encodeURIComponent(sid) + '&rel=' + encodeURIComponent(rel) + (view ? '&inline=1' : '&dl=1') + '&token=' + encodeURIComponent(TOKEN || '') };
+// 🎨 다른 PC 세션 테두리 색 (localStorage pt_peerBorder — 비어 있으면 기본: 어두운 화면 흰색 · 밝은 화면 짙은 회색)
+function peerBorderColor() {
+  return localStorage.getItem('pt_peerBorder') || (getComputedStyle(document.documentElement).getPropertyValue('--peer-border-def').trim() || '#ffffff');
+}
+function applyPeerBorder() {
+  const c = localStorage.getItem('pt_peerBorder');
+  if (c) document.documentElement.style.setProperty('--peer-border', c); else document.documentElement.style.removeProperty('--peer-border');
+}
+applyPeerBorder();
+window.addEventListener('storage', e => { if (e.key === 'pt_peerBorder') applyPeerBorder(); });   // 따로 띄운 창에도 바로
 }
 function ptFetchFile(u) {
   if (u.view) window.open(u.url, '_blank', 'noopener');
@@ -11980,6 +11995,7 @@ function openPeerFiles(sess) {
   const peer = sess.peer, local = !peer, homeSid = local ? String(sess.id) : String(sess.id).split('~')[1];
   let sid = homeSid, homeRoot = '', canAbs = false;   // sid '*' = 💽 이 PC 전체(세션 폴더 위로 올라갔을 때)
   const qs = o => Object.entries(o).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
+    + '<div class="pr-name pr-color"><span>' + esc(T.peerColorL || 'Border of other-PC sessions') + '</span><input type="color" id="peerColor" value="' + escA(peerBorderColor()) + '"><button class="small" id="peerColorDef"' + (localStorage.getItem('pt_peerBorder') ? '' : ' disabled') + '>' + esc(T.peerColorDef || 'Default') + '</button></div>'
   const fmtB = b => b >= 1073741824 ? (b / 1073741824).toFixed(1) + 'GB' : b >= 1048576 ? (b / 1048576).toFixed(1) + 'MB' : b >= 1024 ? Math.round(b / 1024) + 'KB' : (b || 0) + 'B';
   const fmtD = t => { if (!t) return ''; const d = new Date(t), p = n => String(n).padStart(2, '0'); return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
   let cur = '', items = [], busy = false;
@@ -12012,6 +12028,10 @@ function openPeerFiles(sess) {
     $('.pf-mk').disabled = busy;
     const c = $('.pf-clip');
     if (pfClip) {
+  // 🎨 다른 PC 세션 테두리 색 — 고르는 동안 바로 화면에 보이고(input), 이 브라우저에 기억한다(창을 다시 열어도·따로 띄운 창도 같은 값)
+  const pc = box.querySelector('#peerColor'), pcDef = box.querySelector('#peerColorDef');
+  pc.oninput = () => { localStorage.setItem('pt_peerBorder', pc.value); applyPeerBorder(); pcDef.disabled = false; };
+  pcDef.onclick = () => { localStorage.removeItem('pt_peerBorder'); applyPeerBorder(); pc.value = peerBorderColor(); pcDef.disabled = true; flashToast('✅ ' + (T.peerColorReset || 'Back to default')); };
       c.innerHTML = '<b></b> <span></span> <button class="small pf-clipx" title="✕">✕</button>';
       c.querySelector('b').textContent = (pfClip.mode === 'move' ? (T.pfCutDone || '✂ {n} cut') : (T.pfCopied || '📋 {n} copied')).replace('{n}', pfClip.n);
       c.querySelector('span').textContent = can ? '· ' + (T.pfClipHint || 'go to the folder you want and press Paste') : '';

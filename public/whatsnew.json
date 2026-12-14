@@ -441,6 +441,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.121", "date": "2026-12-14",
+      "items": {
+        "en": ["🖥 Sessions from another PC now have a thicker white border (dark gray in light mode) instead of purple, so they stand out. You can pick your own color in ⚙ Settings → Other PCs → 「Border of other-PC sessions」; 「Default」 puts it back."],
+        "ko": ["🖥 다른 PC 세션의 테두리를 보라에서 조금 더 두꺼운 흰색으로 바꿨어요(밝은 화면에서는 짙은 회색). ⚙ 설정 → 다른 PC 연결 → 「다른 PC 세션 테두리」에서 색을 직접 고를 수 있고, 「기본값」으로 되돌릴 수 있어요."],
+        "ja": ["🖥 他のPCのセッションの枠を紫から少し太い白に変えました(明るい画面では濃いグレー)。⚙ 設定 → 他のPCとの接続 →「他のPCセッションの枠」で色を選べ、「既定値」で戻せます。"],
+        "zh": ["🖥 其他电脑的会话边框由紫色改为更粗的白色(浅色模式下为深灰色)。可在 ⚙ 设置 → 其他电脑 →「其他电脑会话边框」中自选颜色，按「默认」恢复。"],
+        "es": ["🖥 Las sesiones de otro PC tienen ahora un borde blanco más grueso (gris oscuro en modo claro) en vez de morado. Puedes elegir tu color en ⚙ Ajustes → Otros PC → «Borde de sesiones de otro PC»; «Predeterminado» lo restablece."],
+        "de": ["🖥 Sitzungen von einem anderen PC haben jetzt einen dickeren weißen Rahmen (im hellen Modus dunkelgrau) statt Lila. Die Farbe lässt sich unter ⚙ Einstellungen → Andere PCs → „Rahmen von Sitzungen anderer PCs“ wählen; „Standard“ stellt sie zurück."],
+        "fr": ["🖥 Les sessions d’un autre PC ont désormais une bordure blanche plus épaisse (gris foncé en mode clair) au lieu du violet. Choisissez votre couleur dans ⚙ Réglages → Autres PC → « Bordure des sessions d’un autre PC » ; « Par défaut » la rétablit."],
+        "pt": ["🖥 As sessões de outro PC têm agora uma borda branca mais grossa (cinza-escuro no modo claro) em vez de roxa. Pode escolher a cor em ⚙ Definições → Outros PCs → «Borda das sessões de outro PC»; «Predefinição» repõe-na."],
+        "ru": ["🖥 Сессии с другого ПК теперь обведены более толстой белой рамкой (в светлой теме — тёмно-серой) вместо фиолетовой. Цвет можно выбрать в ⚙ Настройки → Другие ПК → «Рамка сессий другого ПК»; «По умолчанию» возвращает прежний."],
+        "hi": ["🖥 दूसरे PC के सत्रों की बॉर्डर अब बैंगनी की जगह थोड़ी मोटी सफ़ेद है (लाइट मोड में गहरी स्लेटी)। ⚙ सेटिंग्स → दूसरे PC → 「दूसरे PC सत्र की बॉर्डर」 में अपना रंग चुनें; 「डिफ़ॉल्ट」 से वापस करें।"]
+      }
+    },
+    {
       "v": "1.90.120", "date": "2026-12-14",
       "items": {
         "en": ["🌐 Fixed: another PC (or your phone) could not reach this PC because its outside address had quietly stopped working — the tunnel program was still running, but Cloudflare had already dropped the address. PT now checks every 2 minutes that the address really opens from outside, and if it is clearly gone for about 6 minutes it opens a new one and tells your linked PCs."],
