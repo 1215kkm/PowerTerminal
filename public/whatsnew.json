@@ -441,6 +441,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.124", "date": "2026-12-18",
+      "items": {
+        "en": ["👤 Account window: when the other sessions of the repo all use the other AI (e.g. Claude here, GPT trees), it now says so — those can't share this account, change theirs with 👤 in that session — instead of silently leaving out the “also switch the other sessions” checkbox."],
+        "ko": ["👤 계정 창: 같은 레포의 다른 세션이 모두 다른 AI(예: 이 세션은 Claude, tree 는 GPT)면, 이제 「같이 바꾸기」 체크칸이 말없이 빠지지 않고 그 이유를 알려 줘요 — 계정은 AI 마다 따로라 그 세션 칸의 👤 에서 바꾸면 돼요."],
+        "ja": ["👤 アカウント画面: 同じリポジトリの他のセッションがすべて別の AI(例: ここは Claude、tree は GPT)の場合、「一緒に変える」チェックが黙って消えるのではなく理由を表示します — アカウントは AI ごとに別なので、そのセッションの 👤 で変えてください。"],
+        "zh": ["👤 账号窗口：如果同一仓库的其他会话都用另一种 AI(例如这里是 Claude、tree 是 GPT)，现在会说明原因，而不是悄悄不显示「一起更换」复选框 — 账号按 AI 分开，请在那个会话的 👤 里更换。"],
+        "es": ["👤 Ventana de cuenta: si las demás sesiones del repo usan la otra IA (p. ej. aquí Claude y los árboles GPT), ahora lo explica — no pueden compartir esta cuenta; cámbiala con 👤 en esa sesión — en vez de ocultar sin más la casilla «cambiar también las demás»."],
+        "de": ["👤 Kontofenster: Nutzen die anderen Sitzungen des Repos alle die andere KI (z. B. hier Claude, Trees GPT), steht jetzt dort, warum — sie können dieses Konto nicht teilen, ändere es mit 👤 in jener Sitzung —, statt das Kästchen „auch die anderen umstellen“ wortlos wegzulassen."],
+        "fr": ["👤 Fenêtre de compte : si les autres sessions du dépôt utilisent toutes l’autre IA (ex. ici Claude, arbres GPT), elle l’explique désormais — elles ne peuvent pas partager ce compte ; changez-le avec 👤 dans cette session — au lieu de masquer sans rien dire la case « changer aussi les autres »."],
+        "pt": ["👤 Janela de conta: se as outras sessões do repo usam todas a outra IA (ex.: aqui Claude, árvores GPT), agora explica porquê — não podem partilhar esta conta; mude-a com 👤 nessa sessão — em vez de esconder sem aviso a caixa «mudar também as outras»."],
+        "ru": ["👤 Окно аккаунта: если остальные сессии репозитория используют другой ИИ (например, здесь Claude, а деревья — GPT), теперь объясняется почему — они не могут делить этот аккаунт, смените его через 👤 в той сессии, — а не просто пропадает флажок «переключить и остальные»."],
+        "hi": ["👤 खाता विंडो: अगर रिपो के बाकी सत्र दूसरे AI पर हैं (जैसे यहाँ Claude, ट्री GPT), तो अब \"बाकी भी बदलें\" बॉक्स चुपचाप गायब नहीं होता, बल्कि वजह बताता है — खाते हर AI के अलग होते हैं, उस सत्र के 👤 से बदलें।"]
+      }
+    },
+    {
       "v": "1.90.123", "date": "2026-12-18",
       "items": {
         "en": ["🧭 Guide: ticking a step in the PowerTerminal guide card (also from another PC or your phone) now asks that session's AI to do the step on the real screen. The step shows ⏳ “AI is applying it on screen…” and turns ✓ only once the AI has done it. Before, the card turned ✓ while nothing happened on the main PC. Steps you do elsewhere (e.g. reading a text on your phone) are still checked at once, and tapping ⏳ marks it done if you did it yourself."],

@@ -1321,6 +1321,7 @@
   .pane-confirm .pc-check { display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; line-height: 1.5; cursor: pointer; user-select: none; }
   .pane-confirm .pc-check input { margin: 3px 0 0; width: 15px; height: 15px; flex: 0 0 auto; cursor: pointer; accent-color: #22c55e; }
   .pane-confirm .pc-check.on { border-color: #22c55e; background: rgba(34,197,94,.12); }
+  .pane-confirm .pc-note { cursor: default; color: var(--muted); border-style: dashed; }
   .pane-confirm .pc-msg { font-size: 13px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }   /* 긴 URL 이 좁은 창에서 가로 스크롤을 만들지 않게 */
   .pane-confirm .pc-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
   .pane-confirm .pc-btns button { padding: 7px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; font-family: inherit; }
@@ -2825,8 +2826,8 @@ const QRGATE = {
 Object.keys(QRGATE).forEach(l => { if (I18N[l]) Object.assign(I18N[l], QRGATE[l]); });
 // 🌿 「모든 tree」 — 같은 레포 세션(원본 · tree)의 AI · 모델 · 강도를 한 번에 — 전 언어
 const FAMALL = {
-  en: { accFamChk:'🌿 Also switch the other {n} session(s) of this repo to this account', accFamBusy:' ({b} working now — that work will be cut off)', famYes:'Change all', famOthersAsk:'Change the other {n} session(s) of this repo to {m} as well? They restart (conversations continue). This session stays as it is.', famAllSame:'All sessions of this repo already use {m}', famAll:'All trees', famT:'When on, changing the AI, model or effort here also changes every other session of the same repo (the original and its trees) at once. Remembered per repo.', famAiAsk:'Switch this session and {n} other session(s) of the same repo to {m}? They restart.', famModelAsk:'Restart this session and {n} other session(s) of the same repo on {m}?\n\nConversations continue (via --continue).', famBusy:'\n\n⚠ {b} of them are working right now — that work will be cut off.', famDone:'Also applied to {n} other session(s) of this repo', famFail:'Could not change {n} session(s)' },
-  ko: { accFamChk:'🌿 같은 레포의 다른 세션 {n}개도 이 계정으로 같이 바꾸기', accFamBusy:' (그중 {b}개는 작업 중 — 하던 일이 끊겨요)', famYes:'모두 바꾸기', famOthersAsk:'같은 레포의 다른 세션 {n}개도 {m}(으)로 바꿀까요? 그 세션들이 재시작됩니다(대화는 이어집니다). 이 세션은 그대로예요.', famAllSame:'같은 레포 세션이 모두 이미 {m}이에요', famAll:'모든 tree', famT:'켜 두면 여기서 AI · 모델 · 강도를 바꿀 때 같은 레포의 다른 세션(원본 · tree)도 한꺼번에 같이 바뀝니다. 레포마다 기억합니다.', famAiAsk:'이 세션과 같은 레포의 세션 {n}개를 모두 {m}(으)로 바꿀까요? 세션들이 재시작됩니다.', famModelAsk:'이 세션과 같은 레포의 세션 {n}개를 {m}(으)로 함께 재시작할까요?\n\n대화는 이어집니다(--continue).', famBusy:'\n\n⚠ 그중 {b}개는 지금 작업 중이라 하던 일이 끊깁니다.', famDone:'같은 레포의 다른 세션 {n}개에도 적용했어요', famFail:'세션 {n}개는 바꾸지 못했어요' },
+  en: { accFamChk:'🌿 Also switch the other {n} session(s) of this repo to this account', accFamOther:'🌿 The other {n} session(s) of this repo use {ai}, so they cannot share this account — change theirs with 👤 in that session.', accFamBusy:' ({b} working now — that work will be cut off)', famYes:'Change all', famOthersAsk:'Change the other {n} session(s) of this repo to {m} as well? They restart (conversations continue). This session stays as it is.', famAllSame:'All sessions of this repo already use {m}', famAll:'All trees', famT:'When on, changing the AI, model or effort here also changes every other session of the same repo (the original and its trees) at once. Remembered per repo.', famAiAsk:'Switch this session and {n} other session(s) of the same repo to {m}? They restart.', famModelAsk:'Restart this session and {n} other session(s) of the same repo on {m}?\n\nConversations continue (via --continue).', famBusy:'\n\n⚠ {b} of them are working right now — that work will be cut off.', famDone:'Also applied to {n} other session(s) of this repo', famFail:'Could not change {n} session(s)' },
+  ko: { accFamChk:'🌿 같은 레포의 다른 세션 {n}개도 이 계정으로 같이 바꾸기', accFamOther:'🌿 같은 레포의 다른 세션 {n}개는 {ai} 세션이라 이 계정으로 같이 바꿀 수 없어요 — 그 세션 칸의 👤 에서 {ai} 계정을 바꾸세요.', accFamBusy:' (그중 {b}개는 작업 중 — 하던 일이 끊겨요)', famYes:'모두 바꾸기', famOthersAsk:'같은 레포의 다른 세션 {n}개도 {m}(으)로 바꿀까요? 그 세션들이 재시작됩니다(대화는 이어집니다). 이 세션은 그대로예요.', famAllSame:'같은 레포 세션이 모두 이미 {m}이에요', famAll:'모든 tree', famT:'켜 두면 여기서 AI · 모델 · 강도를 바꿀 때 같은 레포의 다른 세션(원본 · tree)도 한꺼번에 같이 바뀝니다. 레포마다 기억합니다.', famAiAsk:'이 세션과 같은 레포의 세션 {n}개를 모두 {m}(으)로 바꿀까요? 세션들이 재시작됩니다.', famModelAsk:'이 세션과 같은 레포의 세션 {n}개를 {m}(으)로 함께 재시작할까요?\n\n대화는 이어집니다(--continue).', famBusy:'\n\n⚠ 그중 {b}개는 지금 작업 중이라 하던 일이 끊깁니다.', famDone:'같은 레포의 다른 세션 {n}개에도 적용했어요', famFail:'세션 {n}개는 바꾸지 못했어요' },
   ja: { accFamChk:'🌿 同じリポジトリの他のセッション{n}個もこのアカウントに変える', accFamBusy:' (うち{b}個は作業中 — 作業が中断されます)', famYes:'すべて変更', famOthersAsk:'同じリポジトリの他のセッション{n}個も{m}に変えますか? それらは再起動します(会話は続きます)。このセッションはそのままです。', famAllSame:'同じリポジトリのセッションはすべて既に{m}です', famAll:'全tree', famT:'オンにすると、ここでAI・モデル・強度を変えたとき、同じリポジトリの他のセッション(元・tree)も一度に変わります。リポジトリごとに記憶します。', famAiAsk:'このセッションと同じリポジトリの他のセッション{n}個をすべて{m}に変えますか? 再起動します。', famModelAsk:'このセッションと同じリポジトリの他のセッション{n}個を{m}で一緒に再起動しますか?\n\n会話は続きます (--continue)。', famBusy:'\n\n⚠ うち{b}個は作業中のため、その作業は中断されます。', famDone:'同じリポジトリの他のセッション{n}個にも適用しました', famFail:'{n}個のセッションは変更できませんでした' },
   zh: { accFamChk:'🌿 同一仓库的另外 {n} 个会话也换成这个账号', accFamBusy:' (其中 {b} 个正在工作 — 会被中断)', famYes:'全部更改', famOthersAsk:'把同一仓库的另外 {n} 个会话也换成 {m}? 它们会重启(对话会继续)。这个会话保持不变。', famAllSame:'同一仓库的会话都已经是 {m}', famAll:'全部tree', famT:'打开后，在这里更改 AI、模型或强度时，同一仓库的其他会话(原始和 tree)也会一起更改。按仓库记住。', famAiAsk:'把这个会话和同一仓库的另外 {n} 个会话都换成 {m}? 会话会重启。', famModelAsk:'用 {m} 一起重启这个会话和同一仓库的另外 {n} 个会话?\n\n对话会继续 (通过 --continue)。', famBusy:'\n\n⚠ 其中 {b} 个正在工作，进行中的工作会被中断。', famDone:'也已应用到同一仓库的另外 {n} 个会话', famFail:'有 {n} 个会话未能更改' },
   es: { accFamChk:'🌿 Cambiar también las otras {n} sesiones de este repo a esta cuenta', accFamBusy:' ({b} trabajando ahora — se cortará)', famYes:'Cambiar todas', famOthersAsk:'¿Cambiar también las otras {n} sesiones de este repo a {m}? Se reinician (las conversaciones continúan). Esta sesión se queda igual.', famAllSame:'Todas las sesiones de este repo ya usan {m}', famAll:'Todos los tree', famT:'Si está activado, al cambiar aquí la IA, el modelo o el esfuerzo también cambian a la vez las demás sesiones del mismo repo (la original y sus tree). Se recuerda por repo.', famAiAsk:'¿Cambiar esta sesión y otras {n} del mismo repo a {m}? Se reinician.', famModelAsk:'¿Reiniciar esta sesión y otras {n} del mismo repo con {m}?\n\nLas conversaciones continúan (con --continue).', famBusy:'\n\n⚠ {b} de ellas están trabajando ahora — ese trabajo se cortará.', famDone:'También aplicado a otras {n} sesiones de este repo', famFail:'No se pudieron cambiar {n} sesiones' },
@@ -7309,9 +7310,13 @@ function buildPane(sess, idx) {
   if (accBtn) accBtn.onclick = async ev => {
     ev.stopPropagation();
     // 🌿 같은 레포의 같은 AI 세션이 있으면 창 안에 「같이 바꾸기」 체크칸 — 처음 값은 「모든 tree」 체크 상태
-    const kin = await famMates(sess, x => accKind === 'gpt' ? x.agent === 'codex' : (x.agent || 'claude') === 'claude');
+    const fam = await famMates(sess), kin = fam.filter(x => accKind === 'gpt' ? x.agent === 'codex' : (x.agent || 'claude') === 'claude');
     const kb = kin.filter(x => x.busy).length;
-    const check = kin.length ? { label: (T.accFamChk || '').replace('{n}', kin.length) + (kb ? (T.accFamBusy || '').replace('{b}', kb) : ''), checked: famIsOn(sess) } : null;
+    /* 같은 레포 세션이 있는데 모두 다른 AI(Claude ↔ GPT)면 체크칸이 아무 말 없이 빠져 「같이 바꾸기가 없다」로 보였다(2026-12-18 CEO).
+       계정은 AI 마다 따로라 같이 바꿀 수는 없으니, 이유와 바꾸는 곳을 창 안에 한 줄로 알린다. */
+    const other = fam.length - kin.length;
+    const check = kin.length ? { label: (T.accFamChk || '').replace('{n}', kin.length) + (kb ? (T.accFamBusy || '').replace('{b}', kb) : ''), checked: famIsOn(sess) }
+      : other ? { note: (T.accFamOther || '🌿 The other {n} session(s) of this repo use {ai}, so they cannot share this account — change theirs with 👤 in that session.').replace('{n}', other).replace(/\{ai\}/g, accKind === 'gpt' ? 'Claude' : 'GPT') } : null;
     const n = await pickAccount(el, ((accKind === 'gpt' ? T.gaccAsk : T.accAsk) || '').replace('{t}', sess.title || ''), sess[accKey] || 1, false, accKind, check);
     if (n === null) return;
     if (n !== (sess[accKey] || 1)) {
@@ -16252,7 +16257,10 @@ function paneChoice(paneEl, msg, choices, cur, cancelLabel, check) {
     ov.className = 'pane-confirm';
     ov.innerHTML = '<div class="pc-box"><div class="pc-msg"></div><div class="pc-btns"></div></div>';
     ov.querySelector('.pc-msg').textContent = msg;
-    if (check) {   // ☑ 고르기 전에 같이 정하는 체크칸 (예: 🌿 같은 레포 세션도 같이) — 고른 뒤 check.checked 로 읽는다
+    if (check && check.note) {   // 체크칸 대신 알림 한 줄 (같이 바꿀 수 없는 이유)
+      const nt = document.createElement('div'); nt.className = 'pc-check pc-note'; nt.textContent = check.note;
+      ov.querySelector('.pc-msg').after(nt);
+    } else if (check) {   // ☑ 고르기 전에 같이 정하는 체크칸 (예: 🌿 같은 레포 세션도 같이) — 고른 뒤 check.checked 로 읽는다
       const lb = document.createElement('label'); lb.className = 'pc-check' + (check.checked ? ' on' : '');
       lb.innerHTML = '<input type="checkbox"><span></span>';
       const cb = lb.querySelector('input'); cb.checked = !!check.checked; lb.querySelector('span').textContent = check.label;
