@@ -53,6 +53,8 @@ let lastChange = Date.now();
 let frozenSince = 0;
 let lastDoctorMin = 0;
 let reported = 0;
+const RESTART_MS = Number(workerData.restartMs) || 0;   // 0 = 다시 켜지 않음 (Windows 에서만 켠다)
+let restarting = false;
 
 setInterval(() => {
   const now = Date.now();
@@ -74,6 +76,21 @@ setInterval(() => {
     write('     멈추기 직전에 하던 일: ' + readMark());
     diagnose();                                 // 스레드 상태를 남기고, 세워진 스레드가 있으면 깨운다
     reported = stuck;
+    return;
+  }
+  /* 🔁 오래 굳으면 스스로 다시 켠다 — 2026-12-18 CPU 0 인 채로 35분 굳어(외부 주소도 같이 먹통) 사람이 껐다 켰다.
+     지금까지 기록에서 저절로 풀린 멈춤은 길어야 2분이었다. 그보다 훨씬 긴 RESTART_MS 동안 그대로면 풀릴 가망이 없다고 보고,
+     이 프로세스를 '재시작 신호'(종료 코드 75)로 끝낸다 — 실행기(start.bat · start-routines.bat)가 바로 다시 띄우고,
+     세션은 대화를 이어서 다시 뜬다. 메인 스레드가 굳어 있어 process.exit 는 못 쓰니 Windows 에 직접 끝내 달라고 한다. */
+  if (RESTART_MS > 0 && OWN_PID && stuck >= RESTART_MS && !restarting) {
+    restarting = true;
+    write('     ⟳ ' + stamp() + '  ' + Math.round(stuck / 60000) + '분째 풀리지 않아 PT 를 다시 켭니다 (종료 코드 75 → 실행기가 다시 띄움) · 하던 일: ' + readMark());
+    const ps = "$k=Add-Type -PassThru -Name PtK -Namespace PtFreeze -MemberDefinition '" +
+      '[DllImport("kernel32.dll")] public static extern System.IntPtr OpenProcess(int a, bool b, int p); ' +
+      '[DllImport("kernel32.dll")] public static extern bool TerminateProcess(System.IntPtr h, uint c);' +
+      "'; $h=$k::OpenProcess(1,$false," + OWN_PID + "); [void]$k::TerminateProcess($h,75)";
+    execFile('powershell', ['-NoProfile', '-NonInteractive', '-Command', ps], { windowsHide: true, timeout: 30000 },
+      err => { if (err) { write('     (다시 켜기 실패: ' + String(err.message).slice(0, 120) + ')'); restarting = false; } });
     return;
   }
   if (stuck - reported >= 15000) {                // 오래 굳어 있으면 15초마다 한 줄씩

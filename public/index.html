@@ -6826,7 +6826,7 @@ function buildPane(sess, idx) {
   let ws;
   let closedByUser = false;
   function connect() {
-    ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/term?id=${sess.id}&token=${TOKEN}`);
+    ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/term?id=${sess.id}&token=${TOKEN}&cid=${winCid()}`);
     const pp = panes.get(sess.id); if (pp) pp.ws = ws;   // 재접속 시 panes의 ws 참조 갱신 (resize가 죽은 소켓으로 가던 문제)
     let first = true, counted = false;
     ws.onmessage = e => {
@@ -11871,6 +11871,13 @@ async function addManual() {
   finally { if (btn) { btn.disabled = false; btn.textContent = oldTxt; } }
   renderAddCards();   // 창은 닫지 않고 카드만 갱신 — 이어서 추가 가능
   if (s) showAddMsg(s.title || title || p);
+}
+/* 창 이름표 — 서버가 '마지막으로 직접 친 창' 을 다시 붙어도 알아보게(새로고침 · PT 재시작 뒤에도 같은 창이면 같은 값).
+   터미널 크기를 그 창에 그대로 두어, 크기가 오가며 Claude 화면이 다시 그려져 같은 글이 겹쳐 쌓이는 걸 막는다. */
+function winCid() {
+  let c = ''; try { c = sessionStorage.getItem('pt_cid') || ''; } catch (e) {}
+  if (!c) { c = Math.random().toString(36).slice(2, 12); try { sessionStorage.setItem('pt_cid', c); } catch (e) {} }
+  return c;
 }
 // 🖥 다른 PC 연결 — ⚙ 설정의 칸. 이 PC 의 연결 코드·주소를 보여 주고, 다른 PC 를 주소 + 그 PC 의 4자리 코드로 잇는다.
 var ADD_PEER = '';   // 세션 추가 창에서 고른 PC ('' = 이 PC). var — api() 가 이 줄보다 먼저 불린다

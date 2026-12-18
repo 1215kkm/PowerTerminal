@@ -165,7 +165,9 @@ let lagBase = Date.now();
   if (!fs.existsSync(file)) return;
   try {
     const w = new Worker(file, { workerData: { sab, log: FREEZE_LOG, freezeMs: 4000,
-      pid: process.pid, doctor: IS_WIN ? path.join(ROOT, 'unfreeze.ps1') : '' } });
+      pid: process.pid, doctor: IS_WIN ? path.join(ROOT, 'unfreeze.ps1') : '',
+      // 이만큼 풀리지 않으면 스스로 다시 켠다(5분, freeze-watch.js 설명). PT_FREEZE_RESTART_MS=0 이면 끈다.
+      restartMs: IS_WIN ? (process.env.PT_FREEZE_RESTART_MS != null ? Number(process.env.PT_FREEZE_RESTART_MS) : 5 * 60000) : 0 } });
     w.unref();
   } catch (e) { return; }
   setInterval(() => {                       // 심장박동 + 이벤트 루프 지연 측정
@@ -540,6 +542,8 @@ function stampReqs(dir, st, auto) {
 
 // ---------- PTY 관리 ----------
 const ptys = new Map(); // id -> {proc, buffer, sockets:Set, busy, done, lastOut}
+const PTY_ACT_FILE = dataFile('pty-act.json');   // 세션별 '마지막으로 친 창' — PT 를 다시 켜도 이어받게
+let ptyActCids = {}; try { ptyActCids = JSON.parse(fs.readFileSync(PTY_ACT_FILE, 'utf8')) || {}; } catch (e) {}
 const MAX_BUF = 200 * 1024;
 /* 🖥 서버 쪽 화면 사본 — 새로 붙는 창(폰 등)에 날 출력(p.buffer)을 그대로 다시 틀면, 그 출력은 다른 폭(PC)으로
    '커서를 N줄 올려 다시 그리기' 를 한 것이라 좁은 화면에선 덜 지워져 같은 요청·답이 두세 번씩 찍혀 보였다(2026-10-25).
@@ -1636,6 +1640,7 @@ function getPty(sess) {
   if (sess.agent === 'gemini') opts.env.NO_BROWSER = 'true';
   let proc;
   const oneShot = !!(sess.autoClose && sess.agent === 'custom' && sess.cmd);
+  const markWas = curMark; setMark('터미널 띄우기 · ' + (sess.title || sess.id));
   try {
     if (IS_WIN) {
       // 임시 세션(autoClose)은 명령이 끝나면 창도 끝나야 목록에서 치워진다 — -NoExit 가 붙어 있어 한 번도 안 닫혔다 (2026-12-01)
@@ -1647,6 +1652,7 @@ function getPty(sess) {
       if (cmd) setTimeout(() => { try { proc.write(cmd + (oneShot ? '\nexit' : '') + '\n'); } catch (e) {} }, 400);
     }
   } catch (e) {
+    setMark(markWas);
     // 터미널을 못 띄워도 이 세션만 죽고 서버·다른 세션은 살아있게 (예외가 위로 새면 프로세스 종료)
     const msg = '\r\n\x1b[31m[X] 터미널을 시작하지 못했습니다: ' + String(e && e.message || e).slice(0, 200) +
                 '\r\n    이 세션을 닫고 다시 추가해 보세요.\x1b[0m\r\n';
@@ -1657,9 +1663,16 @@ function getPty(sess) {
     ptys.set(sess.id, p);
     return p;
   }
+  setMark(markWas);
+  /* 🧊 터미널 끄기 · 크기 바꾸기는 Windows(ConPTY)에 동기로 묻고 답을 기다린다. 2026-12-18 서버가 CPU 0 인 채로
+     35분 굳었는데(메인 스레드 '대기'), 그 순간 표시가 'idle' 이라 어느 호출인지 못 짚었다. 다음엔 기록에 남게 표시한다. */
+  { const k0 = proc.kill.bind(proc), r0 = proc.resize.bind(proc), nm = sess.title || sess.id;
+    proc.kill = (...a) => { const w = curMark; setMark('터미널 끄기 · ' + nm); try { return k0(...a); } finally { setMark(w); } };
+    proc.resize = (...a) => { const w = curMark; setMark('터미널 크기 바꾸기 · ' + nm + ' ' + a.join('x')); try { return r0(...a); } finally { setMark(w); } }; }
   // armed = '완료되면 소리로 알릴 작업이 걸려 있음'. 새로 띄운 세션은 사용자가 시킨 일이 아직 없으니 false —
   // 재시작 자동 이어하기(resume)로 뜬 세션만, 끊긴 그 작업이 끝나면 알려주도록 미리 장전한다.
-  p = { proc, buffer: pathWarn, sockets: new Set(), busy: true, done: false, armed: !!resume, lastOut: Date.now(), dead: false, cols: 0, rows: 0, spawnAt: Date.now() };
+  p = { proc, buffer: pathWarn, sockets: new Set(), busy: true, done: false, armed: !!resume, lastOut: Date.now(), dead: false, cols: 0, rows: 0, spawnAt: Date.now(),
+        sid: sess.id, actCid: ptyActCids[sess.id] || '' };   // actCid = 마지막으로 직접 친 창의 이름표 (applyPtySize ②)
   // 🧹 비우려고 다시 띄운 세션 — 새 일을 하기 전엔 또 비우지 않는다(막 뜬 크기가 기준을 넘으면 10분마다 다시 뜨는 걸 막음).
   //   처음 붙는 화면에 알림을 한 번 띄운다(터미널에 적으면 Claude 가 뜨면서 화면을 지워 안 보였다)
   if (freedMB) { p.freedStart = true; p.freedToast = freedMB; }
@@ -5926,12 +5939,33 @@ const server = http.createServer(app);
    예전엔 늘 가장 큰 창(PC) 기준이라, 폰에서 쓰면 넓은 줄이 좁은 화면에서 접혀 보였다. Claude 는 입력칸·진행 표시를
    '커서를 N줄 올려 다시 그리기' 로 갱신하는데, 접힌 줄은 N 보다 많아서 덜 지워진다 → 보낸 요청("진행중?")과
    답변이 2~3번씩 겹쳐 찍혀 보였다(실제 전송은 한 번 — 2026-10-01 대화 기록으로 확인). 쓰는 기기에 맞추면 접히지 않는다. */
+/* 2026-12-18 「요청을 하면 같은 글이 많이 생긴다」 — 크기가 바뀔 때마다 Claude 가 화면을 다시 그리며 한 벌씩 더 쌓인다
+   (한 세션에 같은 줄 112번). 크기가 오가던 길 두 가지를 막는다:
+   ① 다른 PC(👥 손님)가 같은 세션을 열어 두면, 아무도 안 친 동안엔 '가장 큰 창' 이 그 PC 차지가 되고, 이 PC 에서 요청을
+      보내는 순간 이 PC 크기로 돌아가며 다시 그려졌다 → 손님 창은 그 PC 에서 직접 칠 때만 크기를 정한다.
+   ② PT 재시작 · 연결 끊김 뒤 다시 붙으면 '마지막으로 친 창' 기록이 사라져 가장 큰 창으로 갔다가, 첫 요청에 되돌아왔다
+      → 창마다 이름표(cid)를 달아 같은 창이 다시 붙으면 그 기록을 이어받고, 친 창이 끊겨도 잠깐은 크기를 그대로 둔다. */
+let ptyActSaveT = null;
+function rememberActCid(p, cid) {
+  if (!cid || !p.sid || ptyActCids[p.sid] === cid) return;
+  ptyActCids[p.sid] = cid;
+  clearTimeout(ptyActSaveT);
+  ptyActSaveT = setTimeout(() => { fs.writeFile(PTY_ACT_FILE, JSON.stringify(ptyActCids), () => {}); }, 3000);
+}
 function applyPtySize(p) {
   let cols = 0, rows = 0, act = null;
-  for (const s of p.sockets) if (s._size && s._act && (!act || s._act > act._act)) act = s;
+  for (const s of p.sockets) {
+    if (!s._act && s._cid && p.actCid === s._cid) s._act = p.actAt || 1;   // ② 같은 창이 다시 붙었다
+    if (s._size && s._act && (!act || s._act > act._act)) act = s;
+  }
   if (act) { cols = act._size.cols; rows = act._size.rows; }
-  else for (const s of p.sockets) {
-    if (s._size) { if (s._size.cols > cols) cols = s._size.cols; if (s._size.rows > rows) rows = s._size.rows; }
+  else {
+    if (p.actCid && Date.now() - (p.actGoneAt || 0) < 15000) return;   // ② 친 창이 막 끊겼다 — 다시 붙을 때까지 그대로
+    const local = [...p.sockets].some(s => s._size && !s._guest);
+    for (const s of p.sockets) {
+      if (!s._size || (local && s._guest)) continue;                     // ① 이 PC 창이 있으면 손님 창 크기는 안 본다
+      if (s._size.cols > cols) cols = s._size.cols; if (s._size.rows > rows) rows = s._size.rows;
+    }
   }
   if (cols > 10 && rows > 5 && (cols !== p.cols || rows !== p.rows)) {
     try { p.proc.resize(cols, rows); p.cols = cols; p.rows = rows; } catch (e) {}
@@ -5953,8 +5987,9 @@ wss.on('connection', (ws, req) => {
   const view = wt && wt !== config.token ? viewOf(wt) : null;   // 👀 보기 전용 — 그 세션 화면만 받고, 보내는 것은 버린다
   if (view) { if (view.sid !== id) { ws.close(); return; } ws._view = view.token; }
   const guest = !view && wt && wt !== config.token && peersApi ? peersApi.guestOf(wt) : null;   // 👥 다른 PC 손님 — 준 세션만
-  if (guest) { if (!peersApi.canSess(guest, id)) { ws.close(); return; } }
+  if (guest) { if (!peersApi.canSess(guest, id)) { ws.close(); return; } ws._guest = true; }
   else if (!view && !isLocal(req.socket) && url.searchParams.get('token') !== config.token && ck !== config.token) { ws.close(); return; }
+  ws._cid = String(url.searchParams.get('cid') || '').slice(0, 40);   // 창 이름표 (applyPtySize ②)
   if (!guest && !view && peersApi && peersApi.isPeerId(id)) return peersApi.wsBridge(ws, id);   // 🖥 다른 PC 세션 — 그 PC 의 터미널로 잇는다
   const sess = sessions.find(x => x.id === id);
   if (!sess) { ws.close(); return; }
@@ -5983,6 +6018,7 @@ wss.on('connection', (ws, req) => {
       // 보기만 하는 다른 창이 크기를 뺏어가지 않는다. 기기가 바뀔 때만 크기를 다시 맞춘다.
       if (!/^(\x1b\[[\d;?>]*[A-Za-z~]|\x1b\][^\x07]*(\x07|\x1b\\))+$/.test(String(m.data || ''))) {
         const prev = ws._act || 0; ws._act = Date.now();
+        if (ws._cid) { p.actCid = ws._cid; p.actAt = ws._act; rememberActCid(p, ws._cid); }
         p.lastInAt = ws._act;   // 🧹 자동 비우기는 사람이 터미널에 치고 있는 세션을 건드리지 않는다
         if (!prev || [...p.sockets].some(o => o !== ws && (o._act || 0) > prev)) applyPtySize(p);
       }
@@ -6004,7 +6040,11 @@ wss.on('connection', (ws, req) => {
       applyPtySize(p);   // 지금 쓰는 기기 크기 기준 (applyPtySize 설명 참고)
     }
   });
-  ws.on('close', () => { p.sockets.delete(ws); applyPtySize(p); });   // 떠난 클라이언트 크기가 남지 않게 재계산
+  ws.on('close', () => {
+    p.sockets.delete(ws);
+    if (ws._cid && ws._cid === p.actCid && ![...p.sockets].some(o => o._cid === ws._cid)) p.actGoneAt = Date.now();
+    applyPtySize(p);
+  });   // 떠난 클라이언트 크기가 남지 않게 재계산
 });
 
 // 이미 다른 PowerTerminal이 켜져 있으면(같은 PC의 다른 폴더 사본 등) 명확히 알리고 종료
