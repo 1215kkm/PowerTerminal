@@ -471,6 +471,8 @@
   .guide-card .gc-ck { flex: 0 0 auto; width: 20px; height: 20px; padding: 0; border-radius: 6px; border: 1.5px solid var(--line); background: transparent;
                        color: #fff; font-size: 13px; font-weight: 800; line-height: 1; cursor: pointer; }
   .guide-card .gc-list li.ok .gc-ck { background: #10b981; border-color: #10b981; }
+  .guide-card .gc-list li.pend .gc-ck { border-color: #f59e0b; background: rgba(245,158,11,.18); font-size: 12px; }   /* 🤖 AI 에게 맡김 */
+  .guide-card .gc-list li.pend .gc-tx::after { content: attr(data-pend); display: block; color: #f59e0b; font-size: 11.5px; font-weight: 700; }
   .guide-card .gc-fin { padding: 7px 10px 9px; font-weight: 800; color: #10b981; }
   .guide-card.fold .gc-list, .guide-card.fold .gc-fin { display: none; }
   @media (max-width: 820px) { .guide-card .gc-ck { width: 24px; height: 24px; } .guide-card .gc-on { padding: 6px 10px; } }
@@ -3023,7 +3025,7 @@ const I18N_MORE = {
     guideDone: "🎉 All done",
     guideFoldT: "Click to fold / unfold",
     guideGotoT: "Click: point at this step",
-    guideCheckT: "Check / uncheck",
+    guideCheckT: "Check / uncheck", guideAskT: "Check: ask the AI to do this step on the real screen", guideAsked: "Asked the AI to do 「{t}」 on the real screen", guideAskOff: "The AI session is off — start it, or do the step yourself", guidePend: "🤖 AI is applying it on screen…", guidePendT: "The AI is doing this on the real screen — click if you already did it yourself",
     lastDone: "last start", workDur: "work", lastDoneT: "When the last finished request started, and how long it took in total. Kept across reloads.",
     flowQueued: "Handed to “{t}” — it is still working, so it goes out the moment it finishes.",
     fs_report: "Report",
@@ -3218,7 +3220,7 @@ const I18N_MORE = {
     guideDone: "🎉 다 했어요",
     guideFoldT: "눌러서 접기 / 펴기",
     guideGotoT: "누르면 이 단계를 짚어 줘요",
-    guideCheckT: "체크 / 체크 풀기",
+    guideCheckT: "체크 / 체크 풀기", guideAskT: "체크하면 AI 가 이 단계를 실제 화면에 해 줘요", guideAsked: "AI 에게 「{t}」 을(를) 실제 화면에 해 달라고 보냈어요", guideAskOff: "AI 세션이 꺼져 있어요 — 세션을 켜거나 직접 해 주세요", guidePend: "🤖 AI 가 화면에 적용하는 중…", guidePendT: "AI 가 실제 화면에 하는 중 — 직접 이미 했다면 누르세요",
     lastDone: "최근 시작", workDur: "작업", lastDoneT: "이 세션이 마지막으로 끝낸 요청을 시작한 날짜·시각과, 그 요청에 걸린 총 작업 시간. 새로고침해도 남습니다.",
     flowQueued: "“{t}” 로 넘겼어요 — 지금 작업 중이라 끝나는 대로 들어갑니다.",
     fs_report: "보고",
@@ -10016,7 +10018,14 @@ function guideRender(el, sess, g, active) {
       const send = (act, i) => api('POST', '/api/guide/act', { sid: sess.id, gid: cg.gid, act, i }).then(r => { if (r && r.ok) guideRender(el, sess, r.g, r.active); });
       if (b.classList.contains('gc-on')) send(cg.active ? 'stop' : 'start');
       else if (b.classList.contains('gc-x')) send('clear');
-      else if (b.classList.contains('gc-ck')) send('check', +b.closest('li').dataset.i);
+      else if (b.classList.contains('gc-ck')) {   // 🤖 체크 = AI 에게 「실제 화면에 해 줘」 (화면을 짚는 단계만 — 서버 askAi 설명)
+        const i = +b.closest('li').dataset.i, st = cg.steps[i] || {};
+        api('POST', '/api/guide/act', { sid: sess.id, gid: cg.gid, act: 'ask', i }).then(r => {
+          if (r && r.g) guideRender(el, sess, r.g, r.active);
+          if (r && r.asked) flashToast('🤖 ' + (T.guideAsked || 'Asked the AI to do 「{t}」 on the real screen').replace('{t}', st.text || ''));
+          else if (r && r.why === 'off') flashToast(T.guideAskOff || 'The AI session is off — start it, or do the step yourself');
+        });
+      }
       else if (b.tagName === 'LI') send('goto', +b.dataset.i);
       else if (b.classList.contains('gc-head')) {
         const f = !card.classList.contains('fold'); card.classList.toggle('fold', f);
@@ -10033,8 +10042,10 @@ function guideRender(el, sess, g, active) {
     + `<span class="gc-t">🧭 ${esc(g.title)}</span><span class="gc-n">${ok}/${n}</span>`
     + `<button class="gc-on${g.active ? ' on' : ''}" title="${escA(g.active ? (T.guideShowingT || 'Pointing on screen — click to stop') : (T.guideShowT || 'Point each step on the desktop and in the browser'))}">${esc(g.active ? (T.guideShowing || '● On screen') : (T.guideShow || '▶ Show on screen'))}</button>`
     + `<button class="gc-x" title="${escA(T.guideClose || 'Remove this guide')}">✕</button></div>`
-    + `<ol class="gc-list">${g.steps.map((s, i) => `<li data-i="${i}" class="${g.checked[i] ? 'ok' : ''}${i === g.cur ? ' cur' : ''}" title="${escA(T.guideGotoT || 'Click: point at this step')}">`
-      + `<button class="gc-ck" title="${escA(T.guideCheckT || 'Check / uncheck')}">${g.checked[i] ? '✓' : ''}</button><span class="gc-tx">${esc(s.text)}</span></li>`).join('')}</ol>`
+    + `<ol class="gc-list">${g.steps.map((s, i) => { const pd = !g.checked[i] && g.pend && g.pend[i];
+        return `<li data-i="${i}" class="${g.checked[i] ? 'ok' : ''}${pd ? ' pend' : ''}${i === g.cur ? ' cur' : ''}" title="${escA(T.guideGotoT || 'Click: point at this step')}">`
+      + `<button class="gc-ck" title="${escA(pd ? (T.guidePendT || 'The AI is doing this on the real screen — click if you already did it yourself') : s.kind === 'none' ? (T.guideCheckT || 'Check / uncheck') : g.checked[i] ? (T.guideCheckT || 'Check / uncheck') : (T.guideAskT || 'Check: ask the AI to do this step on the real screen'))}">${g.checked[i] ? '✓' : pd ? '⏳' : ''}</button>`
+      + `<span class="gc-tx"${pd ? ` data-pend="${escA(T.guidePend || '🤖 AI is applying it on screen…')}"` : ''}>${esc(s.text)}</span></li>`; }).join('')}</ol>`
     + (g.finished ? `<div class="gc-fin">${esc(T.guideDone || '🎉 All done')}</div>` : '');
   /* 터미널 칸 위쪽에 맞춘다 — 제목줄 높이로 재면 그 아래 걸친 AI 표시(Shell·Claude)를 덮었다 */
   const tm = el.querySelector('.term'), er = el.getBoundingClientRect();

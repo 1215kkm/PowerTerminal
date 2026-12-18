@@ -40,7 +40,8 @@ const TOOLS = [
       'do not assume a page, dialog or login you opened yourself is open on the user\'s screen — start from a url and what is visible right after it loads. ' +
       'If the user says nothing is pointed at, call guide_status: it marks the steps whose target was not on the screen. ' +
       'Steps the user does elsewhere (phone, paper) get no target and are checked with "Done". Keep 3–12 steps, one action each, in order. ' +
-      'Do not perform the steps yourself — the user does them. Calling it again replaces this session\'s guide.',
+      'Do not perform the steps yourself — the user does them, unless the user ticks a step in the PowerTerminal guide card: that sends you a request ' +
+      'to do that step on the real screen, and you call guide_step_done when it is done. Calling it again replaces this session\'s guide.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -55,6 +56,12 @@ const TOOLS = [
     name: 'guide_status',
     description: 'See how far the user got in this session\'s guide (which steps are checked, which one is current).',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false }
+  },
+  {
+    name: 'guide_step_done',
+    description: 'Check off one step of this session\'s guide (1-based number) after YOU did it on the real screen — used when the user ticked the step ' +
+      'in the PowerTerminal guide card and asked you to apply it. Only call it once you have confirmed the step really took effect on screen.',
+    inputSchema: { type: 'object', properties: { step: { type: 'integer', minimum: 1, description: 'Step number, 1 = first step' } }, required: ['step'], additionalProperties: false }
   },
   {
     name: 'clear_guide',
@@ -82,6 +89,10 @@ async function runTool(name, args) {
   }
   if (name === 'guide_status') {
     const j = await call('/api/guide/ai?sid=' + encodeURIComponent(SID));
+    return { text: (j && j.msg) || 'failed', isError: !(j && j.ok) };
+  }
+  if (name === 'guide_step_done') {
+    const j = await call('/api/guide/ai', { sid: SID, stepDone: Number(args.step) });
     return { text: (j && j.msg) || 'failed', isError: !(j && j.ok) };
   }
   if (name === 'clear_guide') {

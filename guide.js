@@ -75,6 +75,7 @@ module.exports = function installGuide(app, ctx) {
   const pub = (sid) => {
     const g = guides[sid]; if (!g) return null;
     return { sid, gid: g.gid, title: g.title, steps: g.steps.map(s => ({ text: s.text, kind: s.kind, done: s.done })), checked: g.checked, cur: g.cur,
+             pend: g.steps.map((s, i) => !!(g.pend && g.pend[i] && !g.checked[i])),
              active: active === sid, finished: g.cur >= g.steps.length, at: g.at };
   };
   // 그 세션 칸(들)에 바로 알린다 — PT 화면의 체크리스트 카드가 다시 그려진다
@@ -97,10 +98,10 @@ module.exports = function installGuide(app, ctx) {
     if (a === 'done') {
       if (typeof i === 'number' && i !== g.cur) return false;     // 두 곳(앱·카드·페이지)에서 같은 단계를 두 번 넘기지 않게
       if (g.cur >= n) return false;
-      g.checked[g.cur] = true;
+      g.checked[g.cur] = true; if (g.pend) delete g.pend[g.cur];
       let k = g.cur + 1; while (k < n && g.checked[k]) k++;
       g.cur = k;
-    } else if (a === 'check') { if (i >= 0 && i < n) { g.checked[i] = !g.checked[i]; if (g.checked[i] && i === g.cur) { let k = i + 1; while (k < n && g.checked[k]) k++; g.cur = k; } } }
+    } else if (a === 'check') { if (i >= 0 && i < n) { if (g.pend) delete g.pend[i]; g.checked[i] = !g.checked[i]; if (g.checked[i] && i === g.cur) { let k = i + 1; while (k < n && g.checked[k]) k++; g.cur = k; } } }
     else if (a === 'goto') { if (i >= 0 && i < n) { g.cur = i; active = sid; } }
     else if (a === 'prev') { g.cur = Math.max(0, Math.min(n, g.cur) - 1); g.checked[g.cur] = false; }
     else if (a === 'start') { active = sid; if (g.cur >= n) { g.cur = 0; g.checked = g.steps.map(() => false); } }
@@ -122,6 +123,42 @@ module.exports = function installGuide(app, ctx) {
     if (active === sid) launchHelper();
     return true;
   }
+  /* 🤖 PT 카드에서 체크 = 「AI 야, 이 단계를 실제 화면에 해 줘」 (2026-12-18 CEO: 원격에서 체크했는데 메인 PC 화면엔 아무것도 안 됐다).
+     화면을 짚는 단계(웹 · 바탕화면)는 체크해도 바로 ✓ 로 만들지 않고 ⏳(맡김)로 두고, 그 세션 AI 에게 요청을 보낸다.
+     AI 가 해 낸 뒤 guide_step_done 으로 ✓ 를 찍는다. 대상이 없는 단계(폰 · 종이 등 사람이 다른 데서 하는 일)는 예전처럼 바로 ✓.
+     ⏳ 를 다시 누르면 '내가 했다' 로 ✓ — 도구가 없는 예전 세션도 끝맺을 수 있게. 잇달아 체크하면 1.5초 모아 한 번에 보낸다. */
+  const askQ = {}, askT = {};
+  function askAi(sid, i) {
+    const g = guides[sid], n = g ? g.steps.length : 0;
+    if (!g || !(i >= 0 && i < n)) return { ok: false };
+    if (g.checked[i]) return { ok: act(sid, 'check', i) };                       // ✓ → 해제
+    if (g.steps[i].kind === 'none') return { ok: act(sid, 'check', i) };       // 사람이 다른 데서 하는 일 → 바로 ✓
+    if (g.pend && g.pend[i]) return { ok: act(sid, 'check', i) };             // ⏳ 를 다시 누름 → 했다고 본다
+    const sess = getSessions().find(s => s.id === sid), p = sess && ptys.get(sid);
+    if (!sess || !p || p.dead || !ctx.sendPrompt) return { ok: false, why: 'off' };
+    if (sess.agent === 'shell') return { ok: act(sid, 'check', i) };          // AI 가 없는 PowerShell 칸 — 글을 명령으로 실행해 버리니 예전처럼 ✓ 만
+    g.pend = g.pend || {}; g.pend[i] = true;
+    (askQ[sid] = askQ[sid] || new Set()).add(i);
+    clearTimeout(askT[sid]);
+    askT[sid] = setTimeout(() => {
+      const gg = guides[sid], q = [...(askQ[sid] || [])].sort((a, b) => a - b); delete askQ[sid];
+      if (!gg || !q.length) return;
+      const live = q.filter(k => gg.pend && gg.pend[k] && !gg.checked[k] && gg.steps[k]); if (!live.length) return;
+      const ko = langOf(String(gg.title || '') + ' ' + gg.steps.map(x => x.text || '').join(' ')) === 'ko';
+      const list = live.map(k => (k + 1) + '. ' + gg.steps[k].text + (gg.steps[k].url ? ' (' + gg.steps[k].url + ')' : '') + (gg.steps[k].label ? ' — 「' + gg.steps[k].label + '」' : '')).join(' / ');
+      const txt = ko
+        ? '[🧭 ' + gg.title + '] 사용자가 PT 도우미 카드에서 이 단계를 체크했어요 — 실제 화면에는 아직 아무것도 안 됐어요: ' + list +
+          ' · 브라우저 · 화면 도구로 이 단계를 실제 화면(이 PC 의 PT 브라우저 창 등)에서 직접 해 주고, 된 걸 눈으로 확인한 뒤 guide_step_done 으로 그 단계 번호를 체크하세요.' +
+          ' 비밀번호 · 로봇 확인처럼 사람만 할 수 있는 건 하지 말고 무엇을 해야 하는지 알려 주세요. 값(아이디 등)을 모르면 물어보세요.'
+        : '[🧭 ' + gg.title + '] The user ticked these steps in the PowerTerminal guide card — nothing has happened on the real screen yet: ' + list +
+          ' · Do them yourself on the real screen (e.g. the PowerTerminal browser window on this PC) with your browser/screen tools, check that it worked, then call guide_step_done with the step number.' +
+          ' Do not do things only a human may do (passwords, CAPTCHAs) — tell the user what to do instead. Ask if you need a value (an ID etc.).';
+      const ss = getSessions().find(s => s.id === sid), pp = ss && ptys.get(sid);
+      if (!ss || !pp || pp.dead || !ctx.sendPrompt(ss, pp, txt)) { for (const k of live) delete gg.pend[k]; save(); notify(sid); }
+    }, 1500);
+    save(); notify(sid);
+    return { ok: true, asked: true };
+  }
   const guard = (req, res) => {
     if (isLocal(req.socket) && req.get('x-pt-guide') === '1') return true;
     res.status(403).json({ ok: false, msg: 'forbidden' }); return false;
@@ -132,6 +169,13 @@ module.exports = function installGuide(app, ctx) {
     const sess = getSessions().find(s => s.id === sid);
     if (!sess) return res.json({ ok: false, msg: 'Unknown PowerTerminal session.' });
     if (b.clear) { act(sid, 'clear'); return res.json({ ok: true, msg: 'Guide removed.' }); }
+    if (b.stepDone != null) {                    // AI 가 그 단계를 실제 화면에 해 냈다 → ✓
+      const g = guides[sid], k = Number(b.stepDone) - 1;
+      if (!g) return res.json({ ok: false, msg: 'No guide in this session.' });
+      if (!(k >= 0 && k < g.steps.length)) return res.json({ ok: false, msg: 'No step ' + b.stepDone + ' (1–' + g.steps.length + ').' });
+      if (!g.checked[k]) act(sid, 'check', k); else if (g.pend) { delete g.pend[k]; save(); notify(sid); }
+      return res.json({ ok: true, msg: 'Step ' + (k + 1) + ' checked. ' + g.checked.filter(Boolean).length + '/' + g.steps.length + ' done.' });
+    }
     const steps = (Array.isArray(b.steps) ? b.steps : []).filter(s => s && s.text).slice(0, 40).map(normStep);
     if (!steps.length) return res.json({ ok: false, msg: 'No steps — every step needs at least `text`.' });
     guides[sid] = { gid: Date.now().toString(36), title: clean(b.title, 120) || clean(sess.title, 60), steps, checked: steps.map(() => false), cur: 0, at: Date.now() };
@@ -150,7 +194,9 @@ module.exports = function installGuide(app, ctx) {
     const g = guides[String(req.query.sid || '')];
     if (!g) return res.json({ ok: true, msg: 'No guide in this session.' });
     const miss = g.miss || {}, tgtOf = s => s.label || s.control || s.window || '';
-    const lines = g.steps.map((s, i) => (g.checked[i] ? '[x] ' : i === g.cur ? '[>] ' : '[ ] ') + (i + 1) + '. ' + s.text +
+    const pend = g.pend || {};
+    const lines = g.steps.map((s, i) => (g.checked[i] ? '[x] ' : pend[i] ? '[⏳] ' : i === g.cur ? '[>] ' : '[ ] ') + (i + 1) + '. ' + s.text +
+      (pend[i] && !g.checked[i] ? '  ⏳ the user ticked this in PowerTerminal and asked YOU to do it on the real screen, then call guide_step_done' : '') +
       (miss[i] ? '  ⚠ target "' + tgtOf(s) + '" was NOT on the user\'s screen when this step was shown (no pointer appeared)' : ''));
     res.json({ ok: true, msg: g.title + ' — ' + g.checked.filter(Boolean).length + '/' + g.steps.length + ' done' +
       (g.cur >= g.steps.length ? ' (finished)' : '') + (active === String(req.query.sid) ? '' : ' (not on screen now)') + '\n' + lines.join('\n') +
@@ -162,6 +208,7 @@ module.exports = function installGuide(app, ctx) {
   app.post('/api/guide/act', (req, res) => {
     const b = req.body || {}, sid = String(b.sid || '');
     if (b.gid && guides[sid] && guides[sid].gid !== b.gid) return res.json({ ok: false });
+    if (b.act === 'ask') { const r = askAi(sid, typeof b.i === 'number' ? b.i : -1); return res.json(Object.assign(r, { g: pub(sid), active })); }
     res.json({ ok: act(sid, String(b.act || ''), typeof b.i === 'number' ? b.i : undefined), g: pub(sid), active });
   });
 
