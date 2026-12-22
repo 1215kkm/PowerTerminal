@@ -441,6 +441,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.126", "date": "2026-12-23",
+      "items": {
+        "en": ["🚗 Driving mode for the voice shortcut: send a request from an iPhone Shortcut (\"Hey Siri…\") with wait set, and PT waits until the AI has finished and returns its answer for Siri to read aloud, so you never need to look at the screen. Long jobs answer \"still working\" and the shortcut keeps waiting (GET /api/voice/result). Work the AI moved to the background is waited for too."],
+        "ko": ["🚗 운전 모드 — 아이폰 단축어(\"시리야…\")로 요청을 보낼 때 기다리기(wait)를 넣으면, AI 가 일을 다 끝낼 때까지 기다렸다가 그 답을 돌려줘요. 시리가 소리 내어 읽어 주니 화면을 안 봐도 돼요. 오래 걸리는 일은 \"아직 하는 중\"이라고 알려 주고 단축어가 이어서 기다려요(GET /api/voice/result). AI 가 뒤에서 돌려 둔 작업이 끝날 때까지도 기다려요."],
+        "ja": ["🚗 運転モード — iPhone のショートカット(「Hey Siri…」)で依頼を送るとき wait を付けると、AI が作業を終えるまで待ってその答えを返します。Siri が読み上げるので画面を見る必要はありません。長い作業は「まだ作業中」と返し、ショートカットが続けて待ちます(GET /api/voice/result)。AI がバックグラウンドに回した作業の終わりも待ちます。"],
+        "zh": ["🚗 驾驶模式 — 用 iPhone 快捷指令(\"嘿 Siri…\")发送请求时加上 wait，PT 会等 AI 完成后返回它的回答，由 Siri 朗读，无需看屏幕。耗时长的任务会先回答\"还在处理\"，快捷指令继续等待(GET /api/voice/result)。AI 放到后台运行的任务也会等到完成。"],
+        "es": ["🚗 Modo conducción para el atajo de voz: envía una petición desde un Atajo de iPhone («Oye Siri…») con wait y PT espera a que la IA termine y devuelve su respuesta para que Siri la lea en voz alta, sin mirar la pantalla. Los trabajos largos responden «todavía trabajando» y el atajo sigue esperando (GET /api/voice/result). También espera el trabajo que la IA deja en segundo plano."],
+        "de": ["🚗 Fahrmodus für den Sprachkurzbefehl: Sende eine Anfrage per iPhone-Kurzbefehl („Hey Siri…“) mit wait, und PT wartet, bis die KI fertig ist, und gibt ihre Antwort zum Vorlesen durch Siri zurück – ohne auf den Bildschirm zu schauen. Lange Aufgaben melden „noch in Arbeit“, und der Kurzbefehl wartet weiter (GET /api/voice/result). Auch Hintergrundarbeit der KI wird abgewartet."],
+        "fr": ["🚗 Mode conduite pour le raccourci vocal : envoyez une demande depuis un Raccourci iPhone (« Dis Siri… ») avec wait, et PT attend que l’IA ait fini puis renvoie sa réponse, que Siri lit à voix haute, sans regarder l’écran. Les tâches longues répondent « encore en cours » et le raccourci continue d’attendre (GET /api/voice/result). Le travail lancé en arrière-plan par l’IA est aussi attendu."],
+        "pt": ["🚗 Modo direção para o atalho de voz: envie um pedido por um Atalho do iPhone («E aí Siri…») com wait e o PT espera a IA terminar e devolve a resposta para a Siri ler em voz alta, sem olhar para a tela. Tarefas longas respondem «ainda trabalhando» e o atalho continua esperando (GET /api/voice/result). O trabalho que a IA deixa em segundo plano também é aguardado."],
+        "ru": ["🚗 Режим вождения для голосовой команды: отправьте запрос из Быстрой команды iPhone («Привет, Siri…») с wait — PT дождётся, пока ИИ закончит, и вернёт ответ, который Siri прочитает вслух, без взгляда на экран. На долгие задачи приходит «ещё работаю», и команда продолжает ждать (GET /api/voice/result). Работа, которую ИИ увёл в фон, тоже дожидается."],
+        "hi": ["🚗 ड्राइविंग मोड — iPhone शॉर्टकट (\"Hey Siri…\") से wait के साथ अनुरोध भेजें, तो PT AI के काम पूरा करने तक रुकता है और उसका जवाब लौटाता है, जिसे Siri ज़ोर से पढ़ती है — स्क्रीन देखने की ज़रूरत नहीं। लंबे काम पर \"अभी चल रहा है\" आता है और शॉर्टकट इंतज़ार करता रहता है (GET /api/voice/result)। AI के बैकग्राउंड में चलाए काम का भी इंतज़ार होता है।"]
+      }
+    },
+    {
       "v": "1.90.125", "date": "2026-12-22",
       "items": {
         "en": ["🛡 PT no longer shuts down when receiving files from another PC: on Windows, Node 24 kills the whole server when it deletes a file in a folder whose path has Korean (or other non-English) letters, such as C:\\Users\\<your name>. PT now replaces that delete with a safe one everywhere.", "🔁 If PT ever stops unexpectedly, it now starts again by itself after 3 seconds, so people using this PC from elsewhere are not left disconnected. Three crashes in a row right after starting stop and show the reason."],

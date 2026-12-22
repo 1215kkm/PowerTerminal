@@ -4904,9 +4904,65 @@ app.post('/api/voice', async (req, res) => {
   const p = ptys.get(sess.id);
   if (!p || p.dead) return res.json({ ok: false, say: sess.title + ' 세션이 꺼져 있어요. PT 화면에서 먼저 켜 주세요.' });
   voiceLastAt = Date.now();
+  const wasBusy = !!p.busy;
   if (!sendPrompt(sess, p, text, { voice: true })) return res.json({ ok: false, say: '보내다가 오류가 났어요.' });
-  res.json({ ok: true, session: sess.title, text, busy: !!p.busy,
-    say: sess.title + ' 세션에 보냈어요' + (p.busy ? '. 지금 하던 일 다음에 처리합니다.' : '.') });
+  const wait = voiceWaitSec(req.body && req.body.wait);
+  if (!wait) return res.json({ ok: true, session: sess.title, text, busy: wasBusy,
+    say: sess.title + ' 세션에 보냈어요' + (wasBusy ? '. 지금 하던 일 다음에 처리합니다.' : '.') });
+  // 🚗 운전 모드 — 답이 끝날 때까지 기다렸다가 그 답을 읽어 준다(단축어가 받아 소리 내어 읽는다)
+  const job = { id: crypto.randomBytes(5).toString('hex'), sid: sess.id, text, at: Date.now(), seenBusy: false, max: voiceMax(req.body && req.body.max) };
+  voiceJobs.set(job.id, job); if (voiceJobs.size > 30) voiceJobs.delete(voiceJobs.keys().next().value);
+  res.json(await voiceWaitJob(job, wait * 1000, wasBusy));
+});
+/* 🚗 운전 모드 — 보낸 요청의 답을 기다려서 읽어 준다 (CEO 2026-12-22 "운전 중에 시리로 시키고 답 듣기").
+   POST /api/voice { text, wait: 초 } → 끝나면 { done:true, say: 답 } · 아직이면 { pending:true, id, say:'아직 하는 중…' }
+   GET  /api/voice/result?id=…&wait=초 → 같은 모양. 단축어는 pending 이면 이걸 몇 번 더 부른다.
+   한 번에 최대 50초 — 아이폰 단축어의 주소 요청이 오래 걸리면 끊긴다. */
+const voiceJobs = new Map();
+const voiceWaitSec = v => { const n = Math.round(Number(v) || 0); return n > 0 ? Math.min(50, Math.max(5, n)) : 0; };
+const voiceMax = v => { const n = Math.round(Number(v) || 0); return n > 0 ? Math.min(3000, Math.max(100, n)) : 700; };
+async function voiceTurnOf(job, sess) {
+  const ag = sess.agent || 'claude';
+  if (ag === 'claude' || ag === 'codex') {
+    let turns = []; try { turns = await bookTurns(sess); } catch (e) {}
+    const k = voiceNorm(job.text).slice(0, 30);
+    for (let i = turns.length - 1; i >= 0; i--) {
+      const t = turns[i];
+      if (t.ts && t.ts < job.at - 10000) break;
+      if (voiceNorm(t.req).includes(k)) return t;
+    }
+    return null;
+  }
+  // 그 밖(gemini 등)은 대화 기록이 없다 — 요청 기록에 완료 때 뽑아 둔 답(Haiku 요약)
+  const m = memos[memoKey(sess.path)];
+  const r = m && (m.reqs || []).find(q => q.sid === sess.id && q.text === job.text && q.ts >= job.at - 5000);
+  return r ? { ans: r.answer || '', fin: r.st === 'done' && !!r.answer } : null;
+}
+async function voiceWaitJob(job, ms, wasBusy) {
+  const until = Date.now() + ms;
+  for (;;) {
+    const sess = sessions.find(x => x.id === job.sid), p = sess && ptys.get(sess.id);
+    if (!sess || !p || p.dead) return { ok: false, done: true, say: '세션이 꺼져서 답을 못 받았어요.' };
+    if (p.busy) job.seenBusy = true;
+    const t = await voiceTurnOf(job, sess);
+    // 끝남 = 일하는 걸 본 뒤 쉬는 상태가 3초 넘게 이어짐 (앞 일이 돌던 중이면 우리 요청의 기록이 생긴 뒤여야)
+    // 뒤에서 도는 작업(⏳)이 남아 있으면 아직이다 — 클로드가 "끝나면 답할게요" 하고 차례를 끝내도, 진짜 답은 그 작업이 끝난 뒤에 같은 차례로 붙는다
+    const settled = !p.busy && !p.bg && p.doneSince && Date.now() - p.doneSince > 3000;
+    const fin = t && (t.fin !== undefined ? t.fin : (t.ans && settled && (job.seenBusy || Date.now() - job.at > 20000)));
+    if (fin) {
+      voiceJobs.delete(job.id);
+      const say = voicePlain(t.ans, job.max) || '답은 끝났는데 읽어 드릴 글이 없어요. 화면에서 확인해 주세요.';
+      return { ok: true, done: true, session: sess.title, say };
+    }
+    if (Date.now() >= until) return { ok: true, pending: true, id: job.id, session: sess.title,
+      say: (wasBusy && !t ? '앞의 일이 아직 안 끝났어요.' : p.bg && !p.busy ? '뒤에서 도는 작업을 기다리는 중이에요.' : '아직 하는 중이에요.') + ' 조금 더 기다릴게요.' };
+    await new Promise(r => setTimeout(r, 1500));
+  }
+}
+app.get('/api/voice/result', async (req, res) => {
+  const job = voiceJobs.get(String(req.query.id || ''));
+  if (!job) return res.json({ ok: false, done: true, say: '기다리던 요청을 못 찾았어요. PT 가 다시 켜졌을 수 있어요.' });
+  res.json(await voiceWaitJob(job, (voiceWaitSec(req.query.wait) || 45) * 1000, false));
 });
 // 요청 한 줄을 세션에 보낸다(음성·도우미 말풍선) — 요청 기록에 남기고, 글 → 길이만큼 기다렸다 Enter
 function sendPrompt(sess, p, text, mark) {
