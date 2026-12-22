@@ -33,6 +33,10 @@ echo   PowerTerminal (routines build) - branch: %BR%
 echo   http://localhost:7777   data: %USERPROFILE%\.powerterminal
 echo.
 if /i not "%~1"=="restart" start "" /min cmd /c call "%~f0" waitopen
+rem Unexpected stops restart by themselves after 3 seconds (see start.bat); 3 fast crashes in a row stop and show it.
+set /a CRASHES=0
+:RUNNODE
+for /f %%t in ('node -e "console.log(Math.floor(Date.now()/1000))"') do set T0=%%t
 node server.js
 set EC=%errorlevel%
 if "%EC%"=="75" (
@@ -40,11 +44,22 @@ if "%EC%"=="75" (
   start "" cmd /c call "%~f0" restart
   exit /b
 )
-if not "%EC%"=="0" (
-  echo.
-  echo   === Server stopped ^(exit code %EC%^) - the reason is printed above. ===
-  pause
-)
+if "%EC%"=="0" exit /b
+if "%EC%"=="-1073741510" exit /b
+for /f %%t in ('node -e "console.log(Math.floor(Date.now()/1000))"') do set T1=%%t
+set /a RAN=T1-T0
+if %RAN% GEQ 120 set /a CRASHES=0
+set /a CRASHES+=1
+if %CRASHES% GEQ 4 goto CRASHSTOP
+echo.
+echo   === Server stopped unexpectedly (exit code %EC%) - starting it again in 3 seconds ===
+set "PT_LAST_EXIT=%EC%"
+timeout /t 3 /nobreak >nul
+goto RUNNODE
+:CRASHSTOP
+echo.
+echo   === Server stopped ^(exit code %EC%^) 3 times in a row right after starting - the reason is printed above. ===
+pause
 exit /b
 :WAITOPEN
 set /a _t=0

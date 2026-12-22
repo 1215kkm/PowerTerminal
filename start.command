@@ -248,13 +248,29 @@ while true; do
   # sockets and short-lived git/gh/ccusage processes, and once it runs out every spawn fails with EBADF.
   # Raise it as high as the system allows before starting; harmless where the limit is already high.
   ulimit -n 4096 2>/dev/null || ulimit -n unlimited 2>/dev/null || true
+  T0=$SECONDS
   node server.js
   EC=$?
   if [ "$EC" = "75" ]; then
     echo "  Update requested - restarting with the latest version..."
     continue
   fi
-  if [ "$EC" != "0" ]; then
+  # 뜻밖에 꺼짐(오류·굳음) → 3초 뒤 저절로 다시 켠다. 밖에서 이 PC 를 쓰는 사람이 누가 알아챌 때까지 끊겨 있지 않게.
+  # Ctrl+C(130)·종료(0)는 사람이 끈 것. 켜자마자(2분 안) 세 번 연달아 죽으면 아래처럼 멈추고 이유를 보여 준다.
+  if [ "$EC" != "0" ] && [ "$EC" != "130" ]; then
+    if [ $((SECONDS - T0)) -ge 120 ]; then CRASHES=0; fi
+    CRASHES=$(( ${CRASHES:-0} + 1 ))
+    log "  server exited with code $EC after $((SECONDS - T0))s (crash $CRASHES)"
+    if [ "$CRASHES" -lt 4 ]; then
+      echo
+      echo "  === 서버가 뜻밖에 꺼졌습니다 (종료 코드 $EC) — 3초 뒤 다시 켭니다 ==="
+      export PT_LAST_EXIT="$EC"
+      FIRST_RUN=0
+      sleep 3
+      continue
+    fi
+  fi
+  if [ "$EC" != "0" ] && [ "$EC" != "130" ]; then
     echo
     echo "  === 서버가 멈췄습니다 (종료 코드 $EC) — 위 메시지에 이유가 있습니다. ==="
     echo "  === 이번 실행 기록: $PTLOG ==="

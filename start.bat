@@ -220,8 +220,36 @@ if /i not "%~1"=="restart" (
   start "" /min cmd /c call "%APP%start.bat" waitopen
 )
 
+rem Unexpected stops (a crash, a freeze the watcher could not undo) restart by themselves after 3 seconds,
+rem so people using this PC from elsewhere are not left disconnected until someone notices.
+rem Three crashes in a row that each came within 2 minutes of starting = something is badly wrong: stop and show it.
+set /a CRASHES=0
+:RUNNODE
+for /f %%t in ('node -e "console.log(Math.floor(Date.now()/1000))"') do set T0=%%t
 node server.js
 set EC=%errorlevel%
+if "%EC%"=="75" goto RESTART75
+if "%EC%"=="0" exit /b
+rem Ctrl+C in this window = the person stopped it on purpose
+if "%EC%"=="-1073741510" exit /b
+for /f %%t in ('node -e "console.log(Math.floor(Date.now()/1000))"') do set T1=%%t
+set /a RAN=T1-T0
+if %RAN% GEQ 120 set /a CRASHES=0
+set /a CRASHES+=1
+>>"%PTLOG%" echo   server exited with code %EC% after %RAN%s (crash %CRASHES%)
+if %CRASHES% GEQ 4 goto CRASHSTOP
+echo.
+echo   === Server stopped unexpectedly (exit code %EC%) - starting it again in 3 seconds ===
+set "PT_LAST_EXIT=%EC%"
+timeout /t 3 /nobreak >nul
+goto RUNNODE
+:CRASHSTOP
+echo.
+echo   === Server stopped ^(exit code %EC%^) 3 times in a row right after starting - the reason is printed above. ===
+echo   === This run was also logged to: %PTLOG% ===
+pause
+exit /b
+:RESTART75
 if "%EC%"=="75" (
   rem 75 = restart requested (update banner). Relaunch as a fresh process so the just-updated
   rem      start.bat is read cleanly from disk (a running .bat can misbehave if it edits itself).
@@ -229,13 +257,6 @@ if "%EC%"=="75" (
   set "PT_CHILD="
   start "" cmd /c call "%APP%start.bat" restart
   exit /b
-)
-if not "%EC%"=="0" (
-  echo.
-  echo   === Server stopped ^(exit code %EC%^) - the reason is printed above. ===
-  echo   === This run was also logged to: %PTLOG% ===
-  >>"%PTLOG%" echo   server exited with code %EC%
-  pause
 )
 exit /b
 

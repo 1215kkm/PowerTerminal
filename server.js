@@ -10,6 +10,7 @@ const os = require('os');
 const crypto = require('crypto');
 const zlib = require('zlib');
 const { execFileSync, execFile, spawn } = require('child_process');
+require('./win-rm-fix');   // 🛡 Windows: 한글 경로에서 fs.rmSync 가 서버를 즉사시키는 Node 24 버그 막기 (자세한 건 그 파일)
 const https = require('https');
 let CLOUDFLARED_PATH;
 
@@ -2979,7 +2980,9 @@ function connLogBoot() {
     const pcBoot = Date.now() - os.uptime() * 1000;
     // clean = 🔌 종료·🔄 재시작으로 스스로 끔. 아니면 창 닫힘·오류·강제 종료. 그 사이 컴퓨터가 다시 켜졌으면 그쪽이 원인
     const why = prev.clean ? 'clean' : pcBoot > prev.at ? 'pc-reboot' : 'killed';
-    connLogAdd({ kind: 'server-start', why, downAt: prev.at, downMs: Date.now() - prev.at, lastFreeMB: prev.freeMB });
+    // exit = 런처가 넘겨 준 지난 실행의 종료 코드 (런처가 저절로 다시 켰을 때만 있음 — 원인 추적용)
+    const ex = process.env.PT_LAST_EXIT ? { exit: String(process.env.PT_LAST_EXIT).slice(0, 20), autoRestart: true } : {};
+    connLogAdd({ kind: 'server-start', why, downAt: prev.at, downMs: Date.now() - prev.at, lastFreeMB: prev.freeMB, ...ex });
   } else connLogAdd({ kind: 'server-start', why: 'first' });
   aliveBeat(false);
   process.on('exit', () => { if (global.__ptCleanExit) aliveBeat(true); });
