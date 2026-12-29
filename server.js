@@ -4879,11 +4879,12 @@ app.get('/api/voice/sessions', (req, res) => {
   res.json({ sessions: list, titles: list.map(x => x.title), last: last ? last.title : '' });
 });
 app.post('/api/voice', async (req, res) => {
-  let text = String((req.body && req.body.text) || '').replace(/\s+/g, ' ').trim().slice(0, 2000);
+  const raw = !!(req.body && req.body.raw);   // 🤝 AI 끼리(다른 세션·다른 PC) — 답을 읽기용으로 줄이지 않고 그대로, 요청도 길게
+  let text = String((req.body && req.body.text) || '').replace(/\s+/g, ' ').trim().slice(0, raw ? 8000 : 2000);
   // end — 「여기까지」를 알리는 말(예: 전송). 단축어가 그 말이 나올 때까지 받아 적어 모아 보내면, 맨 끝의 그 말은 떼고 넘긴다
   if (req.body && req.body.end) { const e = String(req.body.end).trim(); if (e) { const cut = text.lastIndexOf(e); if (cut >= 0 && text.slice(cut + e.length).replace(/[s.!?,~해줘요]/g, '') === '') text = text.slice(0, cut).trim(); } }
   if (!text) return res.json({ ok: false, say: '요청이 비어 있어요.' });
-  if (Date.now() - voiceLastAt < 1500) return res.json({ ok: false, say: '방금 보낸 요청과 너무 붙어 있어요. 잠시 뒤 다시 말해 주세요.' });
+  if (!(req.body && req.body.to) && Date.now() - voiceLastAt < 1500) return res.json({ ok: false, say: '방금 보낸 요청과 너무 붙어 있어요. 잠시 뒤 다시 말해 주세요.' });
   // 물어본 말이면 세션에 보내지 않고 기록에서 바로 답한다 (to 를 직접 지정한 호출은 언제나 보내기)
   if (!(req.body && req.body.to) && req.body.ask !== false) {
     try { const say = await voiceAsk(text, req.body && req.body.default ? String(req.body.default) : ''); if (say) return res.json({ ok: true, asked: true, say }); } catch (e) {}
@@ -4910,7 +4911,7 @@ app.post('/api/voice', async (req, res) => {
   if (!wait) return res.json({ ok: true, session: sess.title, text, busy: wasBusy,
     say: sess.title + ' 세션에 보냈어요' + (wasBusy ? '. 지금 하던 일 다음에 처리합니다.' : '.') });
   // 🚗 운전 모드 — 답이 끝날 때까지 기다렸다가 그 답을 읽어 준다(단축어가 받아 소리 내어 읽는다)
-  const job = { id: crypto.randomBytes(5).toString('hex'), sid: sess.id, text, at: Date.now(), seenBusy: false, max: voiceMax(req.body && req.body.max) };
+  const job = { id: crypto.randomBytes(5).toString('hex'), sid: sess.id, text, at: Date.now(), seenBusy: false, max: voiceMax(req.body && req.body.max), raw };
   voiceJobs.set(job.id, job); if (voiceJobs.size > 30) voiceJobs.delete(voiceJobs.keys().next().value);
   res.json(await voiceWaitJob(job, wait * 1000, wasBusy));
 });
@@ -4951,7 +4952,7 @@ async function voiceWaitJob(job, ms, wasBusy) {
     const fin = t && (t.fin !== undefined ? t.fin : (t.ans && settled && (job.seenBusy || Date.now() - job.at > 20000)));
     if (fin) {
       voiceJobs.delete(job.id);
-      const say = voicePlain(t.ans, job.max) || '답은 끝났는데 읽어 드릴 글이 없어요. 화면에서 확인해 주세요.';
+      const say = (job.raw ? String(t.ans || '').trim().slice(0, 30000) : voicePlain(t.ans, job.max)) || '답은 끝났는데 읽어 드릴 글이 없어요. 화면에서 확인해 주세요.';
       return { ok: true, done: true, session: sess.title, say };
     }
     if (Date.now() >= until) return { ok: true, pending: true, id: job.id, session: sess.title,

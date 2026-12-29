@@ -64,6 +64,41 @@ const TOOLS = [
     inputSchema: { type: 'object', properties: { step: { type: 'integer', minimum: 1, description: 'Step number, 1 = first step' } }, required: ['step'], additionalProperties: false }
   },
   {
+    name: 'list_sessions',
+    description: 'List the other PowerTerminal AI sessions you can hand work to: the ones on this PC and the ones other PCs connected to this PowerTerminal have shared. ' +
+      'Each line shows the id to pass to ask_session, the title, which PC it is on, its AI and whether it is working now. ' +
+      'Use it when the user asks you to have another session / another computer do something, or to split work across PCs.',
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false }
+  },
+  {
+    name: 'ask_session',
+    description: 'Send a request to another PowerTerminal AI session (on this PC or on a connected PC) and get its answer back. ' +
+      'The other AI receives it as a normal user request, marked as coming from you, does the work in its own folder and computer, and its final answer is returned to you in full. ' +
+      'Write the request so it stands on its own: that AI does not see this conversation. ' +
+      'If it is still working when the wait runs out you get pending + a job id: call session_result to keep waiting (or do other work and check later). ' +
+      'If that session is busy, the request waits until its current work is done. Do not send to your own session.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        session: { type: 'string', description: 'Session id from list_sessions (e.g. "ab12cd" or, for another PC, "x1y2pc~ab12cd"); an exact or partial title also works if it is unique' },
+        text: { type: 'string', description: 'The request, in the language that AI is used in (up to ~8000 characters)' },
+        wait: { type: 'boolean', description: 'Wait for the answer (default true). false = just send it and return at once.' }
+      },
+      required: ['session', 'text'],
+      additionalProperties: false
+    }
+  },
+  {
+    name: 'session_result',
+    description: 'Keep waiting for the answer to a request sent with ask_session that came back pending.',
+    inputSchema: {
+      type: 'object',
+      properties: { job: { type: 'string', description: 'The job id ask_session returned' }, session: { type: 'string', description: 'The same session id you passed to ask_session' } },
+      required: ['job', 'session'],
+      additionalProperties: false
+    }
+  },
+  {
     name: 'clear_guide',
     description: 'Remove this session\'s guide from the screen.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false }
@@ -81,7 +116,64 @@ async function call(pathname, body) {
   return r.json();
 }
 
+/* 🤝 다른 세션·다른 PC 의 AI 에게 일 시키기 (CEO 2026-12-29 "컴퓨터 여러 대를 연결해서 일시키려고"). PT 의 말로 시키기 입구(/api/voice)에
+   to·wait·raw 를 넣어 쓴다 — 다른 PC 세션 id("<PC>~<세션>")는 PT 의 PC 연결이 그 PC 로 넘겨 준다(그 PC 가 이 PC 에 준 세션만). */
+let CLIENT = '';   // 이 도구를 부른 AI 프로그램 — codex 는 도구 한 번 부를 때 60초를 넘기면 끊는다
+const longWait = () => !/codex/i.test(CLIENT);
+async function sessList() {
+  const r = await fetch('http://127.0.0.1:' + PORT + '/api/sessions', { headers: { 'X-PT-Guide': '1' }, signal: AbortSignal.timeout(15000) });
+  const all = await r.json();
+  return (Array.isArray(all) ? all : []).filter(s => s && s.id && !s.autoClose && !s.routineRun);
+}
+const nrm = t => String(t || '').toLowerCase().replace(/[^0-9a-z가-힣]/g, '');
+function pick(list, q) {
+  const k = String(q || '').trim();
+  let hit = list.filter(s => s.id === k);
+  if (!hit.length) hit = list.filter(s => nrm(s.title) === nrm(k));
+  if (!hit.length && nrm(k)) hit = list.filter(s => nrm(s.title).includes(nrm(k)));
+  return hit;
+}
+async function voice(pathname, body) {
+  const r = await fetch('http://127.0.0.1:' + PORT + pathname, {
+    method: body ? 'POST' : 'GET', headers: { 'Content-Type': 'application/json', 'X-PT-Guide': '1' },
+    body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(75000) });
+  const t = await r.text();
+  try { return JSON.parse(t); } catch (e) { return { ok: false, done: true, say: r.status === 403 ? 'That PC has not shared this session with this PC (ask its owner to share it in ⚙ Settings → PCs).' : r.status === 502 ? 'That PC is offline or PowerTerminal is not running there.' : 'HTTP ' + r.status + ': ' + t.slice(0, 200) }; }
+}
+async function waitJob(job, sid, first) {
+  let j = first;
+  const until = Date.now() + (longWait() ? 30 * 60000 : 0);   // 클로드는 한 번 부르는 동안 30분까지, codex 는 50초 한 번
+  do { if (j && j.pending) j = await voice('/api/voice/result?id=' + encodeURIComponent(job) + '&wait=' + (longWait() ? 45 : 40) + '&sid=' + encodeURIComponent(sid)); } while (j && j.pending && Date.now() < until);
+  return j;
+}
+const outOf = (j, sess, sid) => j && j.pending
+  ? { text: 'Still working (' + (j.say || '') + '). Call session_result with job "' + j.id + '" and session "' + sid + '" to keep waiting.', isError: false }
+  : j && j.done && j.ok ? { text: 'Answer from "' + (sess || sid) + '":\n\n' + (j.say || ''), isError: false }
+  : { text: (j && j.say) || 'failed', isError: true };
+
 async function runTool(name, args) {
+  if (name === 'list_sessions') {
+    const list = (await sessList()).filter(s => s.id !== SID);
+    if (!list.length) return { text: 'No other sessions. (Other PCs show up here once connected in ⚙ Settings → PCs and they share sessions with this PC.)', isError: false };
+    return { text: list.map(s => '- ' + s.id + ' | ' + (s.title || '') + ' | ' + (s.peer ? 'PC: ' + (s.peerName || s.peer) : 'this PC') + ' | ' + (s.agent || 'claude') +
+      ' | ' + (!s.alive ? 'off' : s.busy ? 'working' : 'idle')).join('\n'), isError: false };
+  }
+  if (name === 'ask_session' || name === 'session_result') {
+    const list = await sessList();
+    const hit = pick(list, args.session);
+    if (hit.length !== 1) return { text: hit.length ? 'Several sessions match "' + args.session + '": ' + hit.map(s => s.id + ' (' + s.title + ')').join(', ') + ' — pass the id.' : 'No session "' + args.session + '". Call list_sessions.', isError: true };
+    const s = hit[0];
+    if (s.id === SID) return { text: 'That is your own session.', isError: true };
+    if (name === 'session_result') return outOf(await waitJob(String(args.job || ''), s.id, { pending: true, id: String(args.job || '') }), s.title, s.id);
+    if (!s.alive) return { text: '"' + s.title + '" is not running. Ask the user to open it in PowerTerminal first.', isError: true };
+    const me = list.find(x => x.id === SID);
+    let pc = ''; try { pc = (await (await fetch('http://127.0.0.1:' + PORT + '/api/info', { signal: AbortSignal.timeout(5000) })).json()).pcName || ''; } catch (e) {}
+    const from = '[PowerTerminal: request from the AI of session "' + ((me && me.title) || SID) + '"' + (pc ? ' on PC "' + pc + '"' : '') + '. Do it, then end with a clear final answer — it is sent back to that AI.] ';
+    const wait = args.wait !== false;
+    const j = await voice('/api/voice', { to: s.id, text: from + String(args.text || ''), raw: true, ask: false, wait: wait ? (longWait() ? 45 : 40) : 0 });
+    if (!wait) return { text: j && j.ok ? 'Sent to "' + s.title + '".' : (j && j.say) || 'failed', isError: !(j && j.ok) };
+    return outOf(j.pending ? await waitJob(j.id, s.id, j) : j, s.title, s.id);
+  }
   if (!SID) return { text: 'This AI was not started by PowerTerminal (no session id), so the guide cannot be shown.', isError: true };
   if (name === 'show_guide') {
     const j = await call('/api/guide/ai', { sid: SID, title: String(args.title || ''), steps: Array.isArray(args.steps) ? args.steps : [] });
@@ -110,6 +202,7 @@ async function handle(line) {
   if (m.id === undefined || m.id === null) return;
   const reply = result => send({ jsonrpc: '2.0', id: m.id, result });
   if (m.method === 'initialize') {
+    CLIENT = String((m.params && m.params.clientInfo && m.params.clientInfo.name) || '');
     return reply({ protocolVersion: (m.params && m.params.protocolVersion) || '2025-06-18',
                    capabilities: { tools: {} }, serverInfo: { name: 'pt_guide', version: '1.0.0' } });
   }

@@ -169,7 +169,7 @@ module.exports = function peersModule(app, ctx) {
     if (sm) return !(m === 'DELETE' && !sm[2]) && canSess(g, decodeURIComponent(sm[1]));   // 세션 지우기는 주인만
     if (/^\/api\/(sessions|rtree\/(receive|start))\/?$/.test(p) && m !== 'GET') return false;   // 새 세션 만들기도 주인(또는 「전부」)만 — 고른 세션 폴더로 새로 여는 것까지 막는다
     const q = r.query || {}, b = (r.body && typeof r.body === 'object') ? r.body : {};
-    const sid = q.sid || q.id || b.sid || b.id;
+    const sid = q.sid || q.id || b.sid || b.id || b.to;   // b.to = 🤝 다른 PC 의 AI 가 이 세션에 시키는 요청(/api/voice)
     if (sid) return canSess(g, String(sid));
     const fp = q.path || b.path;
     if (fp) return getSessions().some(s => canSess(g, s.id) && pk(s.path) === pk(fp));

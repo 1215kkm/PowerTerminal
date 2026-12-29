@@ -293,6 +293,18 @@
           "hi": "कई PC जोड़ें: उनके सेशन यहाँ देखें, काम tree के रूप में भेजें और वापस मिलाएँ, सिर्फ़ चुने सेशन साझा करें।"
         },
         {
+          "en": "🤝 AIs hand work to each other (ask_session), across connected PCs too, and get the answer back.",
+          "ko": "🤝 AI 끼리 일 맡기기(ask_session) — 연결한 다른 PC 세션에도 시키고 답을 받아 와요.",
+          "ja": "🤝 AI 同士で仕事を任せる(ask_session) — 接続した別 PC のセッションにも依頼して答えを受け取ります。",
+          "zh": "🤝 AI 之间委派工作(ask_session)——也能交给已连接的其他电脑上的会话并取回回答。",
+          "es": "🤝 Las IA se pasan trabajo (ask_session), también en otros PC conectados, y reciben la respuesta.",
+          "de": "🤝 KIs übergeben einander Arbeit (ask_session), auch auf verbundenen PCs, und erhalten die Antwort zurück.",
+          "fr": "🤝 Les IA se confient du travail (ask_session), aussi sur des PC connectés, et récupèrent la réponse.",
+          "pt": "🤝 IAs passam trabalho umas às outras (ask_session), também em PCs conectados, e recebem a resposta.",
+          "ru": "🤝 ИИ передают работу друг другу (ask_session), в том числе на подключённые ПК, и получают ответ.",
+          "hi": "🤝 AI एक-दूसरे को काम सौंपते हैं (ask_session) — जुड़े दूसरे PC पर भी — और जवाब वापस पाते हैं।"
+        },
+        {
           "en": "📂 Files window: view, download, zip, upload, sort, drag to tick, copy / cut / paste with a % bar — any folder on the PC.",
           "ko": "📂 파일 창: 보기·받기·zip·올리기·정렬·끌어 체크, 복사·잘라내기·붙여넣기(% 게이지) — PC 의 모든 폴더.",
           "ja": "📂 ファイル画面: 表示・ダウンロード・zip・アップロード・並べ替え・ドラッグでチェック、コピー・切り取り・貼り付け(%ゲージ) — PCのすべてのフォルダ。",
@@ -440,6 +452,21 @@
     }
   ],
   "releases": [
+    {
+      "v": "1.90.127", "date": "2026-12-29",
+      "items": {
+        "en": ["🤝 AIs can now hand work to each other — across connected PCs too: every AI session gets list_sessions / ask_session tools. It sends a request to another session (on this PC or a session another PC shared with you), waits until that AI finishes, and gets its full answer back, so one AI can split a job across several computers. Only sessions a PC shared are reachable; the other AI sees which session sent the request."],
+        "ko": ["🤝 AI 끼리 일을 맡길 수 있어요 — 연결한 다른 PC 세션에도: 모든 AI 세션에 list_sessions·ask_session 도구가 생겼어요. 다른 세션(이 PC 세션, 또는 다른 PC 가 나에게 준 세션)에 요청을 보내고, 그 AI 가 끝낼 때까지 기다렸다가 답을 통째로 받아 와요. 한 AI 가 여러 컴퓨터에 일을 나눠 시킬 수 있어요. 그 PC 가 준 세션에만 보낼 수 있고, 받는 AI 에게는 어느 세션이 보냈는지 표시돼요."],
+        "ja": ["🤝 AI 同士で仕事を任せられます — 接続した別の PC のセッションにも: すべての AI セッションに list_sessions・ask_session ツールが付きました。別のセッション(この PC、または別の PC が共有したセッション)に依頼を送り、その AI が終わるまで待って答えをまるごと受け取ります。1 つの AI が複数のコンピューターに作業を分けられます。共有されたセッションにだけ送れ、受け取る AI にはどのセッションからの依頼か表示されます。"],
+        "zh": ["🤝 AI 之间可以互相委派工作 — 也包括已连接的其他电脑：每个 AI 会话都有了 list_sessions·ask_session 工具。它向另一个会话(本机会话，或其他电脑共享给你的会话)发送请求，等那个 AI 完成后取回完整回答，一个 AI 就能把工作分给多台电脑。只能发给对方共享的会话，接收的 AI 能看到是哪个会话发来的。"],
+        "es": ["🤝 Las IA pueden pasarse trabajo entre sí, también en otros PC conectados: cada sesión de IA tiene las herramientas list_sessions / ask_session. Envía una petición a otra sesión (de este PC o una que otro PC te compartió), espera a que esa IA termine y recibe su respuesta completa, así una IA puede repartir un trabajo entre varios ordenadores. Solo se llega a sesiones compartidas; la otra IA ve qué sesión envió la petición."],
+        "de": ["🤝 KIs können einander Arbeit übergeben – auch über verbundene PCs: Jede KI-Sitzung hat die Werkzeuge list_sessions / ask_session. Sie schickt eine Anfrage an eine andere Sitzung (auf diesem PC oder eine, die ein anderer PC freigegeben hat), wartet, bis diese KI fertig ist, und erhält die vollständige Antwort – so verteilt eine KI eine Aufgabe auf mehrere Computer. Nur freigegebene Sitzungen sind erreichbar; die andere KI sieht, welche Sitzung fragt."],
+        "fr": ["🤝 Les IA peuvent se confier du travail, y compris sur d’autres PC connectés : chaque session d’IA a les outils list_sessions / ask_session. Elle envoie une demande à une autre session (sur ce PC ou partagée par un autre PC), attend que cette IA ait fini et récupère sa réponse complète : une IA peut répartir un travail sur plusieurs ordinateurs. Seules les sessions partagées sont joignables ; l’autre IA voit quelle session a envoyé la demande."],
+        "pt": ["🤝 As IAs agora podem passar trabalho umas às outras, também em outros PCs conectados: toda sessão de IA ganha as ferramentas list_sessions / ask_session. Ela envia um pedido a outra sessão (deste PC ou uma que outro PC compartilhou), espera essa IA terminar e recebe a resposta completa, assim uma IA divide um trabalho entre vários computadores. Só sessões compartilhadas são alcançáveis; a outra IA vê qual sessão enviou."],
+        "ru": ["🤝 ИИ теперь могут передавать работу друг другу — и на подключённые ПК: у каждой сессии ИИ есть инструменты list_sessions / ask_session. Она отправляет запрос другой сессии (на этом ПК или той, которой поделился другой ПК), ждёт, пока тот ИИ закончит, и получает полный ответ — один ИИ может распределить работу по нескольким компьютерам. Доступны только открытые для вас сессии; другой ИИ видит, какая сессия прислала запрос."],
+        "hi": ["🤝 अब AI एक-दूसरे को काम सौंप सकते हैं — जुड़े हुए दूसरे PC पर भी: हर AI सेशन को list_sessions / ask_session टूल मिले हैं। यह दूसरे सेशन (इस PC का, या जो सेशन दूसरे PC ने आपसे साझा किया) को अनुरोध भेजता है, उस AI के काम पूरा करने तक रुकता है और पूरा जवाब वापस लाता है — एक AI कई कंप्यूटरों में काम बाँट सकता है। सिर्फ़ साझा किए गए सेशन तक पहुँच है; पाने वाले AI को दिखता है कि किस सेशन ने भेजा।"]
+      }
+    },
     {
       "v": "1.90.126", "date": "2026-12-23",
       "items": {
