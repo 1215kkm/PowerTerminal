@@ -13,6 +13,7 @@ rem  Updates are pulled in by merging main into this branch on purpose.
 rem ================================================================
 setlocal
 cd /d "%~dp0"
+set "PT_LAUNCHER=%~f0"
 title PowerTerminal (routines)
 if "%~1"=="waitopen" goto WAITOPEN
 set "PT_DATA_DIR="

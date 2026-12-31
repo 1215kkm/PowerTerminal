@@ -732,6 +732,8 @@
   #peerBox .pr-color input[type=color] { flex: 0 0 44px; width: 44px; height: 30px; padding: 2px; border: 1px solid var(--line); border-radius: 6px; background: transparent; cursor: pointer; }
   #peerBox .pr-color span { flex: 1; }
   #peerBox .pr-pc { border-bottom: 1px solid var(--line); padding: 8px 0; }
+  #peerBox .pr-share button.on[data-tg="1"] { background: #166534; border-color: #4ade80; color: #fff; font-weight: 700; }
+  #peerBox .pr-share button.on[data-tg="0"] { background: #374151; border-color: #9ca3af; color: #fff; font-weight: 700; }
   #peerBox .pr-pc .pr-row { border-bottom: 0; padding: 0; }
   #peerBox .pr-line { font-size: 12px; color: var(--muted); margin: 5px 0 0 17px; line-height: 1.6; }
   #peerBox .pr-use { color: #fbbf24; font-weight: 700; }
@@ -2916,6 +2918,19 @@ const I18N_MORE = {
     peerIUse: "You're using: {s}", peerTheyUse: "They're using: {s}", shareL: "Share with that PC:", shareAll: "All", shareSome: "Chosen only", shareNone: "None", shareSaved: "Updated what {n} can use",
     shareOld: "That PC runs an older PowerTerminal, so it can't use this PC — update it and link again", peerLone: "Linked to this PC",
     chipT: "This PC's name · click for settings", chipUse: "using {k} on {pc}", chipUsed: "👥 {pc} using {k} of mine", useTagT: "{n} is using this session",
+pwShutdown: "⏻ Shut down", pwRestart: "🔄 Restart", pwSleep: "🌙 Sleep", pwCancel: "✋ Stop it", pwWake: "⚡ Turn on",
+    pwAsk: "To shut down or restart this PC from here, turn on 「Allow shutdown/restart」 for this PC in that PC's ⚙ Settings.",
+    pwNoMac: "Turn on: not available yet — it has to be connected once while it is on, so this PC learns its network card (MAC).",
+    pwQshutdown: "Shut down {n}?\nIt turns off in 15 seconds; unsaved work in other programs is lost. Its PT sessions come back when it starts again.",
+    pwQrestart: "Restart {n}?\nIt restarts in 15 seconds; unsaved work in other programs is lost. PT only comes back by itself if that PC starts PT automatically and logs in by itself.",
+    pwQsleep: "Put {n} to sleep?\nIt can be woken with ⚡ Turn on only if its wired network card is allowed to wake it.",
+    pwDoneshutdown: "{n} turns off in {s} seconds", pwDonerestart: "{n} restarts in {s} seconds", pwDonesleep: "{n} is going to sleep", pwCancelled: "Stopped — {n} stays on", pwFail: "Could not do it",
+    pwWakeSent: "Sent the wake-up signal to {n} from: {v}. Waiting for it to come back (up to 3 minutes)…", pwThisPc: "this PC", pwWoke: "{n} is on again", pwWakeFail: "Could not send the wake-up signal",
+    pwWakeNo: "{n} did not come back. A wake-up signal only reaches it from a PC on the same router (a PC that is on at that place), over a wired connection, with Wake-on-LAN on in its BIOS.",
+    pwAllow: "That PC may shut down / restart / sleep this PC:", pwAllowOn: "{n} may now shut down / restart this PC", pwAllowOff: "{n} can no longer shut down this PC", pwAllowYes: "Allow", pwAllowNo: "Don't allow", pwOn: "On", pwOff: "Off",
+    pwAuto: "🚀 Start PT when this PC starts:", pwAutoOn: "PT will start when this PC starts", pwAutoOff: "PT will no longer start by itself",
+    pwReadyH: "Ready to be turned on from elsewhere:", pwWired: "wired network", pwArmed: "network card may wake the PC", pwAutoLogin: "logs in automatically",
+    pwReadyHint: "Turning on also needs Wake-on-LAN enabled in the BIOS. Automatic login: run netplwiz on this PC. Without it PT waits at the login screen after a restart.",
     peerH: "🖥 Other PCs", peerHint: "Link PowerTerminal on your other PCs and use their sessions from this screen — work that runs on the PC itself (rendering, transcribing) goes faster. On the other PC open ⚙ Settings to see its address and link code, then enter them here.",
     peerMe: "This PC: {n}", peerMeAddr: "Address (same place)", peerMeFar: "Address (elsewhere)", peerMeCode: "Link code", peerOff: "not connected", peerDel: "Unlink", peerDelQ: "Unlink {n}? Its sessions disappear from this screen (they keep running on that PC).", peerDeleted: "Unlinked",
     peerAddrPh: "Address of that PC (e.g. 192.168.0.5:7777)", peerCodePh: "Code", peerNamePh: "Name (e.g. Studio PC)", peerGo: "Link", peerNeed: "Enter that PC's address and the 4-digit code shown on it", peerBadCode: "Wrong code — check the code in that PC's ⚙ Settings", peerUnreach: "Cannot reach that address — is PowerTerminal running there?", peerSelf: "That address is this PC", peerTooMany: "Too many tries — wait a little", peerLinked: "Linked {n} — its sessions now show here",
@@ -3106,6 +3121,19 @@ const I18N_MORE = {
     peerIUse: "내가 쓰는 중: {s}", peerTheyUse: "그 PC 가 쓰는 중: {s}", shareL: "그 PC 에게 줄 내 세션:", shareAll: "전부", shareSome: "고른 세션만", shareNone: "안 줌", shareSaved: "{n} 에게 줄 세션을 바꿨어요",
     shareOld: "그 PC 의 PT 가 옛 버전이라 그 PC 에서 이 PC 를 쓸 수는 없어요 — 그 PC 를 업데이트한 뒤 다시 연결하세요", peerLone: "이 PC 를 이어 둔 PC",
     chipT: "이 PC 이름 · 누르면 설정", chipUse: "{pc} 세션 {k}개 쓰는 중", chipUsed: "👥 {pc} 에서 내 세션 {k}개 쓰는 중", useTagT: "{n} 에서 이 세션을 쓰는 중",
+pwShutdown: "⏻ 끄기", pwRestart: "🔄 다시 시작", pwSleep: "🌙 잠자기", pwCancel: "✋ 멈추기", pwWake: "⚡ 켜기",
+    pwAsk: "여기서 그 PC 를 끄거나 다시 시작하려면, 그 PC 의 ⚙ 설정에서 이 PC 에 「끄기·다시 시작 허용」을 켜야 해요.",
+    pwNoMac: "켜기: 아직 못 써요 — 그 PC 가 켜져 있을 때 한 번 연결돼 있어야 그 PC 랜카드 주소(MAC)를 알아 둡니다.",
+    pwQshutdown: "{n} 을(를) 끌까요?\n15초 뒤에 꺼지고, 다른 프로그램에서 저장 안 한 내용은 사라집니다. PT 세션은 다시 켜면 이어집니다.",
+    pwQrestart: "{n} 을(를) 다시 시작할까요?\n15초 뒤에 다시 시작하고, 다른 프로그램에서 저장 안 한 내용은 사라집니다. 그 PC 가 PT 자동 시작·자동 로그인이 켜져 있어야 PT 가 저절로 다시 붙어요.",
+    pwQsleep: "{n} 을(를) 잠자기로 둘까요?\n그 PC 의 유선 랜카드가 깨우기를 허용해야 ⚡ 켜기로 다시 깨울 수 있어요.",
+    pwDoneshutdown: "{n} — {s}초 뒤에 꺼집니다", pwDonerestart: "{n} — {s}초 뒤에 다시 시작합니다", pwDonesleep: "{n} 잠자기로 들어갑니다", pwCancelled: "멈췄어요 — {n} 은(는) 켜진 채로 있어요", pwFail: "하지 못했어요",
+    pwWakeSent: "{n} 에 깨우기 신호를 보냈어요 (보낸 곳: {v}). 다시 연결되길 기다리는 중 (최대 3분)…", pwThisPc: "이 PC", pwWoke: "{n} 이(가) 다시 켜졌어요", pwWakeFail: "깨우기 신호를 보내지 못했어요",
+    pwWakeNo: "{n} 이(가) 다시 연결되지 않았어요. 깨우기 신호는 같은 공유기 안의 켜진 PC 에서만 닿고, 그 PC 는 유선 랜 + BIOS 의 Wake-on-LAN 이 켜져 있어야 해요.",
+    pwAllow: "그 PC 가 이 PC 끄기·다시 시작·잠자기:", pwAllowOn: "이제 {n} 에서 이 PC 를 끄거나 다시 시작할 수 있어요", pwAllowOff: "{n} 에서 이 PC 를 끌 수 없게 했어요", pwAllowYes: "허용", pwAllowNo: "안 함", pwOn: "켬", pwOff: "끔",
+    pwAuto: "🚀 이 PC 를 켜면 PT 자동 시작:", pwAutoOn: "이제 PC 를 켜면 PT 가 저절로 시작돼요", pwAutoOff: "PT 자동 시작을 껐어요",
+    pwReadyH: "다른 곳에서 켜기 준비:", pwWired: "유선 랜", pwArmed: "랜카드로 깨우기 허용", pwAutoLogin: "자동 로그인",
+    pwReadyHint: "켜기는 메인보드 BIOS 에서 Wake-on-LAN 도 켜야 해요. 자동 로그인은 이 PC 에서 netplwiz 로 켭니다 — 꺼져 있으면 다시 시작한 뒤 로그인 화면에서 PT 가 멈춰 있어요.",
     peerH: "🖥 다른 PC 연결", peerHint: "다른 PC 에 깐 PowerTerminal 을 이어서 그 PC 의 세션도 이 화면에서 씁니다. 렌더링·받아쓰기처럼 PC 가 직접 하는 일은 나눠 돌리면 빨라집니다. 그 PC 의 ⚙ 설정에서 주소와 연결 코드를 보고 여기에 넣으세요.",
     peerMe: "이 PC: {n}", peerMeAddr: "주소(같은 곳)", peerMeFar: "주소(다른 곳)", peerMeCode: "연결 코드", peerOff: "연결 안 됨", peerDel: "연결 끊기", peerDelQ: "{n} 연결을 끊을까요? 그 PC 세션이 이 화면에서 빠집니다(그 PC 에서는 계속 돕니다).", peerDeleted: "연결을 끊었어요",
     peerAddrPh: "그 PC 주소 (예: 192.168.0.5:7777)", peerCodePh: "코드", peerNamePh: "이름 (예: 작업실 PC)", peerGo: "연결", peerNeed: "그 PC 의 주소와 4자리 코드를 넣으세요", peerBadCode: "코드가 틀렸어요 — 그 PC 의 ⚙ 설정에서 코드를 확인하세요", peerUnreach: "그 주소에 닿지 않아요 — 그 PC 에서 PowerTerminal 이 켜져 있나요?", peerSelf: "그 주소는 이 PC 예요", peerTooMany: "시도가 너무 많아요 — 잠시 뒤에", peerLinked: "{n} 연결됨 — 그 PC 세션이 이 화면에 나옵니다",
@@ -11897,6 +11925,71 @@ function winCid() {
 }
 // 🖥 다른 PC 연결 — ⚙ 설정의 칸. 이 PC 의 연결 코드·주소를 보여 주고, 다른 PC 를 주소 + 그 PC 의 4자리 코드로 잇는다.
 var ADD_PEER = '';   // 세션 추가 창에서 고른 PC ('' = 이 PC). var — api() 가 이 줄보다 먼저 불린다
+/* ⏻⚡🚀 설정 → 다른 PC: 끄기·다시 시작·잠자기 · 켜기(Wake-on-LAN) · 이 PC 자동 시작 (power.js, 2026-12-31) */
+const pwTg = (on, yes, no) => '<button class="small' + (on ? ' on' : '') + '" data-tg="1">' + esc(yes || T.pwOn || 'On') + '</button><button class="small' + (on ? '' : ' on') + '" data-tg="0">' + esc(no || T.pwOff || 'Off') + '</button>';   // 두 칸 스위치 (UIUX 40)
+const _pwChecked = new Map();   // 그 PC 의 「끄기 허용」을 방금 다시 물어봤는지 (설정을 열 때마다 계속 묻지 않게)
+function peerPowerUi(box, list) {
+  const nm = pid => ((list.find(x => x.id === pid) || {}).name || 'PC');
+  api('GET', '/api/power/info').then(pi => {
+    const el = box.querySelector('#pwMe'); if (!el) return;
+    if (!pi || !pi.canPower) { el.remove(); return; }
+    const rd = pi.ready || {}, ok = v => v === true ? '✅' : v === false ? '⚠️' : '❔';
+    el.innerHTML = '<div class="pr-share" id="pwAuto" style="margin-left:0"><span>' + esc(T.pwAuto || 'Start PT with this PC') + '</span>' + pwTg(pi.autostart) + '</div>'
+      + esc(T.pwReadyH || '') + ' ' + ok(pi.wired) + ' ' + esc(T.pwWired || '') + ' · ' + ok(rd.nicArmed) + ' ' + esc(T.pwArmed || '') + ' · ' + ok(rd.autoLogin) + ' ' + esc(T.pwAutoLogin || '')
+      + '<br><small>' + esc(T.pwReadyHint || '') + '</small>';
+    el.querySelectorAll('#pwAuto [data-tg]').forEach(b => b.onclick = async () => {
+      if (b.classList.contains('on')) return;
+      const row = b.parentNode; row.querySelectorAll('button').forEach(x => x.disabled = true);
+      const r = await api('POST', '/api/autostart', { on: b.dataset.tg === '1' });
+      const on = !!(r && r.autostart);
+      row.querySelectorAll('button').forEach(x => { x.disabled = false; x.classList.toggle('on', (x.dataset.tg === '1') === on); });
+      flashToast(!r || !r.ok ? (T.pwFail || 'failed') : on ? (T.pwAutoOn || 'On') : (T.pwAutoOff || 'Off'));
+    });
+  });
+  box.querySelectorAll('[data-pwok] [data-tg]').forEach(c => c.onclick = async () => {
+    if (c.classList.contains('on')) return;
+    const gid = c.parentNode.dataset.pwok, p = list.find(x => x.guest && x.guest.id === gid);
+    c.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === c));
+    const r = await api('PATCH', '/api/guests/' + gid, { power: c.dataset.tg === '1' });
+    if (!r || !r.ok) { flashToast((r && r.error) || T.pwFail || 'failed'); renderPeers(); return; }
+    flashToast((c.dataset.tg === '1' ? T.pwAllowOn : T.pwAllowOff || '{n}').replace('{n}', p ? p.name : ''));
+  });
+  // 그 PC 에서 방금 허용했을 수 있다 — 켜져 있는데 아직 못 쓰는 PC 는 한 번 다시 묻는다 (30초에 한 번)
+  for (const p of list) if (p.id && p.online && !p.canPower && Date.now() - (_pwChecked.get(p.id) || 0) > 30000) {
+    _pwChecked.set(p.id, Date.now());
+    api('POST', '/api/peers/' + p.id + '/power-check').then(r => { if (r && r.canPower && document.getElementById('peerBox') === box) renderPeers(); });
+  }
+  box.querySelectorAll('.pr-pw [data-pwa]').forEach(b => b.onclick = async () => {
+    const row = b.closest('.pr-pw'), pid = row.dataset.pw, a = b.dataset.pwa, n = nm(pid);
+    if (!confirm((T['pwQ' + a] || '{n}?').replace('{n}', n))) return;
+    const r = await api('POST', '/peer/' + pid + '/api/power', { action: a });
+    if (!r || !r.ok) { flashToast(r && r.error === 'not_shared' ? (T.pwAsk || 'Not allowed') : (T.pwFail || 'failed') + (r && r.error ? ' (' + r.error + ')' : '')); return; }
+    flashToast((T['pwDone' + a] || '{n}').replace('{n}', n).replace('{s}', r.delay));
+    if (a === 'sleep') return;
+    row.innerHTML = '<button class="small" data-pwstop="1">' + esc(T.pwCancel || 'Stop') + '</button>';   // 꺼지기 전에 멈출 수 있게
+    const stop = row.querySelector('[data-pwstop]'), gone = setTimeout(() => { if (stop.isConnected) stop.remove(); }, (r.delay || 15) * 1000);
+    stop.onclick = async () => {
+      clearTimeout(gone);
+      const r2 = await api('POST', '/peer/' + pid + '/api/power', { action: 'cancel' });
+      flashToast(r2 && r2.ok ? (T.pwCancelled || 'Stopped').replace('{n}', n) : (T.pwFail || 'failed'));
+      renderPeers();
+    };
+  });
+  box.querySelectorAll('.pr-pw [data-wake]').forEach(b => b.onclick = async () => {
+    const pid = b.closest('.pr-pw').dataset.pw, n = nm(pid);
+    b.disabled = true; b.textContent = '…';
+    const r = await api('POST', '/api/peers/' + pid + '/wake');
+    if (!r || !r.ok) { flashToast(r && r.error === 'no_mac' ? (T.pwNoMac || '') : (T.pwWakeFail || 'failed')); b.disabled = false; b.textContent = T.pwWake || 'Turn on'; return; }
+    flashToast((T.pwWakeSent || '{n}').replace('{n}', n).replace('{v}', r.via.map(v => v || T.pwThisPc || 'this PC').join(', ')));
+    let k = 0;
+    const iv = setInterval(async () => {   // 부팅·PT 시작까지 기다린다 (10초마다, 최대 3분)
+      k++;
+      const r2 = await api('GET', '/api/peers'), q = r2 && (r2.peers || []).find(x => x.id === pid);
+      if (q && q.online) { clearInterval(iv); flashToast((T.pwWoke || '{n}').replace('{n}', n)); renderPeers(); reconcileSoon(); }
+      else if (k >= 18) { clearInterval(iv); flashToast((T.pwWakeNo || '{n}').replace('{n}', n)); renderPeers(); }
+    }, 10000);
+  });
+}
 async function renderPeers() {
   const box = document.getElementById('peerBox'); if (!box) return;
   let r = null, inf = null;
@@ -11909,6 +12002,7 @@ async function renderPeers() {
     + esc(T.peerMeAddr || 'Address') + ': ' + esc(addrs.join(' · ') || '—') + (me.tunnelUrl ? '<br>' + esc(T.peerMeFar || 'From elsewhere') + ': ' + esc(me.tunnelUrl) : '')
     + '<br>' + esc(T.peerMeCode || 'Link code') + ': <b>' + esc((inf && inf.pairCode) || '----') + '</b> <button class="small" id="pairNew" title="' + escA(T.pairNewT || '') + '">🔄 ' + esc(T.pairNew || 'New code') + '</button></div>'
     + '<div class="pr-name"><span>' + esc(T.meNameL || "This PC's name") + '</span><input id="meName" maxlength="30" value="' + escA(me.name || '') + '"><button class="small" id="meNameGo">' + esc(T.meNameSave || 'Save') + '</button></div>'
+    + '<div class="pr-line" id="pwMe" style="margin-left:0"></div>'
     + list.map((p, k) => {
       const g = p.guest, mySess = (r && r.mySessions) || [];
       const theirs = p.lone ? '' : '<div class="pr-line">' + (p.theirCount ? esc((T.peerTheirN || '{n}').replace('{n}', p.theirCount)) : esc(T.peerTheirNone || '')) + '</div>'
@@ -11917,10 +12011,15 @@ async function renderPeers() {
         : '<div class="pr-share" data-g="' + escA(g.id) + '" data-k="' + k + '"><span>' + esc(T.shareL || 'Share:') + '</span>'
           + ['all', 'some', 'none'].map(v => '<button class="small' + (g.share === v ? ' on' : '') + '" data-sh="' + v + '">' + esc(T['share' + v[0].toUpperCase() + v.slice(1)] || v) + '</button>').join('') + '</div>'
           + (g.share === 'some' ? '<div class="pr-pick" data-g="' + escA(g.id) + '">' + mySess.map(o => '<label><input type="checkbox" value="' + escA(o.id) + '"' + (g.sessions.includes(o.id) ? ' checked' : '') + '><span>' + esc(o.title || o.id) + '</span></label>').join('') + '</div>' : '')
-          + (g.usingNow && g.usingNow.length ? '<div class="pr-line pr-use">' + esc((T.peerTheyUse || '{s}').replace('{s}', g.usingNow.join(', '))) + '</div>' : '');
+          + (g.usingNow && g.usingNow.length ? '<div class="pr-line pr-use">' + esc((T.peerTheyUse || '{s}').replace('{s}', g.usingNow.join(', '))) + '</div>' : '')
+          + '<div class="pr-share" data-pwok="' + escA(g.id) + '"><span>' + esc(T.pwAllow || 'Allow shutdown/restart') + '</span>' + pwTg(g.power, T.pwAllowYes, T.pwAllowNo) + '</div>';
+      // ⏻⚡ 그 PC 끄기·다시 시작·잠자기 / 꺼져 있으면 켜기 (power.js)
+      const pw = p.lone ? '' : '<div class="pr-line pr-pw" data-pw="' + escA(p.id) + '">' + (p.online
+        ? (p.canPower ? ['shutdown', 'restart', 'sleep'].map(a => '<button class="small" data-pwa="' + a + '">' + esc(T['pw' + a[0].toUpperCase() + a.slice(1)] || a) + '</button>').join(' ') : esc(T.pwAsk || ''))
+        : (p.wake ? '<button class="small primary" data-wake="1">' + esc(T.pwWake || 'Turn on') + '</button>' : esc(T.pwNoMac || ''))) + '</div>';
       const hid = (p.hidden || []).length ? '<div class="pr-line">' + esc(T.peerHidden || 'Hidden here:') + ' ' + p.hidden.map(h => '<button class="small" data-unhide="' + escA(h.sid) + '" data-peer="' + escA(p.id) + '" title="' + escA(T.peerUnhideT || '') + '">↩ ' + esc(h.title) + '</button>').join(' ') + '</div>' : '';
       return '<div class="pr-pc">' + '<div class="pr-row"><i class="' + (p.online ? 'on' : '') + '"></i><span>' + esc(p.name) + ' <small>' + esc(p.lone ? (T.peerLone || '') : p.online ? p.addr : (T.peerOff || 'not connected')) + '</small></span>'
-        + (p.lone ? '' : '<button class="small" data-del="' + escA(p.id) + '">' + esc(T.peerDel || 'Unlink') + '</button>') + '</div>' + theirs + hid + share + '</div>';
+        + (p.lone ? '' : '<button class="small" data-del="' + escA(p.id) + '">' + esc(T.peerDel || 'Unlink') + '</button>') + '</div>' + theirs + pw + hid + share + '</div>';
     }).join('')
     + (list.length ? '' : '<div class="pr-line" style="margin-left:0">' + esc(T.peerNone || '') + '</div>')
     + '<div class="pr-add"><input id="peerAddr" placeholder="' + escA(T.peerAddrPh || '192.168.0.5:7777') + '"><input id="peerCode" class="code" inputmode="numeric" maxlength="4" placeholder="' + escA(T.peerCodePh || 'Code') + '">'
@@ -11955,6 +12054,7 @@ async function renderPeers() {
     const p = list.find(x => x.guest && x.guest.id === pick.dataset.g);
     saveShare(pick.dataset.g, { sessions: [...pick.querySelectorAll('input:checked')].map(x => x.value) }, p ? p.name : '');
   }));
+  peerPowerUi(box, list);
   const go = box.querySelector('#peerGo');
   go.onclick = async () => {
     const addr = box.querySelector('#peerAddr').value.trim(), code = box.querySelector('#peerCode').value.trim(), name = box.querySelector('#peerName').value.trim();

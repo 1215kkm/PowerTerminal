@@ -305,6 +305,18 @@
           "hi": "🤝 AI एक-दूसरे को काम सौंपते हैं (ask_session) — जुड़े दूसरे PC पर भी — और जवाब वापस पाते हैं।"
         },
         {
+          "en": "⏻ Shut down / restart / sleep a connected PC (if its owner allows), ⚡ turn on a PC that is off (Wake-on-LAN), 🚀 start PT when the PC starts.",
+          "ko": "⏻ 연결한 PC 끄기·다시 시작·잠자기(그 PC 주인이 허용하면), ⚡ 꺼진 PC 켜기(Wake-on-LAN), 🚀 PC 를 켜면 PT 자동 시작.",
+          "ja": "⏻ 接続した PC のシャットダウン・再起動・スリープ(持ち主が許可すれば)、⚡ 電源の切れた PC を起動(Wake-on-LAN)、🚀 PC 起動時に PT を自動起動。",
+          "zh": "⏻ 关机/重启/睡眠已连接的电脑(对方主人允许时)，⚡ 唤醒已关机的电脑(Wake-on-LAN)，🚀 开机自动启动 PT。",
+          "es": "⏻ Apagar / reiniciar / suspender un PC conectado (si su dueño lo permite), ⚡ encender un PC apagado (Wake-on-LAN), 🚀 iniciar PT al encender el PC.",
+          "de": "⏻ Verbundenen PC herunterfahren / neu starten / schlafen legen (wenn erlaubt), ⚡ ausgeschalteten PC einschalten (Wake-on-LAN), 🚀 PT beim PC-Start starten.",
+          "fr": "⏻ Éteindre / redémarrer / mettre en veille un PC connecté (si son propriétaire le permet), ⚡ allumer un PC éteint (Wake-on-LAN), 🚀 lancer PT au démarrage du PC.",
+          "pt": "⏻ Desligar / reiniciar / suspender um PC conectado (se o dono permitir), ⚡ ligar um PC desligado (Wake-on-LAN), 🚀 iniciar o PT quando o PC ligar.",
+          "ru": "⏻ Выключить / перезагрузить / усыпить подключённый ПК (если владелец разрешил), ⚡ включить выключенный ПК (Wake-on-LAN), 🚀 запуск PT при включении ПК.",
+          "hi": "⏻ जुड़ा PC बंद / फिर से शुरू / स्लीप करें (मालिक की अनुमति से), ⚡ बंद PC चालू करें (Wake-on-LAN), 🚀 PC चालू होने पर PT शुरू।"
+        },
+        {
           "en": "📂 Files window: view, download, zip, upload, sort, drag to tick, copy / cut / paste with a % bar — any folder on the PC.",
           "ko": "📂 파일 창: 보기·받기·zip·올리기·정렬·끌어 체크, 복사·잘라내기·붙여넣기(% 게이지) — PC 의 모든 폴더.",
           "ja": "📂 ファイル画面: 表示・ダウンロード・zip・アップロード・並べ替え・ドラッグでチェック、コピー・切り取り・貼り付け(%ゲージ) — PCのすべてのフォルダ。",
@@ -452,6 +464,21 @@
     }
   ],
   "releases": [
+    {
+      "v": "1.90.128", "date": "2026-12-31",
+      "items": {
+        "en": ["⏻ Turn connected PCs off and on from here: ⚙ Settings → Other PCs now has ⏻ Shut down / 🔄 Restart / 🌙 Sleep for a PC whose owner allowed it (it waits 15 seconds and you can press ✋ Stop it). A PC that is off gets a ⚡ Turn on button: this PC and every other connected PC that is on send it a Wake-on-LAN signal, so a PC at another place can be woken by a PC that is on at that place (wired network and Wake-on-LAN in the BIOS needed). New 🚀 Start PT when this PC starts, so PT comes back after a restart."],
+        "ko": ["⏻ 연결한 PC 를 여기서 끄고 켤 수 있어요: ⚙ 설정 → 다른 PC 에 ⏻ 끄기 · 🔄 다시 시작 · 🌙 잠자기가 생겼어요 (그 PC 주인이 허용한 PC 만, 15초 기다리는 동안 ✋ 멈추기 가능). 꺼진 PC 에는 ⚡ 켜기 버튼 — 이 PC 와 켜져 있는 다른 연결된 PC 가 모두 깨우기 신호(Wake-on-LAN)를 보내서, 다른 장소의 PC 도 그곳에 켜진 PC 가 있으면 켤 수 있어요 (유선 랜 · BIOS 의 Wake-on-LAN 필요). 🚀 이 PC 를 켜면 PT 자동 시작도 생겨서 다시 시작한 뒤에도 PT 가 돌아와요."],
+        "ja": ["⏻ 接続した PC をここから電源オフ・オンできます: ⚙ 設定 → 他の PC に ⏻ シャットダウン・🔄 再起動・🌙 スリープ(その PC の持ち主が許可した PC のみ、15 秒の間に ✋ 中止可)。電源が切れた PC には ⚡ 電源オン — この PC と電源の入っている他の接続 PC がすべて Wake-on-LAN 信号を送るので、別の場所の PC もそこに電源の入った PC があれば起動できます(有線 LAN・BIOS の Wake-on-LAN が必要)。🚀 PC 起動時に PT を自動起動も追加、再起動後も PT が戻ります。"],
+        "zh": ["⏻ 可以在这里关闭和开启已连接的电脑：⚙ 设置 → 其他电脑 新增 ⏻ 关机 · 🔄 重启 · 🌙 睡眠(仅限对方主人允许的电脑，15 秒内可按 ✋ 停止)。已关机的电脑有 ⚡ 开机 按钮 — 本机和所有开着的已连接电脑都会发送网络唤醒(Wake-on-LAN)信号，所以别处的电脑只要那里有一台开着的电脑就能唤醒(需要有线网络和 BIOS 中的 Wake-on-LAN)。新增 🚀 开机时自动启动 PT，重启后 PT 也会回来。"],
+        "es": ["⏻ Apaga y enciende los PC conectados desde aquí: ⚙ Ajustes → Otros PC ahora tiene ⏻ Apagar / 🔄 Reiniciar / 🌙 Suspender para un PC cuyo dueño lo permitió (espera 15 segundos y puedes pulsar ✋ Detener). Un PC apagado tiene ⚡ Encender: este PC y todos los demás PC conectados encendidos le envían una señal Wake-on-LAN, así un PC de otro lugar se despierta si allí hay otro PC encendido (hace falta red por cable y Wake-on-LAN en la BIOS). Nuevo 🚀 Iniciar PT al encender este PC, para que PT vuelva tras reiniciar."],
+        "de": ["⏻ Verbundene PCs von hier aus- und einschalten: ⚙ Einstellungen → Andere PCs hat jetzt ⏻ Herunterfahren / 🔄 Neu starten / 🌙 Energiesparen für PCs, deren Besitzer es erlaubt (15 Sekunden Wartezeit, ✋ Abbrechen möglich). Ein ausgeschalteter PC bekommt ⚡ Einschalten: Dieser PC und alle anderen eingeschalteten verbundenen PCs senden ein Wake-on-LAN-Signal – ein PC an einem anderen Ort lässt sich wecken, wenn dort ein PC läuft (Kabelnetz und Wake-on-LAN im BIOS nötig). Neu: 🚀 PT beim Start dieses PCs starten, damit PT nach einem Neustart zurückkommt."],
+        "fr": ["⏻ Éteignez et allumez les PC connectés d’ici : ⚙ Réglages → Autres PC propose ⏻ Éteindre / 🔄 Redémarrer / 🌙 Veille pour un PC dont le propriétaire l’a permis (15 secondes d’attente, ✋ Arrêter possible). Un PC éteint a un bouton ⚡ Allumer : ce PC et tous les autres PC connectés allumés lui envoient un signal Wake-on-LAN, donc un PC ailleurs peut être réveillé si un PC y est allumé (réseau filaire et Wake-on-LAN dans le BIOS requis). Nouveau : 🚀 Lancer PT au démarrage de ce PC, pour que PT revienne après un redémarrage."],
+        "pt": ["⏻ Desligue e ligue os PCs conectados daqui: ⚙ Configurações → Outros PCs agora tem ⏻ Desligar / 🔄 Reiniciar / 🌙 Suspender para um PC cujo dono permitiu (espera 15 segundos, dá para tocar em ✋ Parar). Um PC desligado ganha ⚡ Ligar: este PC e todos os outros PCs conectados ligados enviam um sinal Wake-on-LAN, então um PC em outro lugar pode ser acordado se houver um PC ligado lá (rede cabeada e Wake-on-LAN na BIOS). Novo 🚀 Iniciar o PT quando este PC ligar, para o PT voltar após reiniciar."],
+        "ru": ["⏻ Выключайте и включайте подключённые ПК отсюда: в ⚙ Настройки → Другие ПК появились ⏻ Выключить / 🔄 Перезагрузить / 🌙 Сон для ПК, владелец которого это разрешил (15 секунд ожидания, можно нажать ✋ Остановить). У выключенного ПК есть ⚡ Включить: этот ПК и все остальные включённые подключённые ПК шлют сигнал Wake-on-LAN, так что ПК в другом месте можно разбудить, если там есть включённый ПК (нужны проводная сеть и Wake-on-LAN в BIOS). Новое: 🚀 Запускать PT при включении ПК, чтобы PT возвращался после перезагрузки."],
+        "hi": ["⏻ जुड़े PC यहाँ से बंद और चालू करें: ⚙ सेटिंग्स → दूसरे PC में अब ⏻ बंद करें / 🔄 फिर से शुरू / 🌙 स्लीप है, उस PC के लिए जिसके मालिक ने अनुमति दी (15 सेकंड रुकता है, ✋ रोकें दबा सकते हैं)। बंद PC पर ⚡ चालू करें बटन: यह PC और बाकी सभी चालू जुड़े PC Wake-on-LAN संकेत भेजते हैं, तो दूसरी जगह का PC भी जग सकता है अगर वहाँ कोई PC चालू हो (वायर्ड नेटवर्क और BIOS में Wake-on-LAN ज़रूरी)। नया 🚀 PC चालू होने पर PT अपने-आप शुरू, ताकि रीस्टार्ट के बाद PT लौट आए।"]
+      }
+    },
     {
       "v": "1.90.127", "date": "2026-12-29",
       "items": {

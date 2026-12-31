@@ -16,6 +16,7 @@ exit /b
 if not defined PT_APP set "PT_APP=%~dp0"
 set "APP=%PT_APP%"
 cd /d "%APP%"
+set "PT_LAUNCHER=%APP%start.bat"
 title PowerTerminal
 
 if "%~1"=="waitopen" goto WAITOPEN

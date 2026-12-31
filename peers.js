@@ -17,6 +17,7 @@ module.exports = function peersModule(app, ctx) {
   if (!config.machineId) { config.machineId = crypto.randomBytes(6).toString('hex'); try { saveConfig(); } catch (e) {} }
   const ID_RE = /^[a-z0-9]{6,12}$/i;
   const byId = id => peers.find(p => p.id === id);
+  let powerApi = null;   // ⏻⚡ power.js (맨 아래에서 붙인다)
 
   // ── 작은 HTTP 도우미 (응답 본문 Buffer, 머리글 포함)
   function req(base, method, pth, { headers = {}, body = null, timeout = 8000 } = {}) {
@@ -159,6 +160,11 @@ module.exports = function peersModule(app, ctx) {
     const p = r.path, m = r.method;
     if (/^\/api\/(peers|guests|pair|peerfiles|rtree\/merge$|me-name)/.test(p)) return false;   // 연결 설정은 손님이 못 바꾼다
     if (p === '/api/peer-hello' && m === 'POST') return true;   // 「내 주소가 바뀌었어요」 — 무엇을 줬든 받는다
+    // ⏻⚡ power.js — 랜카드 주소 묻기·깨우기 신호 대신 보내기는 연결된 PC 면 누구나, 이 PC 끄기·다시 시작은 주인이 허용한 PC 만
+    if (p === '/api/power/info' && m === 'GET') return true;
+    if (p === '/api/power/wake' && m === 'POST') return true;
+    if (p === '/api/power') return m === 'POST' && !!g.power;
+    if (p === '/api/autostart') return false;
     g.seen = Date.now();
     if (g.share === 'all') return true;
     if (m === 'GET' && (p === '/api/info' || p === '/api/sessions' || p === '/api/sessions-mem')) return true;
@@ -213,6 +219,7 @@ module.exports = function peersModule(app, ctx) {
     const b = req2.body || {};
     if (['all', 'some', 'none'].includes(b.share)) g.share = b.share;
     if (Array.isArray(b.sessions)) g.sessions = b.sessions.map(String).filter(x => ID_RE.test(x)).slice(0, 200);
+    if (typeof b.power === 'boolean') g.power = b.power;   // ⏻ 그 PC 가 이 PC 를 끄기·다시 시작·잠자기 해도 되는지
     saveG(); cutGuests(); res.json({ ok: true });
   });
   // 🔑 연결 코드를 바꾸면 — 이 PC 를 쓰던 다른 PC 의 열쇠를 모두 버린다 (열린 터미널도 닫힌다)
@@ -245,13 +252,14 @@ module.exports = function peersModule(app, ctx) {
   // ── 짝 맺기·목록·끊기
   app.get('/api/peers', async (req2, res) => {
     const titleOf = (pid, sid) => lastTitle.get(pid + '~' + sid) || sid;
-    const gView = g => g && { id: g.id, share: g.share, sessions: g.sessions || [], seen: g.seen || 0,
+    const gView = g => g && { id: g.id, share: g.share, sessions: g.sessions || [], seen: g.seen || 0, power: !!g.power,
       usingNow: [...using.entries()].filter(([, m]) => m.has(g.id)).map(([sid]) => (getSessions().find(o => o.id === sid) || {}).title || sid) };
     const list = await Promise.all(peers.map(async p => {
       const b = await Promise.race([baseOf(p).catch(() => null), new Promise(r => setTimeout(() => r(null), 1500))]);   // 꺼진 PC 를 찾느라 설정 화면이 멈추지 않게
+      if (b && powerApi) powerApi.maybeLearn(p);
       const mine = [...bridging.keys()].filter(k => k.startsWith(p.id + '~')).map(k => titleOf(p.id, k.slice(p.id.length + 1)));
       const c = sessCache.get(p.id);
-      return { id: p.id, name: p.name, online: !!b || (!p.denied && recentlyOk(p)), addr: b || (p.urls || [])[0] || '', at: p.at, theirCount: c ? c.list.filter(o => o && o.id && !o.autoClose).length : null,
+      return { id: p.id, name: p.name, online: !!b || (!p.denied && recentlyOk(p)), addr: b || (p.urls || [])[0] || '', at: p.at, canPower: !!p.canPower, wake: !!(p.wake && (p.wake.macs || []).length), theirCount: c ? c.list.filter(o => o && o.id && !o.autoClose).length : null,
                usingNow: mine, hidden: (p.hidden || []).map(sid => ({ sid, title: lastTitle.get(p.id + '~' + sid) || sid })), guest: gView(guests.find(g => g.machineId && g.machineId === p.machineId)) };
     }));
     // 나를 이었지만 나는 그 PC 를 안 이은 경우(옛 버전 PT) — 그 PC 에게 줄 것만 고를 수 있게
@@ -901,6 +909,9 @@ module.exports = function peersModule(app, ctx) {
     s.rtree.base = h; s.rtree.mergedAt = Date.now(); try { ctx.saveSessions(); } catch (e) {}
     res.json({ ok: true });
   });
+
+  // ⏻ 끄기·다시 시작·잠자기 · ⚡ Wake-on-LAN · 🚀 자동 시작 (power.js)
+  powerApi = require('./power')(app, { ROOT: __dirname, getPeers: () => peers, savePeers: save, baseOf, jget, jpost });
 
   return { peerSessions, wsBridge, peerMem, guestOf, guestAllowed, filterSessions, revokeGuests, canSess, useStart, usedBy, pairGuest, myName, isPeerId: id => typeof id === 'string' && id.includes('~') && !!byId(id.split('~')[0]), publishMe };
 };
