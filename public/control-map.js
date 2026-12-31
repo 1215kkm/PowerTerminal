@@ -105,7 +105,7 @@
     if (document.getElementById('cmapCss')) return;
     const st = document.createElement('style'); st.id = 'cmapCss';
     st.textContent = `
-#cmap{position:fixed;inset:0;z-index:900;background:#0b1020;color:#e5e7eb;display:grid;grid-template-columns:1fr 340px;grid-template-rows:48px 1fr auto;font-size:13px}
+#cmap{position:fixed;inset:0;z-index:900;background:#0b1020;color:#e5e7eb;display:grid;grid-template-columns:1fr 400px;grid-template-rows:48px 1fr auto;font-size:13px}
 #cmap .cm-top{grid-column:1/3;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid #1f2937;background:#111827}
 #cmap .cm-top b{font-size:15px;white-space:nowrap}
 #cmap .cm-top button .ic{margin-right:4px}
@@ -123,7 +123,28 @@
 #cmap .cm-stage{position:relative;overflow:hidden;cursor:grab;background:radial-gradient(circle at 50% 50%,#111a33 0,#0b1020 70%)}
 #cmap .cm-stage.drag{cursor:grabbing}
 #cmap svg{width:100%;height:100%;display:block;user-select:none}
-#cmap .cm-side{grid-row:2/4;grid-column:2;border-left:1px solid #1f2937;background:#0f172a;display:flex;flex-direction:column;min-height:0}
+#cmap{grid-template-columns:1fr var(--cmsw,400px)}
+#cmap .cm-side{grid-row:2/4;grid-column:2;border-left:1px solid #1f2937;background:#0f172a;display:flex;flex-direction:column;min-height:0;position:relative}
+#cmap .cm-ibw,#cmap .cm-ask{zoom:var(--cmz,1.15);display:flex;flex-direction:column;min-height:0;flex:1}
+#cmap .cm-ask[hidden],#cmap .cm-ibw[hidden]{display:none}
+#cmap .cm-rs{position:absolute;left:-4px;top:0;bottom:0;width:8px;cursor:col-resize;z-index:2}
+#cmap .cm-rs:hover,#cmap .cm-rs.on{background:rgba(167,139,250,.35)}
+#cmap .cm-fs{font-size:12px;padding:3px 8px;font-weight:700}
+#cmap .cm-ask .ah{display:flex;align-items:center;gap:6px;padding:10px 12px 6px}
+#cmap .cm-ask .ah b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cmap .cm-ask .ar{display:flex;gap:6px;align-items:center;padding:0 12px 8px;font-size:12px;color:#9ca3af}
+#cmap .cm-ask .ar select{flex:1;min-width:0;font-size:13px}
+#cmap .cm-ask .al{flex:1;overflow:auto;padding:0 10px 8px;min-height:0}
+#cmap .cm-ask .q{margin:10px 0 4px auto;max-width:92%;background:#312e81;border:1px solid #4338ca;border-radius:12px 12px 4px 12px;padding:8px 10px;white-space:pre-wrap;word-break:break-word;font-size:13px;width:fit-content}
+#cmap .cm-ask .qm{display:flex;gap:6px;justify-content:flex-end;align-items:center;font-size:11px;color:#6b7280}
+#cmap .cm-ask .qm button{font-size:11px;padding:2px 8px}
+#cmap .cm-ask .a{margin:6px 0 4px;max-width:96%;background:#111827;border:1px solid #1f2937;border-radius:12px 12px 12px 4px;padding:8px 10px;white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.6;color:#e5e7eb}
+#cmap .cm-ask .a.run{color:#fbbf24;border-style:dashed}
+#cmap .cm-ask .a .cd{color:#6b7280;font-size:11px}
+#cmap .cm-ask .ai{display:flex;gap:6px;padding:8px 10px 10px;border-top:1px solid #1f2937;align-items:flex-end}
+#cmap .cm-ask .ai textarea{flex:1;min-height:52px;max-height:200px;resize:vertical;background:#0b1020;color:#f3f4f6;border:1px solid #374151;border-radius:8px;padding:8px;font-family:inherit;font-size:13px}
+#cmap .cm-ask .ai button{padding:10px 14px;font-size:13px}
+#cmap .cm-ask .nt{color:#9ca3af;padding:16px 4px;line-height:1.7;font-size:13px}
 #cmap .cm-side h3{margin:0;padding:10px 12px 6px;font-size:14px;display:flex;align-items:center;gap:6px}
 #cmap .cm-tabs{display:flex;gap:0;padding:0 12px 8px}
 #cmap .cm-tabs button{border-radius:0;flex:1}
@@ -213,6 +234,8 @@
 @media (max-width:760px){
   #cmap{grid-template-columns:1fr;grid-template-rows:48px 1fr auto auto}
   #cmap .cm-side{grid-row:4;grid-column:1;max-height:32vh;border-left:0;border-top:1px solid #1f2937}
+  #cmap .cm-side.asking{max-height:50vh;height:50vh}
+  #cmap .cm-rs{display:none}
   #cmap .cm-bar{grid-row:3;max-height:40vh}
   #cmap .cm-leg{display:none}
   #cmap .cm-top button .tx{display:none}#cmap .cm-top button .ic{margin:0;font-size:15px}
@@ -239,9 +262,11 @@
         <span><i style="border-color:${COLOR.done};border-top-style:solid"></i>${E(t.st.done)}</span><span><i style="border-color:${COLOR.fail};border-top-style:solid"></i>${E(t.st.fail)}</span></span>
         <span class="cm-sp"></span><button id="cmapJoinBtn" title="${E(JT().btnT)}" aria-label="${E(JT().btn)}"><span class="ic">＋</span><span class="tx">${E(JT().btn)}</span></button><button id="cmapTplBtn" title="${E(t.tplT)}" aria-label="${E(t.tpl)}"><span class="ic">📐</span><span class="tx">${E(t.tpl.replace('📐 ', ''))}</span></button><button id="cmapReset" title="${E(t.resetT)}" aria-label="${E(t.reset)}"><span class="ic">↺</span><span class="tx">${E(t.reset)}</span></button><button id="cmapFit" aria-label="${E(t.fit)}"><span class="ic">⤢</span><span class="tx">${E(t.fit)}</span></button><button class="cm-x" id="cmapClose" title="${E(t.close)}">✕</button></div>
       <div class="cm-stage" id="cmapStage"><div id="cmapLoad" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:14px;pointer-events:none">${E(t.loading)}</div><svg id="cmapSvg"><defs></defs><g id="cmapVp"></g></svg></div>
-      <div class="cm-side"><h3>${E(t.inbox)} <small id="cmapCnt" style="color:#9ca3af;font-weight:400"></small></h3>
+      <div class="cm-side" id="cmapSide"><div class="cm-rs" id="cmapRs" title="${E(AT().rsT)}"></div>
+        <div class="cm-ibw" id="cmapIb"><h3>${E(t.inbox)} <small id="cmapCnt" style="color:#9ca3af;font-weight:400"></small><span class="cm-sp"></span><button class="cm-fs" data-fs="-1" title="${E(AT().fsDn)}">A−</button><button class="cm-fs" data-fs="1" title="${E(AT().fsUp)}">A+</button></h3>
         <div class="cm-tabs"><button data-ib="active">${E(t.active)}</button><button data-ib="all">${E(t.all)}</button></div>
         <div class="cm-list" id="cmapList"></div></div>
+        <div class="cm-ask" id="cmapAsk" hidden></div></div>
       <div class="cm-bar" id="cmapBar"></div>`;
     document.body.appendChild(root);
     const defs = root.querySelector('defs');
@@ -262,6 +287,7 @@
       fitted = false; draw();
     };
     root.querySelectorAll('[data-ib]').forEach(b => b.onclick = () => { inboxMode = b.dataset.ib; paintInbox(); });
+    sideInit();
     document.addEventListener('keydown', onKey);
     bindPanZoom();
     fitted = false; sel = { pc: null, sids: [] }; hi = null; openEv = null;
@@ -270,7 +296,7 @@
     timer = setInterval(refresh, 2500);
   }
   function close() {
-    clearInterval(timer); timer = null; tplClose();
+    clearInterval(timer); timer = null; tplClose(); askStop();
     document.removeEventListener('keydown', onKey);
     if (root) root.remove(); root = null; layout = null;
   }
@@ -828,6 +854,7 @@
   /* ── 아래 「고른 것」 판 — 버튼은 여기 한 곳에만 ─────────────────────── */
   let barSig = '';
   function paintBar(soft) {
+    paintSide();
     const bar = root && root.querySelector('#cmapBar'); if (!bar) return;
     const t = L(), M = layout && layout.M;
     const pc = M && sel.pc ? M.byKey.get(sel.pc) : null;
@@ -975,6 +1002,109 @@
   function whoOf(end) { const t = L(); return end.who === 'me' ? '🙋 ' + t.me : end.who === 'voice' ? '🎙 ' + t.voice : (end.title || end.sid || '?'); }
   function ago(ts) { const s = Math.max(0, (Date.now() - ts) / 1000); return s < 60 ? Math.round(s) + 's' : s < 3600 ? Math.round(s / 60) + 'm' : Math.round(s / 3600) + 'h'; }
   let inboxSig = '';
+  /* 💬 고른 PC 의 AI 에게 요청 (2026-12-31 CEO 「관제 지도에서 고른 컴퓨터에게 AI 요청 — 코드 진행은 말고 과정·결과·의견 같은 답만,
+     오른쪽 들어온 요청 칸에 요청 적는 곳 · 요청 내역(재발송 · 복사), 빈 곳을 누르면 원래대로, 글씨 2 크게 · 크기 조절」).
+     답은 그 세션의 대화 기록(노트 모드와 같은 /book)에서 AI 가 쓴 글만 — 도구 실행 · 코드 블록은 뺀다. */
+  const AS = {
+    ko: { rsT: '끌어서 폭 바꾸기', fsUp: '글씨 크게', fsDn: '글씨 작게', to: '보낼 세션', back: '들어온 요청 보기', ph: '이 PC 의 AI 에게 요청…  (Enter 보내기 · Shift+Enter 줄바꿈)',
+      send: '보내기', resend: '재발송', copy: '복사', copied: '복사했어요', sent: '보냈어요', resendQ: '이 요청을 다시 보낼까요?', run: '⏳ 일하는 중', steps: '단계 {n}', wait: '보냄 · 답 기다리는 중',
+      code: '〔코드 {n}줄 — 생략〕', noSess: '이 PC 에 열린 세션이 없어요. 아래 판의 「＋ 이 PC 에 세션」으로 먼저 만드세요.', off: '이 PC 가 꺼져 있어요.', none: '아직 요청이 없어요. 아래에 적어 보내 보세요.',
+      share: '그 PC 가 이 PC 에게 이 세션을 안 줬어요 — 그 PC 의 ⚙ 설정에서 「줄 세션」을 고르면 보여요.', unsup: '이 세션(Gemini · Shell)은 답 기록을 못 읽어요 — 보내기는 돼요.', load: '불러오는 중…', fail: '못 불러왔어요 — 다시 시도 중', busy: '일하는 중', more: '이전 요청 더 보기', noAns: '답이 없어요 — 앞 답이 끝나는 순간에 들어가 묻혔을 수 있어요. 「재발송」을 눌러 보세요.' },
+    en: { rsT: 'Drag to resize', fsUp: 'Bigger text', fsDn: 'Smaller text', to: 'Session', back: 'Back to incoming', ph: 'Ask this PC\'s AI…  (Enter send · Shift+Enter new line)',
+      send: 'Send', resend: 'Resend', copy: 'Copy', copied: 'Copied', sent: 'Sent', resendQ: 'Send this request again?', run: '⏳ Working', steps: 'step {n}', wait: 'Sent · waiting for the answer',
+      code: '〔{n} lines of code — hidden〕', noSess: 'No open session on this PC. Make one with "+ Session on this PC" below.', off: 'This PC is off.', none: 'No requests yet. Type one below.',
+      share: 'That PC has not given this PC this session — pick it in "sessions to give" in that PC\'s ⚙ settings.', unsup: 'Answers of this session (Gemini · Shell) cannot be read — sending works.', load: 'Loading…', fail: 'Could not load — retrying', busy: 'working', more: 'Show earlier requests', noAns: 'No answer — it may have arrived just as the previous answer finished. Try "Resend".' },
+  };
+  const AT = () => (L() === KO ? AS.ko : AS.en);
+  let ask = { pc: null, sid: '', poll: null, sig: '', last: 15, pend: [], listSig: '' };
+  const askPick = {};   // PC 마다 마지막으로 고른 세션
+  function askStop() { if (ask.poll) clearInterval(ask.poll); ask.poll = null; }
+  function sideInit() {
+    const side = root.querySelector('#cmapSide');
+    const z = parseFloat(localStorage.getItem('pt_cmap_z')) || 1.15, w = parseInt(localStorage.getItem('pt_cmap_w'), 10) || 400;
+    root.style.setProperty('--cmz', z); root.style.setProperty('--cmsw', Math.max(300, Math.min(900, w)) + 'px');
+    side.addEventListener('click', e => { const b = e.target.closest('[data-fs]'); if (!b) return;
+      const nz = Math.round(Math.max(0.85, Math.min(2, (parseFloat(getComputedStyle(root).getPropertyValue('--cmz')) || 1.15) + (+b.dataset.fs) * 0.1)) * 100) / 100;
+      root.style.setProperty('--cmz', nz); localStorage.setItem('pt_cmap_z', nz); });
+    const rs = root.querySelector('#cmapRs');
+    rs.addEventListener('pointerdown', e => {
+      e.preventDefault(); rs.setPointerCapture(e.pointerId); rs.classList.add('on');
+      const mv = ev => { const nw = Math.max(300, Math.min(Math.min(900, innerWidth - 300), innerWidth - ev.clientX)); root.style.setProperty('--cmsw', nw + 'px'); };
+      const upf = () => { rs.classList.remove('on'); rs.removeEventListener('pointermove', mv); rs.removeEventListener('pointerup', upf); localStorage.setItem('pt_cmap_w', parseInt(getComputedStyle(root).getPropertyValue('--cmsw'), 10)); };
+      rs.addEventListener('pointermove', mv); rs.addEventListener('pointerup', upf);
+    });
+  }
+  const cleanReq = s => String(s || '').replace(/^\[PowerTerminal: request from the AI of session "[^"]*"(?: on PC "[^"]*")?\.[^\]]*\]\s*/, '').trim();
+  function cleanAns(s) {
+    const t = AT();
+    return E(String(s || '').replace(/```[^\n]*\n([\s\S]*?)(```|$)/g, (_, body) => '\u0000' + body.split('\n').filter(Boolean).length + '\u0001').trim())
+      .replace(/\u0000(\d+)\u0001/g, (_, n) => `<span class="cd">${E(fmt(t.code, { n }))}</span>`);
+  }
+  function askSessions(pc) { return pc.sess.filter(s => !s.ghost && s.id); }
+  function paintSide() {
+    if (!root) return;
+    const side = root.querySelector('#cmapSide'), ib = root.querySelector('#cmapIb'), box = root.querySelector('#cmapAsk'); if (!side || !box) return;
+    const M = layout && layout.M, pc = M && sel.pc ? M.byKey.get(sel.pc) : null;
+    if (!pc) { if (!box.hidden) { box.hidden = true; ib.hidden = false; side.classList.remove('asking'); askStop(); ask.pc = null; ask.sig = ''; } return; }
+    const t = AT(), ss = askSessions(pc);
+    const fromSel = sel.sids.map(sessByKey).find(s => s && s.id);
+    if (fromSel) askPick[pc.key] = fromSel.id;
+    let sid = askPick[pc.key] && ss.some(s => s.id === askPick[pc.key]) ? askPick[pc.key] : '';
+    if (!sid) { const pick = ss.find(s => !s.busy && (s.agent === 'claude' || s.agent === 'codex')) || ss.find(s => s.agent === 'claude' || s.agent === 'codex') || ss[0]; sid = pick ? pick.id : ''; if (sid) askPick[pc.key] = sid; }   // 한 번 정하면 그 세션 그대로 (일하는 중이 돼도 안 바뀐다)
+    const sig = JSON.stringify([pc.key, pc.online, sid, ss.map(s => [s.id, s.title])]);   // 일하는 중 · 쉬는 중은 다시 그리지 않는다 (쓰던 글 · 보던 자리 유지)
+    box.hidden = false; ib.hidden = true; side.classList.add('asking');
+    if (sig === ask.sig) return;
+    const keepText = ask.pc === pc.key ? ((box.querySelector('#cmapAskT') || {}).value || '') : '';
+    if (ask.pc !== pc.key || ask.sid !== sid) { ask.last = 15; ask.listSig = ''; ask.pend = []; }
+    ask.sig = sig; ask.pc = pc.key; ask.sid = sid; ask.listSig = '';
+    box.innerHTML = `<div class="ah"><b>💬 ${E(pc.name)}</b><span class="cm-sp"></span><button class="cm-fs" data-fs="-1" title="${E(t.fsDn)}">A−</button><button class="cm-fs" data-fs="1" title="${E(t.fsUp)}">A+</button><button class="cm-x" id="cmapAskX" title="${E(t.back)}" style="width:28px;height:28px;font-size:14px">✕</button></div>
+      ${ss.length ? `<div class="ar">${E(t.to)}<select id="cmapAskS">${ss.map(s => `<option value="${E(s.id)}"${s.id === sid ? ' selected' : ''}>${E(s.title)}${s.agent && s.agent !== 'claude' ? ' · ' + E(agentLabel(s.agent)) : ''}${s.busy ? ' · ' + E(t.busy) : ''}</option>`).join('')}</select></div>` : ''}
+      <div class="al" id="cmapAskL"><div class="nt">${E(!pc.online ? t.off : !ss.length ? t.noSess : t.load)}</div></div>
+      ${ss.length ? `<div class="ai"><textarea id="cmapAskT" placeholder="${E(t.ph)}"></textarea><button class="pri" id="cmapAskGo">${E(t.send)}</button></div>` : ''}`;
+    box.querySelector('#cmapAskX').onclick = () => { sel = { pc: null, sids: [] }; hi = null; draw(); paintBar(); paintInbox(); };
+    const se = box.querySelector('#cmapAskS'); if (se) se.onchange = () => { askPick[pc.key] = se.value; ask.sig = ''; paintSide(); };
+    const ta = box.querySelector('#cmapAskT');
+    if (ta) { ta.value = keepText; ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); askSend(ta.value); } }; box.querySelector('#cmapAskGo').onclick = () => askSend(ta.value); }
+    askStop();
+    if (pc.online && sid) { askLoad(); ask.poll = setInterval(askLoad, 3000); }
+  }
+  async function askSend(text) {
+    text = String(text || '').trim(); const t = AT(), sid = ask.sid; if (!text || !sid) return;
+    const go = root.querySelector('#cmapAskGo'); if (go) go.disabled = true;
+    const r = await api('POST', '/api/voice', { to: sid, text, ask: false, raw: true, via: 'map' });
+    if (go) go.disabled = false;
+    if (r && r.ok) { const ta = root.querySelector('#cmapAskT'); if (ta && ta.value.trim() === text) ta.value = ''; ask.pend.push({ text, at: Date.now() }); ask.listSig = ''; flashToast(t.sent); askLoad(); refresh(); }
+    else flashToast((r && r.say) || L().pwFail);
+  }
+  async function askLoad() {
+    const sid = ask.sid, box = root && root.querySelector('#cmapAskL'); if (!box || !sid) return;
+    const t = AT();
+    let r = null; try { r = await api('GET', '/api/sessions/' + encodeURIComponent(sid) + '/book?last=' + ask.last, null, 15000); } catch (e) {}
+    if (!root || ask.sid !== sid) return;
+    if (!r || r.error) { const msg = r && /not_shared/.test(JSON.stringify(r)) ? t.share : t.fail; if (ask.listSig !== msg) { ask.listSig = msg; box.innerHTML = `<div class="nt">${E(msg)}</div>`; } return; }
+    const turns = (r.turns || []);
+    ask.pend = ask.pend.filter(p => !turns.some(x => x.ts >= p.at - 15000 && cleanReq(x.req).replace(/\s+/g, '').includes(p.text.replace(/\s+/g, '').slice(0, 30))) && Date.now() - p.at < 600000);
+    const sig = JSON.stringify([r.unsupported, r.busy, r.total, turns.map(x => [x.ts, x.ans.length, x.tools]), ask.pend.length]);
+    if (sig === ask.listSig) return; ask.listSig = sig;
+    const near = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+    const tm = ts => ts ? new Date(ts).toLocaleString(undefined, { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+    let h = r.start > 0 ? `<div style="text-align:center;margin:6px 0"><button id="cmapAskMore">${E(t.more)}</button></div>` : '';
+    if (r.unsupported) h += `<div class="nt">${E(t.unsup)}</div>`;
+    turns.forEach((x, i) => {
+      const lastRun = r.busy && i === turns.length - 1;
+      h += `<div class="q">${E(cleanReq(x.req))}</div><div class="qm">${E(tm(x.ts))}<button data-rs="${i}">${E(t.resend)}</button><button data-cp="${i}">${E(t.copy)}</button></div>`;
+      if (x.ans) h += `<div class="a${lastRun ? ' run' : ''}">${cleanAns(x.ans)}${lastRun ? '\n\n' + E(t.run) + (x.tools ? ' · ' + E(fmt(t.steps, { n: x.tools })) : '') : ''}</div>`;
+      else if (lastRun) h += `<div class="a run">${E(t.run)}${x.tools ? ' · ' + E(fmt(t.steps, { n: x.tools })) : ''}</div>`;
+      else if (i === turns.length - 1 && Date.now() - (x.ts || 0) > 20000) h += `<div class="a" style="color:#9ca3af">${E(t.noAns)}</div>`;
+    });
+    for (const p of ask.pend) h += `<div class="q">${E(p.text)}</div><div class="a run">${E(t.wait)}</div>`;
+    if (!turns.length && !ask.pend.length && !r.unsupported) h += `<div class="nt">${E(t.none)}</div>`;
+    box.innerHTML = h;
+    if (near || !box.dataset.done) { box.scrollTop = box.scrollHeight; box.dataset.done = '1'; }
+    box.querySelectorAll('[data-cp]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(cleanReq(turns[+b.dataset.cp].req)); flashToast(t.copied); } catch (e) {} });
+    box.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => { const q = cleanReq(turns[+b.dataset.rs].req); if (confirm(t.resendQ + '\n\n' + q.slice(0, 300))) askSend(q); });
+    const mo = box.querySelector('#cmapAskMore'); if (mo) mo.onclick = () => { ask.last = Math.min(200, ask.last + 15); ask.listSig = ''; box.dataset.done = ''; askLoad(); };
+  }
   function paintInbox() {
     const box = root && root.querySelector('#cmapList'); if (!box || !data) return;
     const t = L(), evs = (data.events || []).slice().reverse();

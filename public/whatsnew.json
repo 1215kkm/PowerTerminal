@@ -501,6 +501,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.134", "date": "2026-12-31",
+      "items": {
+        "en": ["🛰 Control map: click a PC and the right panel turns into a request box for that PC's AI — pick the session, type, Enter. The history shows your requests (Resend · Copy) and only the AI's written answers; code is folded to one line. Click empty space to go back to incoming requests. Text is 2 sizes bigger, A− / A+ change it, and you can drag the panel's left edge to resize."],
+        "ko": ["🛰 관제 지도: PC 를 누르면 오른쪽이 그 PC 의 AI 에게 보내는 요청 칸으로 바뀌어요 — 세션 고르고 적고 Enter. 내역에는 보낸 요청(재발송 · 복사)과 AI 가 쓴 답만 보이고, 코드는 한 줄로 접혀요. 빈 곳을 누르면 다시 들어온 요청. 글씨는 2 커졌고 A− / A+ 로 바꾸고, 칸 왼쪽 끝을 끌어 폭을 바꿔요."],
+        "ja": ["🛰 管制マップ: PC を押すと右側がその PC の AI への依頼欄に — セッションを選んで入力し Enter。履歴には送った依頼(再送 · コピー)と AI の文章の答えだけが表示され、コードは 1 行にたたまれます。空いた所を押すと受信依頼に戻ります。文字は 2 大きく、A− / A+ で変更、左端をドラッグして幅を変えられます。"],
+        "zh": ["🛰 控制地图：点击电脑，右侧变成向该电脑 AI 发送请求的栏 — 选会话、输入、回车。记录里只显示你的请求(重发 · 复制)和 AI 写的回答，代码折叠成一行。点空白处回到收到的请求。字号大 2 号，可用 A− / A+ 调整，拖动左边缘改宽度。"],
+        "es": ["🛰 Mapa de control: pulsa un PC y el panel derecho pasa a ser un cuadro de petición para su IA — elige la sesión, escribe, Enter. El historial muestra tus peticiones (Reenviar · Copiar) y solo las respuestas escritas; el código se pliega en una línea. Pulsa un espacio vacío para volver. Texto 2 puntos mayor, A− / A+ y borde izquierdo arrastrable."],
+        "de": ["🛰 Leitstandkarte: PC anklicken — rechts erscheint ein Anfragefeld für die KI dieses PCs: Sitzung wählen, tippen, Enter. Der Verlauf zeigt deine Anfragen (Erneut senden · Kopieren) und nur die geschriebenen Antworten; Code wird zu einer Zeile eingeklappt. Leere Fläche anklicken = zurück. Text 2 größer, A− / A+, linker Rand zum Ziehen."],
+        "fr": ["🛰 Carte de contrôle : cliquez un PC et le panneau de droite devient une zone de demande pour son IA — choisissez la session, tapez, Entrée. L’historique montre vos demandes (Renvoyer · Copier) et seulement les réponses écrites ; le code est replié en une ligne. Clic dans le vide = retour. Texte 2 tailles plus grand, A− / A+, bord gauche redimensionnable."],
+        "pt": ["🛰 Mapa de controle: toque num PC e o painel direito vira uma caixa de pedido para a IA dele — escolha a sessão, digite, Enter. O histórico mostra seus pedidos (Reenviar · Copiar) e só as respostas escritas; o código fica dobrado em uma linha. Toque no vazio para voltar. Texto 2 maior, A− / A+ e borda esquerda arrastável."],
+        "ru": ["🛰 Карта управления: нажмите на ПК — справа появится поле запроса к его ИИ: выберите сессию, введите, Enter. В истории — ваши запросы (Отправить снова · Копировать) и только письменные ответы ИИ; код свёрнут в одну строку. Нажмите на пустое место, чтобы вернуться. Текст на 2 больше, A− / A+, левый край можно тянуть."],
+        "hi": ["🛰 कंट्रोल मैप: किसी PC पर क्लिक करें तो दाईं ओर उस PC के AI को अनुरोध भेजने का बॉक्स आता है — सेशन चुनें, लिखें, Enter। इतिहास में आपके अनुरोध (फिर भेजें · कॉपी) और AI के लिखे जवाब ही दिखते हैं; कोड एक लाइन में छिप जाता है। खाली जगह क्लिक करने पर वापस। अक्षर 2 बड़े, A− / A+ से बदलें, बाएँ किनारे को खींचकर चौड़ाई बदलें।"]
+      }
+    },
+    {
       "v": "1.90.133", "date": "2026-12-31",
       "items": {
         "en": ["🛰 The control map button now sits at the top right next to ＋ Session, the same size as the other buttons. In ＋ Add PC, \"Also link the new PC to\" lists linked PCs by place with an \"All here\" box, and explains that PCs without PT are not listed."],
