@@ -739,7 +739,11 @@
       const others = pl.pcs.filter(p => !p.hub), n = others.length, cols = Math.min(n, n > 4 ? 3 : 2);
       const r2 = inner + 120 + cols * 40;
       const cx = Math.cos(a) * r2 * 1.15, cy = Math.sin(a) * r2 * 0.75;
-      others.forEach((p, i) => pos.set(p.key, { x: cx + ((i % cols) - (cols - 1) / 2) * (CARD_W + 36), y: cy + (Math.floor(i / cols) - (Math.ceil(n / cols) - 1) / 2) * 210 }));
+      // 줄 높이 = 그 줄에서 제일 큰 상자 + 사이 75 (2026-12-31 CEO 「그룹 안 위아래 간격 반으로」 — 예전엔 줄마다 210 고정이라 빈 상자 사이가 150, 세션 많은 상자는 겹쳤다)
+      const rows = Math.ceil(n / cols), rh = Array.from({ length: rows }, (_, r) => Math.max(...others.slice(r * cols, r * cols + cols).map(cardH)));
+      const GAP_Y = 75, tot = rh.reduce((x, h) => x + h, 0) + GAP_Y * (rows - 1);
+      const ry = []; let acc = -tot / 2; for (let r = 0; r < rows; r++) { ry.push(acc + rh[r] / 2); acc += rh[r] + GAP_Y; }
+      others.forEach((p, i) => pos.set(p.key, { x: cx + ((i % cols) - (cols - 1) / 2) * (CARD_W + 36), y: cy + ry[Math.floor(i / cols)] }));
     });
     // 겹치지 않게 — 다른 장소 덩어리를 메인 쪽에서 바깥으로 밀어낸다 (큰 장소가 메인 상자를 덮던 문제)
     const bb = pl => { const xs = [], ys = []; for (const p of pl.pcs) { const q = pos.get(p.key); if (!q) continue; xs.push(q.x - CARD_W / 2, q.x + CARD_W / 2); ys.push(q.y - cardH(p) / 2, q.y + cardH(p) / 2); } return xs.length ? { x0: Math.min(...xs) - 50, x1: Math.max(...xs) + 50, y0: Math.min(...ys) - 60, y1: Math.max(...ys) + 40 } : null; };
@@ -818,7 +822,7 @@
       const nm = el('text', { x: 32, y: 25, style: 'font-weight:700;font-size:14px' }, g); nm.textContent = (p.hub ? '⭐ ' : '') + clip(p.name, 20);
       const sub = el('text', { x: 32, y: 41, class: 'sub' }, g);
       const ai = ((data.prefs || {}).ai || {})[p.m];
-      sub.textContent = (p.self ? t.thisPc + ' · ' : '') + (behind(p) ? '⬆ ' + p.ver + ' · ' : '') + (p.online ? t.on : t.off) + ' · ' + fmt(t.sessions, { k: p.sess.filter(s => !s.ghost).length }) + (ai ? ' · 🤖 ' + agentLabel(ai.agent) : '');
+      sub.textContent = (p.self ? t.thisPc + ' · ' : '') + (p.ver ? (behind(p) ? '⬆ ' : '') + 'v' + p.ver + ' · ' : '') + (p.online ? t.on : ptuGone(p) || t.off) + ' · ' + fmt(t.sessions, { k: p.sess.filter(s => !s.ghost).length }) + (ai ? ' · 🤖 ' + agentLabel(ai.agent) : '');
       const head = el('rect', { width: b.w, height: HEAD_H, fill: 'transparent', style: 'cursor:move' }, g);
       el('title', {}, head).textContent = t.dragPc;
       head.addEventListener('pointerdown', e => startItem(e, 'pc:' + p.key, () => selectPc(p.key)));
@@ -1237,11 +1241,11 @@
   const US = {
     ko: { ver: 'PT 버전', same: '{a} — 메인과 같아요', old1: '{a} → 메인 {v}', unk: '확인 중…', upd: '⬆ PT 업데이트', updAll: '⬆ 모두 PT 업데이트 ({n})', oldN: '옛 버전 {n}대 (메인 {v})', allSame: '모두 메인과 같아요 ({v})',
       top: '⬆ 옛 PT {n}대', topT: '연결된 PC 중 메인보다 옛 PT — 눌러서 모두 업데이트', everyone: '옛 PT 인 PC 모두',
-      q: '{who} — PT 를 다시 켜서 메인과 같은 최신 버전({v})으로 올릴까요?\n\n· 대상: {n}\n· 그 PC 에서 일하던 AI 는 잠깐 끊기고, PT 가 다시 켜지면 세션이 다시 열려요 (1~2분).\n· 그 PC 가 이 PC 에게 「전부」를 줬어야 돼요.',
+      coming: '⏳ 업데이트 — 다시 켜지는 중', gone: '⚠ 업데이트 뒤 안 켜짐 — 그 PC 에서 PT 를 다시 켜 주세요', q: '{who} — PT 를 다시 켜서 메인과 같은 최신 버전({v})으로 올릴까요?\n\n· 대상: {n}\n· 그 PC 에서 일하던 AI 는 잠깐 끊기고, PT 가 다시 켜지면 세션이 다시 열려요 (1~2분).\n· 그 PC 가 이 PC 에게 「전부」를 줬어야 돼요.',
       done: 'PT 업데이트: ✅ {ok}대 시작 · ❌ {bad}대 — 1~2분 뒤 새 버전으로 다시 나타나요', err: { share: '그 PC 가 이 PC 에게 「전부」를 안 줬어요', offline: '꺼져 있어요', send: '못 보냈어요', no_pc: '연결 목록에 없어요' } },
     en: { ver: 'PT version', same: '{a} — same as main', old1: '{a} → main {v}', unk: 'checking…', upd: '⬆ Update PT', updAll: '⬆ Update PT on all ({n})', oldN: '{n} on an older version (main {v})', allSame: 'All same as main ({v})',
       top: '⬆ {n} old PT', topT: 'Linked PCs running an older PT than main — click to update all', everyone: 'all PCs with an old PT',
-      q: '{who} — restart PT and update to the main PC\'s version ({v})?\n\n· PCs: {n}\n· AI working there pauses briefly; sessions reopen when PT is back (1–2 min).\n· That PC must give this PC "All".',
+      coming: '⏳ Updating — restarting', gone: '⚠ Did not come back — start PT on that PC', q: '{who} — restart PT and update to the main PC\'s version ({v})?\n\n· PCs: {n}\n· AI working there pauses briefly; sessions reopen when PT is back (1–2 min).\n· That PC must give this PC "All".',
       done: 'PT update: ✅ {ok} started · ❌ {bad} — they come back on the new version in 1–2 min', err: { share: 'that PC has not given this PC "All"', offline: 'off', send: 'could not send', no_pc: 'not linked' } },
   };
   const UT = () => (L() === KO ? US.ko : US.en);
@@ -1250,6 +1254,8 @@
   const vlt = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
   const behind = p => !p.self && !!p.ver && !!myVer() && vlt(p.ver, myVer());
   let ptuRes = null;
+  // 업데이트를 보낸 PC 가 꺼짐으로 보이면: 3분까지는 「다시 켜지는 중」, 그 뒤엔 「안 돌아옴」 (start.bat 으로 안 켠 PT 는 75 로 꺼진 채 남는다)
+  const ptuGone = p => { const r = ptuRes && ptuRes.rs.find(x => x.ok && x.id === p.id); if (!r) return ''; const m = (Date.now() - ptuRes.at) / 60000; return m < 3 ? UT().coming : m < 60 ? UT().gone : ''; };
   function paintUpdAll() {
     const b = root && root.querySelector('#cmapUpdAll'); if (!b || !layout) return;
     const n = layout.M.pcs.filter(p => p.online && behind(p)).length;

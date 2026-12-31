@@ -501,6 +501,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.137", "date": "2026-12-31",
+      "items": {
+        "en": ["🛰 Control map: PC cards always show their PT version, rows inside a place are half as far apart (and big cards no longer overlap), and a PC that was sent an update shows \"restarting\" and then \"did not come back\" if it stays off."],
+        "ko": ["🛰 관제 지도: PC 상자에 PT 버전이 늘 보이고, 장소 안 위아래 간격이 반으로 좁아졌어요(세션 많은 상자도 안 겹침). 업데이트를 보낸 PC 가 꺼져 있으면 「다시 켜지는 중」, 3분이 지나도 안 켜지면 「안 켜짐」 으로 알려요."],
+        "ja": ["🛰 管制マップ: PC カードに PT のバージョンを常に表示、場所内の上下の間隔を半分に(大きいカードも重ならない)。更新を送った PC がオフなら「再起動中」、3 分経っても戻らなければ「戻らない」と表示。"],
+        "zh": ["🛰 控制地图：电脑卡片始终显示 PT 版本，地点内上下间距缩小一半(大卡片也不再重叠)。已发送更新的电脑若离线，先显示“正在重启”，3 分钟后仍未上线则显示“未恢复”。"],
+        "es": ["🛰 Mapa de control: las tarjetas muestran siempre la versión de PT, las filas dentro de un lugar están a la mitad de distancia (sin solaparse) y un PC al que se envió una actualización muestra \"reiniciando\" y luego \"no volvió\" si sigue apagado."],
+        "de": ["🛰 Leitstandkarte: PC-Karten zeigen immer die PT-Version, Reihen innerhalb eines Orts halb so weit auseinander (große Karten überlappen nicht mehr), und ein PC mit gesendetem Update zeigt „startet neu“ und dann „nicht zurück“, wenn er aus bleibt."],
+        "fr": ["🛰 Carte de contrôle : les cartes affichent toujours la version de PT, les rangées d’un lieu sont deux fois plus proches (sans chevauchement) et un PC mis à jour affiche « redémarrage » puis « pas revenu » s’il reste éteint."],
+        "pt": ["🛰 Mapa de controle: os cartões sempre mostram a versão do PT, as linhas dentro de um lugar ficam na metade da distância (sem sobrepor) e um PC que recebeu atualização mostra \"reiniciando\" e depois \"não voltou\" se continuar desligado."],
+        "ru": ["🛰 Карта управления: на карточках всегда видна версия PT, ряды внутри места вдвое ближе (большие карточки не перекрываются), а ПК, которому отправлено обновление, показывает «перезапуск», а затем «не вернулся», если остаётся выключенным."],
+        "hi": ["🛰 कंट्रोल मैप: PC कार्ड पर हमेशा PT वर्ज़न दिखता है, जगह के अंदर ऊपर-नीचे की दूरी आधी (बड़े कार्ड भी नहीं टकराते), और अपडेट भेजे गए PC के बंद रहने पर पहले \"दोबारा शुरू हो रहा\" फिर \"वापस नहीं आया\" दिखता है।"]
+      }
+    },
+    {
       "v": "1.90.136", "date": "2026-12-31",
       "items": {
         "en": ["🔑 Control map: log linked PCs into Claude or GPT from the main screen — all (top 🔑 button), a whole place, or one PC. Each PC starts its own login; open the page here, allow, and paste Claude's code (GPT just shows a code to enter). Each PC gets its own login, nothing is copied.", "⚙ Settings → Other PCs: 📋 copy buttons next to each address, the link form sits right under this PC's name, and the most recently linked PCs come first."],
