@@ -501,6 +501,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.135", "date": "2026-12-31",
+      "items": {
+        "en": ["🛰 Control map: each linked PC shows its PT version, and PCs older than the main PC get ⬆. Update one PC, a whole place, or every old PC (top button) to the main PC's version — PT restarts there and fetches the latest. Works even for old PTs, if that PC gives this PC \"All\"."],
+        "ko": ["🛰 관제 지도: 연결된 PC 마다 PT 버전이 보이고, 메인보다 옛 버전이면 ⬆ 가 붙어요. PC 하나 · 장소 전체 · 옛 PC 모두(위쪽 단추)를 메인과 같은 버전으로 — 그 PC 의 PT 가 다시 켜지며 최신을 받아요. 옛 PT 도 그 PC 가 이 PC 에게 「전부」를 줬으면 돼요."],
+        "ja": ["🛰 管制マップ: 接続 PC ごとに PT のバージョンを表示し、メインより古いと ⬆ が付きます。PC 1 台・場所全体・古い PC すべて(上のボタン)をメインと同じ版に — その PC の PT が再起動して最新を取得します。古い PT でも、その PC がこの PC に「すべて」を与えていれば使えます。"],
+        "zh": ["🛰 控制地图：每台连接的电脑显示 PT 版本，比主电脑旧的会标 ⬆。可把一台、整个地点或所有旧电脑(顶部按钮)更新到与主电脑相同的版本 — 那台电脑的 PT 重启并获取最新版。旧版 PT 只要把“全部”给了本机也可以。"],
+        "es": ["🛰 Mapa de control: cada PC muestra su versión de PT y los más antiguos que el principal llevan ⬆. Actualiza un PC, un lugar o todos los antiguos (botón superior) a la versión del principal: PT se reinicia allí y descarga la última. Funciona incluso con PT antiguos si ese PC da \"Todo\" a este."],
+        "de": ["🛰 Leitstandkarte: Jeder PC zeigt seine PT-Version, ältere als der Haupt-PC bekommen ⬆. Einen PC, einen Ort oder alle alten (obere Schaltfläche) auf die Version des Haupt-PCs bringen — PT startet dort neu und holt die neueste. Geht auch mit alten PTs, wenn der PC diesem PC „Alles“ gibt."],
+        "fr": ["🛰 Carte de contrôle : chaque PC affiche sa version de PT, ceux plus anciens que le principal ont ⬆. Mettez à jour un PC, un lieu ou tous les anciens (bouton du haut) à la version du principal — PT redémarre et récupère la dernière. Marche même avec d’anciens PT si ce PC donne « Tout » à celui-ci."],
+        "pt": ["🛰 Mapa de controle: cada PC mostra sua versão do PT e os mais antigos que o principal ganham ⬆. Atualize um PC, um lugar ou todos os antigos (botão de cima) para a versão do principal — o PT reinicia lá e baixa a mais recente. Funciona até com PT antigo se aquele PC der \"Tudo\" a este."],
+        "ru": ["🛰 Карта управления: у каждого ПК видна версия PT, у более старых, чем главный, — ⬆. Обновите один ПК, место целиком или все старые (кнопка сверху) до версии главного — PT там перезапустится и скачает последнюю. Работает и со старыми PT, если тот ПК дал этому «Всё»."],
+        "hi": ["🛰 कंट्रोल मैप: हर जुड़े PC का PT वर्ज़न दिखता है, मुख्य से पुराने पर ⬆ लगता है। एक PC, पूरी जगह या सभी पुराने PC (ऊपर का बटन) को मुख्य PC के वर्ज़न पर अपडेट करें — वहाँ PT दोबारा शुरू होकर नया वर्ज़न लेता है। पुराने PT पर भी चलता है अगर उस PC ने इस PC को \"सब\" दिया हो।"]
+      }
+    },
+    {
       "v": "1.90.134", "date": "2026-12-31",
       "items": {
         "en": ["🛰 Control map: click a PC and the right panel turns into a request box for that PC's AI — pick the session, type, Enter. The history shows your requests (Resend · Copy) and only the AI's written answers; code is folded to one line. Click empty space to go back to incoming requests. Text is 2 sizes bigger, A− / A+ change it, and you can drag the panel's left edge to resize."],

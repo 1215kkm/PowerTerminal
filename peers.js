@@ -935,6 +935,16 @@ module.exports = function peersModule(app, ctx) {
   }
   // 🔒 그 PC 의 AI 로그인 상태 (20초 기억 · 옛 PT 는 null)
   const aiCache = new Map();
+  // ⬆ 그 PC 의 PT 버전 (/api/info 는 옛 PT · 아무것도 안 준 손님에게도 열려 있다) — 20초마다 다시
+  const verCache = new Map();
+  function peerVer(p, b) {
+    const c = verCache.get(p.id);
+    const ask = () => jget(b, '/api/info', p.token, 2500).catch(() => null).then(v => { const ver = v && v.version || (c && c.v) || ''; verCache.set(p.id, { at: Date.now(), v: ver }); return ver; });
+    if (!c) { verCache.set(p.id, { at: Date.now(), v: '' }); return Promise.race([ask(), new Promise(r => setTimeout(() => r(''), 600))]); }
+    if (Date.now() - c.at > 20000) { c.at = Date.now(); ask(); }
+    return c.v;
+  }
+  const MY_VER = (() => { try { return require('./package.json').version; } catch (e) { return ''; } })();
   // 지도를 늦추지 않게 — 기억한 값을 바로 주고, 오래됐으면 뒤에서 새로 묻는다 (처음 한 번만 잠깐 기다림)
   async function peerAi(p, b) {
     const c = aiCache.get(p.id);
@@ -950,7 +960,8 @@ module.exports = function peersModule(app, ctx) {
       if (b && powerApi) powerApi.maybeLearn(p);
       const ev = b ? await peerHandoffs(p, b) : ((hfCache.get(p.id) || {}).list || []);
       const ai = b ? await peerAi(p, b) : null;
-      return { id: p.id, m: p.machineId || '', name: p.name, online: !!b || (!p.denied && recentlyOk(p)), canPower: !!p.canPower, wake: !!(p.wake && (p.wake.macs || []).length), lan: p.lan || '', ai, ev };
+      const ver = b ? await peerVer(p, b) : ((verCache.get(p.id) || {}).v || '');
+      return { id: p.id, m: p.machineId || '', name: p.name, online: !!b || (!p.denied && recentlyOk(p)), canPower: !!p.canPower, wake: !!(p.wake && (p.wake.macs || []).length), lan: p.lan || '', ai, ver, ev };
     }));
     const seen = new Set(), events = [];
     for (const h of [].concat(ctx.getHandoffs ? ctx.getHandoffs() : [], ...pcs.map(x => x.ev))) {
@@ -958,7 +969,7 @@ module.exports = function peersModule(app, ctx) {
       if (Date.now() - h.at < 6 * 3600e3 || Date.now() - (h.end || 0) < 6 * 3600e3) events.push(h);
     }
     events.sort((a, b) => a.at - b.at);
-    res.json({ me: { m: config.machineId, name: myName(), lan: powerApi ? await powerApi.lanId().catch(() => '') : '', ai: ctx.aiLogin ? ctx.aiLogin() : null },
+    res.json({ me: { m: config.machineId, name: myName(), lan: powerApi ? await powerApi.lanId().catch(() => '') : '', ai: ctx.aiLogin ? ctx.aiLogin() : null, ver: MY_VER },
       pcs: pcs.map(({ ev, ...x }) => x), events: events.slice(-300), prefs: config.mapPrefs || {} });
   });
   // 지도 설정: ⭐ 메인 PC · 📍 장소 이름 · 🤖 PC 마다 쓸 AI
@@ -1077,6 +1088,22 @@ module.exports = function peersModule(app, ctx) {
     } catch (e) { fail(errOf(e)); }
   }
 
+  /* ⬆ 그 PC 의 PT 를 메인과 같은 (최신) 버전으로 (2026-12-31 CEO 「PT 예전 버전 있는 곳들도 메인에서 메인과 동일한 버전으로」).
+     그 PC 의 /api/reboot 를 부른다 — 오래전부터 있던 「다시 켜기」: 세션을 저장하고 75 로 끝내면 start.bat 이 최신을 받아(git pull · 없으면 ZIP) 다시 켠다.
+     옛 PT 도 그 PC 가 이 PC 에게 「전부」를 줬으면 된다(손님 규칙). 아니면 403 → share. */
+  app.post('/api/map/pt-update', async (q, res) => {
+    const ids = [].concat((q.body && q.body.ids) || []).map(String).slice(0, 60);
+    const out = await Promise.all(ids.map(async id => {
+      const p = byId(id); if (!p) return { id, ok: false, err: 'no_pc' };
+      const b = await baseOf(p).catch(() => null); if (!b) return { id, name: p.name, ok: false, err: 'offline' };
+      const { r } = await jpost(b, '/api/reboot', p.token, {}, 10000).catch(() => ({ r: { status: 0 } }));
+      if (r.status === 403) return { id, name: p.name, ok: false, err: 'share' };
+      if (r.status !== 200) return { id, name: p.name, ok: false, err: 'send' };
+      verCache.delete(p.id); working.delete(p.id);
+      return { id, name: p.name, ok: true };
+    }));
+    res.json({ ok: true, results: out, ver: MY_VER });
+  });
   app.post('/api/map/ai-forget', (q, res) => { for (const id of [].concat((q.body && q.body.ids) || [])) forgetAi(String(id)); res.json({ ok: true }); });
   // ＋ 설치 링크 (join.js): 다른 PC 에게 「그 새 PC 도 이어 줘」
   async function relayJoin(pid, body) {

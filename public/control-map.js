@@ -260,7 +260,7 @@
     root.innerHTML = `<div class="cm-top"><b>${E(t.title)}</b>
         <span class="cm-leg"><span><i style="border-color:${COLOR.sent}"></i>${E(t.st.sent)}</span><span><i style="border-color:${COLOR.work}"></i>${E(t.st.work)}</span>
         <span><i style="border-color:${COLOR.done};border-top-style:solid"></i>${E(t.st.done)}</span><span><i style="border-color:${COLOR.fail};border-top-style:solid"></i>${E(t.st.fail)}</span></span>
-        <span class="cm-sp"></span><button id="cmapJoinBtn" title="${E(JT().btnT)}" aria-label="${E(JT().btn)}"><span class="ic">＋</span><span class="tx">${E(JT().btn)}</span></button><button id="cmapTplBtn" title="${E(t.tplT)}" aria-label="${E(t.tpl)}"><span class="ic">📐</span><span class="tx">${E(t.tpl.replace('📐 ', ''))}</span></button><button id="cmapReset" title="${E(t.resetT)}" aria-label="${E(t.reset)}"><span class="ic">↺</span><span class="tx">${E(t.reset)}</span></button><button id="cmapFit" aria-label="${E(t.fit)}"><span class="ic">⤢</span><span class="tx">${E(t.fit)}</span></button><button class="cm-x" id="cmapClose" title="${E(t.close)}">✕</button></div>
+        <span class="cm-sp"></span><button id="cmapUpdAll" hidden></button><button id="cmapJoinBtn" title="${E(JT().btnT)}" aria-label="${E(JT().btn)}"><span class="ic">＋</span><span class="tx">${E(JT().btn)}</span></button><button id="cmapTplBtn" title="${E(t.tplT)}" aria-label="${E(t.tpl)}"><span class="ic">📐</span><span class="tx">${E(t.tpl.replace('📐 ', ''))}</span></button><button id="cmapReset" title="${E(t.resetT)}" aria-label="${E(t.reset)}"><span class="ic">↺</span><span class="tx">${E(t.reset)}</span></button><button id="cmapFit" aria-label="${E(t.fit)}"><span class="ic">⤢</span><span class="tx">${E(t.fit)}</span></button><button class="cm-x" id="cmapClose" title="${E(t.close)}">✕</button></div>
       <div class="cm-stage" id="cmapStage"><div id="cmapLoad" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:14px;pointer-events:none">${E(t.loading)}</div><svg id="cmapSvg"><defs></defs><g id="cmapVp"></g></svg></div>
       <div class="cm-side" id="cmapSide"><div class="cm-rs" id="cmapRs" title="${E(AT().rsT)}"></div>
         <div class="cm-ibw" id="cmapIb"><h3>${E(t.inbox)} <small id="cmapCnt" style="color:#9ca3af;font-weight:400"></small><span class="cm-sp"></span><button class="cm-fs" data-fs="-1" title="${E(AT().fsDn)}">A−</button><button class="cm-fs" data-fs="1" title="${E(AT().fsUp)}">A+</button></h3>
@@ -280,6 +280,7 @@
     root.querySelector('#cmapFit').onclick = () => { fitted = false; draw(); };
     root.querySelector('#cmapTplBtn').onclick = () => { jnClose(); tplOpen(); };
     root.querySelector('#cmapJoinBtn').onclick = () => jnOpen();
+    root.querySelector('#cmapUpdAll').onclick = e => { const l = layout ? layout.M.pcs.filter(p => p.online && behind(p)) : []; if (l.length) ptUpdate(l, UT().everyone, e.currentTarget); };
     root.querySelector('#cmapReset').onclick = async () => {
       if (!confirm(L().resetQ)) return;
       const r = await api('POST', '/api/map/prefs', { pos: { reset: true } }); if (r && r.prefs) data.prefs = r.prefs;
@@ -568,8 +569,8 @@
   /* ── 지도 모양 만들기: 장소 › PC › 세션 ─────────────────────────── */
   function model() {
     const me = data.me, prefs = data.prefs || {}, stars = new Set(prefs.stars || []);
-    const pcs = [{ key: me.m, id: '', m: me.m, name: me.name, online: true, self: true, lan: me.lan, canPower: true, wake: false, ai: me.ai }]
-      .concat((data.pcs || []).map(p => ({ key: p.m || p.id, id: p.id, m: p.m, name: p.name, online: p.online, lan: p.lan, canPower: p.canPower, wake: p.wake, ai: p.ai })));
+    const pcs = [{ key: me.m, id: '', m: me.m, name: me.name, online: true, self: true, lan: me.lan, canPower: true, wake: false, ai: me.ai, ver: me.ver || '' }]
+      .concat((data.pcs || []).map(p => ({ key: p.m || p.id, id: p.id, m: p.m, name: p.name, online: p.online, lan: p.lan, canPower: p.canPower, wake: p.wake, ai: p.ai, ver: p.ver || '' })));
     const byKey = new Map(pcs.map(p => [p.key, p]));
     for (const p of pcs) { p.sess = []; p.hub = p.self || stars.has(p.m); }
     const peerOf = id => (data.pcs || []).find(p => p.id === id);
@@ -697,7 +698,7 @@
       const nm = el('text', { x: 32, y: 25, style: 'font-weight:700;font-size:14px' }, g); nm.textContent = (p.hub ? '⭐ ' : '') + clip(p.name, 20);
       const sub = el('text', { x: 32, y: 41, class: 'sub' }, g);
       const ai = ((data.prefs || {}).ai || {})[p.m];
-      sub.textContent = (p.self ? t.thisPc + ' · ' : '') + (p.online ? t.on : t.off) + ' · ' + fmt(t.sessions, { k: p.sess.filter(s => !s.ghost).length }) + (ai ? ' · 🤖 ' + agentLabel(ai.agent) : '');
+      sub.textContent = (p.self ? t.thisPc + ' · ' : '') + (behind(p) ? '⬆ ' + p.ver + ' · ' : '') + (p.online ? t.on : t.off) + ' · ' + fmt(t.sessions, { k: p.sess.filter(s => !s.ghost).length }) + (ai ? ' · 🤖 ' + agentLabel(ai.agent) : '');
       const head = el('rect', { width: b.w, height: HEAD_H, fill: 'transparent', style: 'cursor:move' }, g);
       el('title', {}, head).textContent = t.dragPc;
       head.addEventListener('pointerdown', e => startItem(e, 'pc:' + p.key, () => selectPc(p.key)));
@@ -787,6 +788,8 @@
     const inn = can.filter(p => p.ai && p.ai.claude + p.ai.gpt + p.ai.gemini > 0);
     h += `<div class="cm-row"><span class="lb">${E(t.aiLogin)}</span><span class="cm-hint">${E(fmt(t.grpAiSum, { n: inn.length, all: can.length }))}</span>
       <button class="warn" data-glogout="1"${inn.length ? '' : ' disabled'}>${E(fmt(t.grpLogout, { n: inn.length }))}</button></div>`;
+    const old = on.filter(behind);
+    h += `<div class="cm-row"><span class="lb">${E(UT().ver)}</span><span class="cm-hint">${E(old.length ? fmt(UT().oldN, { n: old.length, v: myVer() }) : fmt(UT().allSame, { v: myVer() }))}</span>${old.length ? `<button class="pri" data-gptu="1">${E(fmt(UT().updAll, { n: old.length }))}</button>` : ''}</div>`;
     if (cant.length) h += `<div class="cm-hint">${E(fmt(t.grpCant, { n: cant.map(p => p.name).join(', ') }))}</div>`;
     if (off.length && wk.length < off.length) h += `<div class="cm-hint">${E(fmt(t.grpNoMac, { n: off.filter(p => !p.wake).map(p => p.name).join(', ') }))}</div>`;
     const g = groupRes && groupRes.lan === pl.lan ? groupRes : null; const left = g ? Math.max(0, 15 - Math.round((Date.now() - g.at) / 1000)) : 0;
@@ -799,6 +802,7 @@
     bar.querySelectorAll('[data-gpw]').forEach(b => b.onclick = () => groupPower(pl, can, b.dataset.gpw, b));
     const gw = bar.querySelector('[data-gwake]'); if (gw) gw.onclick = () => groupWake(pl, wk, gw);
     const gl = bar.querySelector('[data-glogout]'); if (gl) gl.onclick = () => aiLogout(inn, pl.name, gl, pl);
+    const gu = bar.querySelector('[data-gptu]'); if (gu) gu.onclick = () => ptUpdate(old, pl.name, gu);
     bar.querySelector('[data-gname]').onclick = () => renamePlace(pl);
     const gc = bar.querySelector('[data-gcancel]'); if (gc) gc.onclick = () => groupPower(pl, g.ids, 'cancel', gc);
     if (g && left > 0 && !groupTick) groupTick = setTimeout(() => { groupTick = null; barSig = ''; paintBar(); }, 1000);
@@ -854,13 +858,13 @@
   /* ── 아래 「고른 것」 판 — 버튼은 여기 한 곳에만 ─────────────────────── */
   let barSig = '';
   function paintBar(soft) {
-    paintSide();
+    paintSide(); paintUpdAll();
     const bar = root && root.querySelector('#cmapBar'); if (!bar) return;
     const t = L(), M = layout && layout.M;
     const pc = M && sel.pc ? M.byKey.get(sel.pc) : null;
     const ss = sel.sids.map(sessByKey).filter(Boolean);
-    const sig = JSON.stringify([sel, pc && [pc.online, pc.canPower, pc.wake, pc.hub, pc.sess.length, pc.ai], ss.map(s => [s.busy, s.alive]), (data && data.prefs) || {}, aiScope,
-      sel.place && M ? (M.places.find(x => x.lan === sel.place) || { pcs: [] }).pcs.map(p => [p.m, p.online, p.canPower, p.wake, p.ai]) : 0]);
+    const sig = JSON.stringify([sel, pc && [pc.online, pc.canPower, pc.wake, pc.hub, pc.sess.length, pc.ai, pc.ver], ptuRes && ptuRes.at, ss.map(s => [s.busy, s.alive]), (data && data.prefs) || {}, aiScope,
+      sel.place && M ? (M.places.find(x => x.lan === sel.place) || { pcs: [] }).pcs.map(p => [p.m, p.online, p.canPower, p.wake, p.ai, p.ver]) : 0]);
     if (soft && sig === barSig) return;
     // 쓰던 요청 글은 다시 그려도 남긴다
     const keep = (bar.querySelector('#cmapReq') || {}).value || '';
@@ -885,8 +889,10 @@
       h += `<div class="cm-row"><span class="lb">${E(t.aiLogin)}</span><span class="cm-hint" style="color:${a ? (n ? '#e5e7eb' : '#4ade80') : '#9ca3af'}">${E(a ? (n ? aiTxt(a) : t.aiOut) : t.aiOld)}</span>
         ${a && n && (pc.self || pc.canPower) ? `<button class="warn" data-logout="1">${E(t.logout)}</button>` : ''}${a && n && !pc.self && !pc.canPower ? `<span class="cm-hint">${E(t.noPower)}</span>` : ''}</div>`;
     }
+    if (pc.online && !pc.self) h += `<div class="cm-row"><span class="lb">${E(UT().ver)}</span><span class="cm-hint" style="color:${behind(pc) ? '#fbbf24' : '#4ade80'}">${E(!pc.ver ? UT().unk : behind(pc) ? fmt(UT().old1, { a: pc.ver, v: myVer() }) : fmt(UT().same, { a: pc.ver }))}</span>${behind(pc) ? `<button class="pri" data-ptu="1">${E(UT().upd)}</button>` : ''}</div>`;
     h += aiRow(pc);
     bar.innerHTML = h;
+    const pu = bar.querySelector('[data-ptu]'); if (pu) pu.onclick = () => ptUpdate([pc], pc.name, pu);
     const lo = bar.querySelector('[data-logout]'); if (lo) lo.onclick = () => aiLogout([pc], pc.name, lo);
     const ta = bar.querySelector('#cmapReq');
     if (ta) {
@@ -1104,6 +1110,39 @@
     box.querySelectorAll('[data-cp]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(cleanReq(turns[+b.dataset.cp].req)); flashToast(t.copied); } catch (e) {} });
     box.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => { const q = cleanReq(turns[+b.dataset.rs].req); if (confirm(t.resendQ + '\n\n' + q.slice(0, 300))) askSend(q); });
     const mo = box.querySelector('#cmapAskMore'); if (mo) mo.onclick = () => { ask.last = Math.min(200, ask.last + 15); ask.listSig = ''; box.dataset.done = ''; askLoad(); };
+  }
+  /* ⬆ 옛 PT 를 메인과 같은 버전으로 (peers.js /api/map/pt-update → 그 PC 의 /api/reboot → start.bat 이 최신을 받아 다시 켬) */
+  const US = {
+    ko: { ver: 'PT 버전', same: '{a} — 메인과 같아요', old1: '{a} → 메인 {v}', unk: '확인 중…', upd: '⬆ PT 업데이트', updAll: '⬆ 모두 PT 업데이트 ({n})', oldN: '옛 버전 {n}대 (메인 {v})', allSame: '모두 메인과 같아요 ({v})',
+      top: '⬆ 옛 PT {n}대', topT: '연결된 PC 중 메인보다 옛 PT — 눌러서 모두 업데이트', everyone: '옛 PT 인 PC 모두',
+      q: '{who} — PT 를 다시 켜서 메인과 같은 최신 버전({v})으로 올릴까요?\n\n· 대상: {n}\n· 그 PC 에서 일하던 AI 는 잠깐 끊기고, PT 가 다시 켜지면 세션이 다시 열려요 (1~2분).\n· 그 PC 가 이 PC 에게 「전부」를 줬어야 돼요.',
+      done: 'PT 업데이트: ✅ {ok}대 시작 · ❌ {bad}대 — 1~2분 뒤 새 버전으로 다시 나타나요', err: { share: '그 PC 가 이 PC 에게 「전부」를 안 줬어요', offline: '꺼져 있어요', send: '못 보냈어요', no_pc: '연결 목록에 없어요' } },
+    en: { ver: 'PT version', same: '{a} — same as main', old1: '{a} → main {v}', unk: 'checking…', upd: '⬆ Update PT', updAll: '⬆ Update PT on all ({n})', oldN: '{n} on an older version (main {v})', allSame: 'All same as main ({v})',
+      top: '⬆ {n} old PT', topT: 'Linked PCs running an older PT than main — click to update all', everyone: 'all PCs with an old PT',
+      q: '{who} — restart PT and update to the main PC\'s version ({v})?\n\n· PCs: {n}\n· AI working there pauses briefly; sessions reopen when PT is back (1–2 min).\n· That PC must give this PC "All".',
+      done: 'PT update: ✅ {ok} started · ❌ {bad} — they come back on the new version in 1–2 min', err: { share: 'that PC has not given this PC "All"', offline: 'off', send: 'could not send', no_pc: 'not linked' } },
+  };
+  const UT = () => (L() === KO ? US.ko : US.en);
+  const myVer = () => (data && data.me && data.me.ver) || '';
+  const vnum = v => String(v || '').split('.').map(n => parseInt(n, 10) || 0);
+  const vlt = (a, b) => { const x = vnum(a), y = vnum(b); for (let i = 0; i < Math.max(x.length, y.length); i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
+  const behind = p => !p.self && !!p.ver && !!myVer() && vlt(p.ver, myVer());
+  let ptuRes = null;
+  function paintUpdAll() {
+    const b = root && root.querySelector('#cmapUpdAll'); if (!b || !layout) return;
+    const n = layout.M.pcs.filter(p => p.online && behind(p)).length;
+    b.hidden = !n; if (n) { b.className = 'warn'; b.title = UT().topT; b.innerHTML = `<span class="ic">⬆</span><span class="tx">${E(fmt(UT().top, { n }).replace('⬆ ', ''))}</span>`; }
+  }
+  async function ptUpdate(list, who, btn) {
+    const t = UT(); if (!list.length) return;
+    if (!confirm(fmt(t.q, { who, v: myVer(), n: list.map(p => p.name + ' (' + (p.ver || '?') + ')').join(', ') }))) return;
+    if (btn) btn.disabled = true;
+    const r = await api('POST', '/api/map/pt-update', { ids: list.map(p => p.id) }, 30000);
+    if (btn) btn.disabled = false;
+    const rs = (r && r.results) || [], bad = rs.filter(x => !x.ok);
+    ptuRes = { at: Date.now(), rs };
+    flashToast(fmt(t.done, { ok: rs.length - bad.length, bad: bad.length }) + (bad.length ? '\n' + bad.map(x => '❌ ' + (x.name || x.id) + ' — ' + (t.err[x.err] || x.err)).join('\n') : ''));
+    barSig = ''; paintBar(); setTimeout(refresh, 3000);
   }
   function paintInbox() {
     const box = root && root.querySelector('#cmapList'); if (!box || !data) return;
