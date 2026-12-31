@@ -17,11 +17,33 @@
     ai: '🤖 사용할 AI', aiScope1: '이 PC', aiScopeAll: '모든 PC', aiApply: '지금 세션에 적용', aiSaved: '{n} 의 기본 AI 를 저장했어요 — 새 세션에 씁니다',
     aiApplyQ: '{n} 의 AI 세션 {k}개를 {a} 로 바꿀까요?\n바꾸는 세션은 다시 시작됩니다(대화는 이어짐). 일하는 중인 세션은 건너뜁니다.',
     aiDone: '{k}개 바꿈', aiSkip: ' · 일하는 중이라 건너뜀 {b}개', aiNone: '바꿀 AI 세션이 없어요',
-    off: '꺼짐', on: '켜짐', noPower: '그 PC 의 ⚙ 설정에서 이 PC 에 「끄기·다시 시작·잠자기: 허용」을 켜야 해요', noMac: '켜기: 그 PC 가 켜져 있을 때 한 번 연결돼야 해요',
+    off: '꺼짐', on: '켜짐', noPower: '그 PC 의 ⚙ 설정에서 이 PC 에 「끄기·다시 시작·잠자기·AI 로그아웃: 허용」을 켜야 해요', noMac: '켜기: 그 PC 가 켜져 있을 때 한 번 연결돼야 해요',
     pwQ: { shutdown: '{n} 을(를) 끌까요? 15초 뒤 꺼집니다.', restart: '{n} 을(를) 다시 시작할까요? 15초 뒤 다시 시작합니다.', sleep: '{n} 을(를) 잠자기로 둘까요?' },
     pwDone: '{n}: 요청했어요', pwFail: '하지 못했어요', wakeSent: '{n} 에 깨우기 신호를 보냈어요 ({v})', more: '+{k}개 더', sessions: '세션 {k}개',
     legend: '선 색', empty: '아직 오간 요청이 없어요. 세션을 누르고 아래에서 요청을 보내 보세요.', ans: '답', req: '요청', ago: '{t} 전',
     dragPlace: '끌어서 이 장소를 통째로 옮기기', dragPlaceT: '끌기 = 장소 통째로 옮기기 · 누르기 = 이름 바꾸기', dragPc: '끌기 = 이 PC 만 옮기기 · 누르기 = 고르기',
+    grpSum: 'PC {n}대 · 켜짐 {on} · 꺼짐 {off}', grpSelf: '이 PC 는 빠짐', grpAll: '이 장소 PC 모두',
+    grp: { shutdown: '⏻ 모두 끄기 ({n})', restart: '🔄 모두 다시 시작 ({n})', sleep: '🌙 모두 잠자기 ({n})' }, grpWake: '⚡ 꺼진 PC 모두 켜기 ({n})',
+    grpCant: '끄기 허용이 안 된 PC 는 빠져요: {n} — 그 PC 의 ⚙ 설정 → 다른 PC 에서 허용', grpNoMac: '켜기 정보가 없어 못 켜는 PC: {n} — 한 번 켜진 상태로 PT 1.90.128 이상이어야 해요',
+    grpQ: { shutdown: '「{p}」 PC {n}대를 모두 끌까요? 15초 뒤 꺼집니다.\n{names}', restart: '「{p}」 PC {n}대를 모두 다시 시작할까요? 15초 뒤 다시 시작합니다.\n{names}', sleep: '「{p}」 PC {n}대를 모두 잠자기로 둘까요?\n{names}' },
+    grpVerb: { shutdown: '끄기', restart: '다시 시작', sleep: '잠자기', wake: '켜기 신호', cancel: '취소', logout: 'AI 로그아웃' },
+    aiLogin: 'AI 로그인', aiOut: '🔒 모두 로그아웃됨', aiOld: '그 PC 의 PT 를 1.90.131 이상으로 올리면 보여요', logout: '🔒 AI 로그아웃',
+    logoutQ: '{n} 의 AI(Claude·GPT·Gemini) 로그인을 모두 지울까요?\n지금 도는 AI 세션은 닫히고, 다시 쓰려면 그 PC 에서 다시 로그인해야 해요.',
+    logoutQs: '「{n}」 PC {c}대의 AI(Claude·GPT·Gemini) 로그인을 모두 지울까요?\n{names}\n지금 도는 AI 세션은 닫히고, 다시 쓰려면 각 PC 에서 다시 로그인해야 해요.',
+    logoutDone: 'AI 로그아웃: ✅ {ok}대 · ❌ {bad}대 · 닫은 세션 {s}개', grpAiSum: 'AI 로그인된 PC {n}대 / 로그아웃할 수 있는 PC {all}대', grpLogout: '🔒 모두 AI 로그아웃 ({n})', grpDone: '{a} 보냄: ✅ {ok}대 · ❌ {bad}대', grpCancel: '↩ 모두 취소 ({s}초 안)',
+    tpl: '📐 배치 템플릿', tplT: '어느 PC 에 어떤 역할의 AI 를 띄울지 저장해 두고, 새 프로젝트에 한 번에 깔기',
+    tplNone: '아직 저장한 템플릿이 없어요.\n① 지도에서 세션을 누르고 Ctrl(⌘)+누르기로 더 고른 뒤\n② 아래 [＋ 고른 세션으로 새 템플릿] 을 누르세요.',
+    tplNew: '＋ 고른 세션으로 새 템플릿 ({n}개)', tplNewHint: '지도에서 세션을 누르고 Ctrl(⌘)+누르기로 여러 개 고르면 그 배치로 만들어요',
+    tplDel: '지우기', tplRm: '빼기', tplBlank: '＋ 빈 템플릿', tplApply: '▶ 적용', tplEdit: '고치기', tplDelQ: '「{n}」 템플릿을 지울까요?', tplSum: 'PC {p}대 · AI {a}개',
+    tplClose: '닫기', tplBackList: '‹ 목록으로', tplName: '템플릿 이름', tplNamePh: '예: 웹사이트 팀 (설계·개발·테스트)',
+    tplRole: '역할 이름', tplPc: 'PC', tplAgent: 'AI', tplModel: '모델', tplPrompt: '켜지면 처음 보낼 지시 (비우면 안 보냄) — 예: 너는 테스트 담당. 요청받으면 시험하고 결과만 답해',
+    tplAddRole: '＋ 역할 추가', tplSave: '저장', tplSaved: '템플릿을 저장했어요', tplPath: '저장된 폴더: ', tplNoRole: '역할이 하나도 없어요',
+    tplModeProj: '📁 새 프로젝트 폴더', tplModeSame: '📌 저장된 폴더 그대로', tplProj: '프로젝트 폴더 (이 PC)', tplProjPh: '예: D:\\projects\\new-site',
+    tplProjHint: '이 PC 는 이 폴더로 세션을 열고, 다른 PC 에는 이 폴더를 복사해 그 PC 의 PT-trees 에 tree 로 엽니다 (git 폴더여야 해요 — 다른 PC 로 tree 보내기와 같아요).',
+    tplSameHint: '각 PC 에서 저장할 때의 폴더로 세션을 다시 엽니다 (같은 팀을 다시 켤 때).',
+    tplGo: '▶ 적용 — PC {p}대에 AI {a}개 만들기', tplOff: '꺼진 PC: {n} — 지도에서 ⚡ 켜기 후 적용하세요', tplRunning: '적용하는 중…', tplDone: '끝: ✅ {ok}개 · ❌ {bad}개',
+    tplStep: { wait: '차례 기다리는 중', make: '세션 만드는 중', makeP: '프로젝트 복사 · 세션 만드는 중', boot: 'AI 켜지는 중 (첫 지시 기다림)', send: '첫 지시 보내는 중', ok: '✅ 완료', okP: '✅ 완료 · 첫 지시 보냄' },
+    tplErr: { no_pc: '연결된 PC 가 아니에요', offline: 'PC 가 꺼져 있어요 — 지도에서 ⚡ 켜기 후 다시', not_git: '프로젝트 폴더가 git 이 아니라 다른 PC 로 복사 못 해요 — 「저장된 폴더 그대로」로 하거나 그 폴더를 git 으로', no_folder: '폴더가 없어요', share: '그 PC 가 이 PC 에게 「전부」를 주지 않아 세션을 못 만들어요 — 그 PC 의 ⚙ 설정 → 다른 PC → 전부', not_ready: '세션은 만들었지만 3분 안에 AI 가 준비되지 않아 첫 지시는 못 보냈어요', send: '세션은 만들었지만 첫 지시 보내기 실패', create: '세션을 못 만들었어요', running: '이 템플릿은 이미 적용하는 중이에요' },
     loading: 'PC·세션 정보를 불러오는 중… (연결된 PC 가 많으면 몇 초 걸려요)', loadFail: '아직 못 불러왔어요 — 2.5초마다 다시 시도합니다',
     reset: '배치 처음대로', resetT: '끌어서 옮긴 자리를 모두 처음 자리로', resetQ: '끌어서 옮긴 장소·PC 자리를 모두 처음대로 돌릴까요?',
     busy: '일하는 중', idle: '쉬는 중', dead: '꺼짐', ask: '선택 기다림', btn: '관제 지도 — 여러 PC 의 AI 가 주고받는 일을 한눈에 보고 조종',
@@ -37,11 +59,33 @@
     ai: '🤖 AI to use', aiScope1: 'This PC', aiScopeAll: 'All PCs', aiApply: 'Apply to sessions now', aiSaved: 'Saved the default AI for {n} — used for new sessions',
     aiApplyQ: 'Switch {k} AI session(s) on {n} to {a}?\nThey restart (the conversation continues). Busy sessions are skipped.',
     aiDone: '{k} switched', aiSkip: ' · {b} busy, skipped', aiNone: 'No AI sessions to switch',
-    off: 'off', on: 'on', noPower: "Turn on 「Allow shutdown/restart」 for this PC in that PC's ⚙ Settings", noMac: 'Turn on: it has to be connected once while it is on',
+    off: 'off', on: 'on', noPower: "Turn on 「Allow shutdown/restart/AI log out」 for this PC in that PC's ⚙ Settings", noMac: 'Turn on: it has to be connected once while it is on',
     pwQ: { shutdown: 'Shut down {n}? It turns off in 15 seconds.', restart: 'Restart {n}? It restarts in 15 seconds.', sleep: 'Put {n} to sleep?' },
     pwDone: '{n}: requested', pwFail: 'Could not do it', wakeSent: 'Sent the wake-up signal to {n} ({v})', more: '+{k} more', sessions: '{k} sessions',
     legend: 'Lines', empty: 'No requests yet. Click a session and send one below.', ans: 'Answer', req: 'Request', ago: '{t} ago',
     dragPlace: 'Drag to move this whole place', dragPlaceT: 'Drag = move the whole place · click = rename', dragPc: 'Drag = move just this PC · click = select',
+    grpSum: '{n} PCs · {on} on · {off} off', grpSelf: 'this PC excluded', grpAll: 'All PCs here',
+    grp: { shutdown: '⏻ Shut down all ({n})', restart: '🔄 Restart all ({n})', sleep: '🌙 Sleep all ({n})' }, grpWake: '⚡ Turn on all off PCs ({n})',
+    grpCant: 'Left out (power not allowed): {n} — allow it on that PC: ⚙ Settings → Other PCs', grpNoMac: 'Cannot turn on (no wake info): {n} — needs PT 1.90.128+ while on once',
+    grpQ: { shutdown: 'Shut down all {n} PCs in "{p}"? They turn off in 15 seconds.\n{names}', restart: 'Restart all {n} PCs in "{p}"? They restart in 15 seconds.\n{names}', sleep: 'Put all {n} PCs in "{p}" to sleep?\n{names}' },
+    grpVerb: { shutdown: 'Shut down', restart: 'Restart', sleep: 'Sleep', wake: 'Wake signal', cancel: 'Cancel', logout: 'AI log out' },
+    aiLogin: 'AI login', aiOut: '🔒 All logged out', aiOld: 'Update that PC to PT 1.90.131+ to see this', logout: '🔒 Log out AI',
+    logoutQ: 'Remove every AI login (Claude · GPT · Gemini) on {n}?\nRunning AI sessions close; you will need to log in on that PC again.',
+    logoutQs: 'Remove every AI login (Claude · GPT · Gemini) on all {c} PCs in "{n}"?\n{names}\nRunning AI sessions close; each PC needs a new login.',
+    logoutDone: 'AI log out: ✅ {ok} · ❌ {bad} · {s} sessions closed', grpAiSum: '{n} PCs logged in / {all} PCs you may log out', grpLogout: '🔒 Log out AI on all ({n})', grpDone: '{a} sent: ✅ {ok} · ❌ {bad}', grpCancel: '↩ Cancel all ({s}s left)',
+    tpl: '📐 Layouts', tplT: 'Save which PC runs which AI role, then set it all up for a new project in one go',
+    tplNone: 'No layouts yet.\n① Click a session on the map, Ctrl(⌘)+click to pick more\n② Press [+ New layout from picked sessions] below.',
+    tplNew: '+ New layout from picked sessions ({n})', tplNewHint: 'Click sessions on the map (Ctrl/⌘+click for more) to build a layout from them',
+    tplDel: 'Delete', tplRm: 'Remove', tplBlank: '+ Empty layout', tplApply: '▶ Apply', tplEdit: 'Edit', tplDelQ: 'Delete layout "{n}"?', tplSum: '{p} PCs · {a} AIs',
+    tplClose: 'Close', tplBackList: '‹ Back to list', tplName: 'Layout name', tplNamePh: 'e.g. Web team (design · build · test)',
+    tplRole: 'Role name', tplPc: 'PC', tplAgent: 'AI', tplModel: 'Model', tplPrompt: 'First instruction once ready (empty = none), e.g. You are the tester. Test when asked and reply briefly',
+    tplAddRole: '+ Add role', tplSave: 'Save', tplSaved: 'Layout saved', tplPath: 'Saved folder: ', tplNoRole: 'No roles yet',
+    tplModeProj: '📁 New project folder', tplModeSame: '📌 Saved folders', tplProj: 'Project folder (this PC)', tplProjPh: 'e.g. D:\\projects\\new-site',
+    tplProjHint: 'This PC opens sessions in this folder; other PCs get a copy as a tree in their PT-trees (must be a git folder — same as Send tree to another PC).',
+    tplSameHint: 'Each PC reopens sessions in the folder saved with the layout (to restart the same team).',
+    tplGo: '▶ Apply — create {a} AIs on {p} PCs', tplOff: 'Off: {n} — turn them on (⚡) on the map first', tplRunning: 'Applying…', tplDone: 'Done: ✅ {ok} · ❌ {bad}',
+    tplStep: { wait: 'Waiting its turn', make: 'Creating session', makeP: 'Copying project · creating session', boot: 'AI starting (waiting to send first instruction)', send: 'Sending first instruction', ok: '✅ Done', okP: '✅ Done · first instruction sent' },
+    tplErr: { no_pc: 'Not a linked PC', offline: 'PC is off — turn it on (⚡) on the map and retry', not_git: 'Project folder is not git, so it cannot be copied to other PCs — use "Saved folders" or make it a git folder', no_folder: 'Folder not found', share: 'That PC does not give this PC "All", so no session can be created — on that PC: ⚙ Settings → Other PCs → All', not_ready: 'Session created, but the AI was not ready within 3 minutes, so the first instruction was not sent', send: 'Session created, but sending the first instruction failed', create: 'Could not create the session', running: 'This layout is already being applied' },
     loading: 'Loading PCs and sessions… (a few seconds with many linked PCs)', loadFail: 'Not loaded yet — retrying every 2.5 seconds',
     reset: 'Reset layout', resetT: 'Put every moved place and PC back', resetQ: 'Put every place and PC you moved back where it started?',
     busy: 'working', idle: 'idle', dead: 'off', ask: 'waiting for a choice', btn: 'Control map — see and steer the work AIs pass between your PCs',
@@ -65,7 +109,8 @@
 #cmapBtn:hover{background:#1f2937}
 #cmap{position:fixed;inset:0;z-index:900;background:#0b1020;color:#e5e7eb;display:grid;grid-template-columns:1fr 340px;grid-template-rows:48px 1fr auto;font-size:13px}
 #cmap .cm-top{grid-column:1/3;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid #1f2937;background:#111827}
-#cmap .cm-top b{font-size:15px}
+#cmap .cm-top b{font-size:15px;white-space:nowrap}
+#cmap .cm-top button .ic{margin-right:4px}
 #cmap .cm-leg{display:flex;gap:10px;align-items:center;color:#9ca3af;font-size:12px;flex-wrap:wrap}
 #cmap .cm-leg i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:4px}
 #cmap .cm-sp{flex:1}
@@ -105,6 +150,33 @@
 #cmap .cm-bar textarea{flex:1;min-width:200px;min-height:44px;max-height:140px;resize:vertical;background:#0b1020;color:#f3f4f6;border:1px solid #374151;border-radius:8px;padding:8px;font-family:inherit;font-size:13px}
 #cmap select{background:#0b1020;color:#f3f4f6;border:1px solid #374151;border-radius:8px;padding:6px 8px;font-family:inherit;font-size:12px}
 #cmap .cm-hint{color:#9ca3af;font-size:12px}
+#cmapTpl{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+#cmapTpl .dl{background:#000;border:1px solid #374151;border-radius:16px;width:min(920px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#cmapTpl .dh{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #1f2937}
+#cmapTpl .dh b{font-size:16px;flex:1}
+#cmapTpl .db{overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-height:0}
+#cmapTpl .df{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:12px 14px;border-top:1px solid #1f2937;flex-wrap:wrap}
+#cmapTpl .df .cm-hint{flex:1;min-width:200px}
+#cmapTpl .df button{font-size:14px;padding:10px 16px}
+#cmapTpl .tl{display:flex;gap:8px;align-items:center;border:1px solid #1f2937;border-radius:12px;padding:10px 12px;background:#0f172a}
+#cmapTpl .tl .nm{flex:1;min-width:0}
+#cmapTpl .tl .nm b{font-size:14px}
+#cmapTpl .tl .nm small{display:block;color:#9ca3af;font-size:12px;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cmapTpl .tl button{font-size:13px;padding:8px 12px}
+#cmapTpl input,#cmapTpl textarea{background:#0b1020;color:#f3f4f6;border:1px solid #374151;border-radius:8px;padding:8px;font-family:inherit;font-size:14px;box-sizing:border-box}
+#cmapTpl .rl{border:1px solid #1f2937;border-radius:12px;padding:10px;background:#0f172a;display:grid;grid-template-columns:150px 1fr 150px 160px auto;gap:8px;align-items:center}
+#cmapTpl .rl textarea{grid-column:1/6;min-height:60px;max-height:160px;resize:vertical;width:100%}
+#cmapTpl .rl .fp{grid-column:1/6;color:#6b7280;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cmapTpl .rl select,#cmapTpl .rl input{width:100%;min-width:0}
+#cmapTpl .tg{display:inline-flex}
+#cmapTpl .tg button{border-radius:0;font-size:13px;padding:9px 14px}
+#cmapTpl .tg button:first-child{border-radius:8px 0 0 8px}#cmapTpl .tg button:last-child{border-radius:0 8px 8px 0}
+#cmapTpl .st{display:flex;gap:8px;align-items:center;border-bottom:1px solid #1f2937;padding:8px 2px;font-size:13px}
+#cmapTpl .st .w{flex:0 0 170px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cmapTpl .st .r{flex:1;min-width:0;color:#cbd5e1}
+#cmapTpl .st.ok .r{color:#4ade80}#cmapTpl .st.fail .r{color:#f87171}#cmapTpl .st.run .r{color:#fbbf24}
+#cmapTpl .sum{color:#cbd5e1;font-size:13px;line-height:1.6}
+@media (max-width:760px){#cmapTpl .rl{grid-template-columns:1fr 1fr auto}#cmapTpl .rl [data-rm]{grid-column:3;grid-row:1}#cmapTpl .rl [data-k=model]{grid-column:2/4}#cmapTpl .rl textarea,#cmapTpl .rl .fp{grid-column:1/4}#cmapTpl .tl .nm{flex-basis:100%}#cmapTpl .tl{flex-wrap:wrap}#cmapTpl .st .w{flex-basis:110px}}
 #cmap .pc rect.card{fill:#111827;stroke:#374151;stroke-width:1.5}
 #cmap .pc.hub rect.card{stroke:#a78bfa;stroke-width:2.5}
 #cmap .pc.off rect.card{fill:#0f1422;stroke-dasharray:5 4}
@@ -118,6 +190,7 @@
 #cmap .pc .row text{font-size:12px}
 #cmap .place{fill:rgba(124,58,237,.05);stroke:#4c1d95;stroke-dasharray:8 6;stroke-width:1.5;cursor:move}
 #cmap .place:hover{stroke:#a78bfa;fill:rgba(124,58,237,.09)}
+#cmap .place.sel{stroke:#f472b6;stroke-width:3;stroke-dasharray:none;fill:rgba(244,114,182,.06)}
 #cmap .place-t{fill:#a78bfa;font-size:13px;font-weight:700;cursor:move}
 #cmap .place-t:hover{fill:#ddd6fe;text-decoration:underline}
 #cmap .spoke{stroke:#1f2a44;stroke-width:2}
@@ -135,6 +208,7 @@
   #cmap .cm-side{grid-row:4;grid-column:1;max-height:32vh;border-left:0;border-top:1px solid #1f2937}
   #cmap .cm-bar{grid-row:3;max-height:40vh}
   #cmap .cm-leg{display:none}
+  #cmap .cm-top button .tx{display:none}#cmap .cm-top button .ic{margin:0;font-size:15px}
 }`;
     document.head.appendChild(st);
   }
@@ -154,7 +228,7 @@
     root.innerHTML = `<div class="cm-top"><b>${E(t.title)}</b>
         <span class="cm-leg"><span><i style="border-color:${COLOR.sent}"></i>${E(t.st.sent)}</span><span><i style="border-color:${COLOR.work}"></i>${E(t.st.work)}</span>
         <span><i style="border-color:${COLOR.done};border-top-style:solid"></i>${E(t.st.done)}</span><span><i style="border-color:${COLOR.fail};border-top-style:solid"></i>${E(t.st.fail)}</span></span>
-        <span class="cm-sp"></span><button id="cmapReset" title="${E(t.resetT)}">${E(t.reset)}</button><button id="cmapFit">${E(t.fit)}</button><button class="cm-x" id="cmapClose" title="${E(t.close)}">✕</button></div>
+        <span class="cm-sp"></span><button id="cmapTplBtn" title="${E(t.tplT)}" aria-label="${E(t.tpl)}"><span class="ic">📐</span><span class="tx">${E(t.tpl.replace('📐 ', ''))}</span></button><button id="cmapReset" title="${E(t.resetT)}" aria-label="${E(t.reset)}"><span class="ic">↺</span><span class="tx">${E(t.reset)}</span></button><button id="cmapFit" aria-label="${E(t.fit)}"><span class="ic">⤢</span><span class="tx">${E(t.fit)}</span></button><button class="cm-x" id="cmapClose" title="${E(t.close)}">✕</button></div>
       <div class="cm-stage" id="cmapStage"><div id="cmapLoad" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:14px;pointer-events:none">${E(t.loading)}</div><svg id="cmapSvg"><defs></defs><g id="cmapVp"></g></svg></div>
       <div class="cm-side"><h3>${E(t.inbox)} <small id="cmapCnt" style="color:#9ca3af;font-weight:400"></small></h3>
         <div class="cm-tabs"><button data-ib="active">${E(t.active)}</button><button data-ib="all">${E(t.all)}</button></div>
@@ -170,6 +244,7 @@
     }
     root.querySelector('#cmapClose').onclick = close;
     root.querySelector('#cmapFit').onclick = () => { fitted = false; draw(); };
+    root.querySelector('#cmapTplBtn').onclick = () => tplOpen();
     root.querySelector('#cmapReset').onclick = async () => {
       if (!confirm(L().resetQ)) return;
       const r = await api('POST', '/api/map/prefs', { pos: { reset: true } }); if (r && r.prefs) data.prefs = r.prefs;
@@ -185,11 +260,16 @@
     timer = setInterval(refresh, 2500);
   }
   function close() {
-    clearInterval(timer); timer = null;
+    clearInterval(timer); timer = null; tplClose();
     document.removeEventListener('keydown', onKey);
     if (root) root.remove(); root = null; layout = null;
   }
-  function onKey(e) { if (e.key === 'Escape' && root && !document.querySelector('dialog[open]')) { e.preventDefault(); close(); } }
+  function onKey(e) {
+    if (e.key !== 'Escape' || !root || document.querySelector('dialog[open]')) return;
+    e.preventDefault();
+    if (tpl) return tplBack();   // 📐 창이 열려 있으면 한 단계 뒤로 (맨 처음 창에서만 닫힘)
+    close();
+  }
 
   async function refresh() {
     const [m, s] = await Promise.all([api('GET', '/api/map', null, 8000), api('GET', '/api/sessions', null, 8000)]);
@@ -202,11 +282,153 @@
     draw(); paintInbox(); paintBar(true);
   }
 
+  /* ── 📐 배치 템플릿 창 — 목록 › 고치기 / 적용 (✕·Esc 는 한 단계 뒤로) ─────────── */
+  let tpl = null;   // { view: 'list'|'edit'|'apply', lays, cur, job, mode, proj }
+  const AGS = [['claude', '🟣 Claude'], ['codex', '🟢 Codex (GPT)'], ['gemini', '🔵 Gemini'], ['shell', '⬛ Shell']];
+  const mdOpts = (ag, md) => typeof modelOptionsFor === 'function' && ag !== 'shell' ? modelOptionsFor(ag, md || 'default') : `<option value="default">default</option>`;
+  const allPcs = () => (layout && layout.M ? layout.M.pcs : []);
+  const pcByM = m => allPcs().find(p => p.m === m);
+  async function tplOpen(view) {
+    const r = await api('GET', '/api/map/layouts');
+    tpl = Object.assign(tpl || {}, { view: view || 'list', lays: (r && r.layouts) || [] });
+    tplPaint();
+  }
+  function tplClose() { if (tpl && tpl.poll) clearInterval(tpl.poll); tpl = null; const d = root && root.querySelector('#cmapTpl'); if (d) d.remove(); }
+  function tplBack() {
+    if (!tpl) return;
+    if (tpl.view === 'list') return tplClose();
+    if (tpl.poll) { clearInterval(tpl.poll); tpl.poll = null; }
+    tpl.view = 'list'; tpl.job = null; tplOpen('list');
+  }
+  function tplShell(title, body, foot) {
+    let d = root.querySelector('#cmapTpl');
+    if (!d) { d = document.createElement('div'); d.id = 'cmapTpl'; root.appendChild(d); d.addEventListener('click', e => { if (e.target === d) tplBack(); }); }
+    d.innerHTML = `<div class="dl"><div class="dh"><b>${title}</b><button class="cm-x" id="cmapTplX" title="${E(L().close)}">✕</button></div>
+      <div class="db">${body}</div><div class="df">${foot}</div></div>`;
+    d.querySelector('#cmapTplX').onclick = tplBack;
+    return d;
+  }
+  function tplPaint() {
+    if (!tpl || !root) return;
+    const t = L();
+    if (tpl.view === 'edit') return tplPaintEdit();
+    if (tpl.view === 'apply') return tplPaintApply();
+    const nSel = sel.sids.length;
+    const body = tpl.lays.length ? tpl.lays.map(l => {
+      const pcs = new Set(l.roles.map(r => r.m));
+      const who = l.roles.map(r => (pcByM(r.m) || { name: r.pc }).name + ': ' + r.title).join(' · ');
+      return `<div class="tl"><div class="nm"><b>${E(l.name)}</b><small>${E(fmt(t.tplSum, { p: pcs.size, a: l.roles.length }))} — ${E(who)}</small></div>
+        <button class="pri" data-ap="${E(l.id)}">${E(t.tplApply)}</button><button data-ed="${E(l.id)}">${E(t.tplEdit)}</button><button data-del="${E(l.id)}">${E(t.tplDel)}</button></div>`;
+    }).join('') : `<div class="cm-empty" style="white-space:pre-line">${E(t.tplNone)}</div>`;
+    const foot = `<span class="cm-hint">${nSel ? '' : E(t.tplNewHint)}</span><button id="cmapTplBlank">${E(t.tplBlank)}</button>
+      <button class="pri" id="cmapTplNew"${nSel ? '' : ' disabled'}>${E(fmt(t.tplNew, { n: nSel }))}</button><button id="cmapTplClose">${E(t.tplClose)}</button>`;
+    const d = tplShell(E(t.tpl), body, foot);
+    d.querySelector('#cmapTplClose').onclick = tplClose;
+    d.querySelectorAll('[data-ap]').forEach(b => b.onclick = () => { tpl.cur = tpl.lays.find(l => l.id === b.dataset.ap); tpl.job = null; tpl.mode = null; tpl.view = 'apply'; tplPaint(); });
+    d.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { tpl.cur = JSON.parse(JSON.stringify(tpl.lays.find(l => l.id === b.dataset.ed))); tpl.view = 'edit'; tplPaint(); });
+    d.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+      const l = tpl.lays.find(x => x.id === b.dataset.del); if (!l || !confirm(fmt(t.tplDelQ, { n: l.name }))) return;
+      const r = await api('DELETE', '/api/map/layouts/' + l.id); if (r && r.layouts) tpl.lays = r.layouts; tplPaint();
+    });
+    d.querySelector('#cmapTplBlank').onclick = () => { tpl.cur = { name: '', roles: [] }; tpl.view = 'edit'; tplPaint(); };
+    d.querySelector('#cmapTplNew').onclick = () => {
+      const ss = sel.sids.map(sessByKey).filter(Boolean);
+      if (!ss.length) return;
+      tpl.cur = { name: '', roles: ss.map(s => ({ m: s.pc.m, pc: s.pc.name, title: String(s.title || '').replace(/^tree\d+\s*·\s*/, ''), agent: s.agent || 'claude', model: s.model || 'default', path: s.path || '', prompt: '' })) };
+      tpl.view = 'edit'; tplPaint();
+    };
+  }
+  function tplPaintEdit() {
+    const t = L(), c = tpl.cur, pcs = allPcs();
+    const pcOpts = m => pcs.map(p => `<option value="${E(p.m)}"${p.m === m ? ' selected' : ''}>${E(p.name)}${p.online ? '' : ' (⚫)'}</option>`).join('')
+      + (m && !pcs.some(p => p.m === m) ? `<option value="${E(m)}" selected>?</option>` : '');
+    const rows = c.roles.map((r, i) => `<div class="rl" data-i="${i}">
+      <select data-k="m" aria-label="${E(t.tplPc)}" title="${E(t.tplPc)}">${pcOpts(r.m)}</select>
+      <input data-k="title" value="${E(r.title)}" placeholder="${E(t.tplRole)}" aria-label="${E(t.tplRole)}">
+      <select data-k="agent" aria-label="${E(t.tplAgent)}">${AGS.map(([v, n]) => `<option value="${v}"${r.agent === v ? ' selected' : ''}>${E(n)}</option>`).join('')}</select>
+      <select data-k="model" aria-label="${E(t.tplModel)}">${mdOpts(r.agent, r.model)}</select>
+      <button data-rm="${i}" title="${E(t.tplRm)}">${E(t.tplRm)}</button>
+      <textarea data-k="prompt" placeholder="${E(t.tplPrompt)}">${E(r.prompt || '')}</textarea>
+      ${r.path ? `<div class="fp" title="${E(r.path)}">${E(t.tplPath + r.path)}</div>` : ''}</div>`).join('') || `<div class="cm-empty">${E(t.tplNoRole)}</div>`;
+    const body = `<label class="cm-hint">${E(t.tplName)}</label><input id="cmapTplName" value="${E(c.name || '')}" placeholder="${E(t.tplNamePh)}">
+      ${rows}<div><button id="cmapTplAdd">${E(t.tplAddRole)}</button></div>`;
+    const d = tplShell(E(t.tpl) + ' · ' + E(t.tplEdit), body, `<button id="cmapTplBk">${E(t.tplBackList)}</button><button class="pri" id="cmapTplSave"${c.roles.length ? '' : ' disabled'}>${E(t.tplSave)}</button>`);
+    const sync = () => {
+      c.name = d.querySelector('#cmapTplName').value;
+      d.querySelectorAll('.rl').forEach(el => { const r = c.roles[+el.dataset.i]; el.querySelectorAll('[data-k]').forEach(f => { r[f.dataset.k] = f.value; }); r.pc = (pcByM(r.m) || { name: r.pc }).name; });
+    };
+    d.querySelectorAll('.rl select[data-k="agent"]').forEach(sl => sl.onchange = () => { sync(); const r = c.roles[+sl.closest('.rl').dataset.i]; r.model = 'default'; tplPaintEdit(); });
+    d.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { sync(); c.roles.splice(+b.dataset.rm, 1); tplPaintEdit(); });
+    d.querySelector('#cmapTplAdd').onclick = () => {
+      sync(); const p = (sel.pc && pcByM((layout.M.byKey.get(sel.pc) || {}).m)) || pcs[0];
+      const pref = ((data.prefs || {}).ai || {})[p.m] || {};
+      c.roles.push({ m: p.m, pc: p.name, title: '', agent: pref.agent || 'claude', model: pref.model || 'default', path: '', prompt: '' }); tplPaintEdit();
+      const last = d.querySelector('.rl:last-of-type input[data-k="title"]'); if (last) last.focus();
+    };
+    d.querySelector('#cmapTplBk').onclick = tplBack;
+    d.querySelector('#cmapTplSave').onclick = async () => {
+      sync();
+      if (!c.name.trim()) c.name = c.roles.map(r => r.title).filter(Boolean).slice(0, 3).join(' · ') || 'Layout';
+      const r = await api('POST', '/api/map/layouts', c);
+      if (!r || !r.ok) { flashToast((r && r.error) || 'error'); return; }
+      flashToast(L().tplSaved); tpl.lays = r.layouts; tpl.view = 'list'; tplPaint();
+    };
+  }
+  function tplPaintApply() {
+    const t = L(), l = tpl.cur, job = tpl.job;
+    if (!tpl.mode) tpl.mode = 'project';
+    if (tpl.proj == null || tpl.projFor !== l.id) {
+      const hub = allPcs().find(p => p.self), first = hub && hub.sess.find(s => s.path);
+      tpl.proj = l.project || (first ? first.path : ''); tpl.projFor = l.id;
+    }
+    const pcs = [...new Set(l.roles.map(r => r.m))], off = pcs.map(pcByM).filter(p => p && !p.online).map(p => p.name);
+    let body = `<div class="sum"><b style="font-size:15px">${E(l.name)}</b> — ${E(fmt(t.tplSum, { p: pcs.length, a: l.roles.length }))}</div>`;
+    if (!job) {
+      body += `<div class="tg"><button data-md="project" class="${tpl.mode === 'project' ? 'on' : ''}">${E(t.tplModeProj)}</button><button data-md="same" class="${tpl.mode === 'same' ? 'on' : ''}">${E(t.tplModeSame)}</button></div>`;
+      body += tpl.mode === 'project'
+        ? `<label class="cm-hint">${E(t.tplProj)}</label><input id="cmapTplProj" value="${E(tpl.proj)}" placeholder="${E(t.tplProjPh)}"><div class="cm-hint">${E(t.tplProjHint)}</div>`
+        : `<div class="cm-hint">${E(t.tplSameHint)}</div>`;
+      if (off.length) body += `<div class="cm-hint" style="color:#fbbf24">⚠ ${E(fmt(t.tplOff, { n: off.join(', ') }))}</div>`;
+    }
+    const steps = job ? job.steps : l.roles.map((r, i) => ({ i, m: r.m, pc: r.pc, title: r.title, st: '' }));
+    body += steps.map(st => {
+      const pcn = (pcByM(st.m) || { name: st.pc }).name;
+      const cls = st.st === 'ok' ? 'ok' : st.st === 'fail' ? 'fail' : st.st && st.st !== 'wait' ? 'run' : '';
+      const txt = !st.st ? '' : st.st === 'fail' ? '❌ ' + (t.tplErr[st.err] || st.err || '')
+        : st.st === 'ok' ? (st.prompt ? t.tplStep.okP : t.tplStep.ok) + (st.got ? ' — ' + st.got : '')
+        : st.st === 'make' && job && job.mode === 'project' && !(pcByM(st.m) || {}).self ? t.tplStep.makeP : t.tplStep[st.st] || st.st;
+      return `<div class="st ${cls}"><span class="w" title="${E(pcn + ' · ' + st.title)}">${E(pcn)} · ${E(st.title)}</span><span class="r">${E(txt)}</span></div>`;
+    }).join('');
+    let foot;
+    if (!job) foot = `<button id="cmapTplBk">${E(t.tplBackList)}</button><button class="pri" id="cmapTplGo">${E(fmt(t.tplGo, { p: pcs.length, a: l.roles.length }))}</button>`;
+    else if (!job.done) foot = `<span class="cm-hint">${E(t.tplRunning)}</span><button class="pri" disabled>${E(t.tplRunning)}</button>`;
+    else { const ok = job.steps.filter(s => s.st === 'ok').length; foot = `<span class="cm-hint" style="font-size:14px;color:#e5e7eb">${E(fmt(t.tplDone, { ok, bad: job.steps.length - ok }))}</span><button id="cmapTplBk">${E(t.tplBackList)}</button><button class="pri" id="cmapTplClose">${E(t.tplClose)}</button>`; }
+    const d = tplShell(E(t.tpl) + ' · ' + E(t.tplApply.replace('▶ ', '')), body, foot);
+    d.querySelectorAll('[data-md]').forEach(b => b.onclick = () => { const i = d.querySelector('#cmapTplProj'); if (i) tpl.proj = i.value; tpl.mode = b.dataset.md; tplPaintApply(); });
+    const bk = d.querySelector('#cmapTplBk'); if (bk) bk.onclick = tplBack;
+    const cl = d.querySelector('#cmapTplClose'); if (cl) cl.onclick = tplClose;
+    const go = d.querySelector('#cmapTplGo');
+    if (go) go.onclick = async () => {
+      const i = d.querySelector('#cmapTplProj'); if (i) tpl.proj = i.value.trim();
+      go.disabled = true; go.textContent = t.tplRunning;
+      const r = await api('POST', '/api/map/layouts/' + l.id + '/apply', { mode: tpl.mode, project: tpl.proj });
+      if (!r || !r.ok) { flashToast(t.tplErr[r && r.error] || (r && r.error) || 'error'); go.disabled = false; go.textContent = fmt(t.tplGo, { p: pcs.length, a: l.roles.length }); return; }
+      l.project = tpl.proj; tpl.job = r.job; tplPaintApply();
+      tpl.poll = setInterval(async () => {
+        if (!tpl || !tpl.job) return;
+        const j = await api('GET', '/api/map/apply/' + tpl.job.id);
+        if (!tpl || !j || j.error) return;
+        tpl.job = j; if (tpl.view === 'apply') tplPaintApply();
+        if (j.done) { clearInterval(tpl.poll); tpl.poll = null; refresh(); }
+      }, 1500);
+    };
+  }
+
   /* ── 지도 모양 만들기: 장소 › PC › 세션 ─────────────────────────── */
   function model() {
     const me = data.me, prefs = data.prefs || {}, stars = new Set(prefs.stars || []);
-    const pcs = [{ key: me.m, id: '', m: me.m, name: me.name, online: true, self: true, lan: me.lan, canPower: true, wake: false }]
-      .concat((data.pcs || []).map(p => ({ key: p.m || p.id, id: p.id, m: p.m, name: p.name, online: p.online, lan: p.lan, canPower: p.canPower, wake: p.wake })));
+    const pcs = [{ key: me.m, id: '', m: me.m, name: me.name, online: true, self: true, lan: me.lan, canPower: true, wake: false, ai: me.ai }]
+      .concat((data.pcs || []).map(p => ({ key: p.m || p.id, id: p.id, m: p.m, name: p.name, online: p.online, lan: p.lan, canPower: p.canPower, wake: p.wake, ai: p.ai })));
     const byKey = new Map(pcs.map(p => [p.key, p]));
     for (const p of pcs) { p.sess = []; p.hub = p.self || stars.has(p.m); }
     const peerOf = id => (data.pcs || []).find(p => p.id === id);
@@ -215,7 +437,7 @@
       if (s.peer) { const pp = peerOf(s.peer); pc = pp && byKey.get(pp.m || pp.id); } else pc = byKey.get(me.m);
       if (!pc) continue;
       const sid = s.peer ? s.id.slice(s.peer.length + 1) : s.id;
-      pc.sess.push({ key: pc.m + ':' + sid, id: s.id, sid, title: s.title || sid, agent: s.agent || 'claude', model: s.model || 'default',
+      pc.sess.push({ key: pc.m + ':' + sid, id: s.id, sid, title: s.title || sid, agent: s.agent || 'claude', model: s.model || 'default', path: s.path || '',
         busy: !!s.busy, alive: s.alive !== false && s.peerOnline !== false, ask: !!s.ask, pc });
     }
     // 기록에만 나오는 세션(이 PC 에 안 준 세션끼리 주고받은 것) — 흐리게 자리만
@@ -315,12 +537,12 @@
     for (const pl of M.places) {
       const bs = pl.pcs.map(box); if (!bs.length) continue;
       const x0 = Math.min(...bs.map(b => b.x)) - 26, y0 = Math.min(...bs.map(b => b.y)) - 40, x1 = Math.max(...bs.map(b => b.x + b.w)) + 26, y1 = Math.max(...bs.map(b => b.y + b.h)) + 22;
-      const pr = el('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, rx: 22, class: 'place' }, gPlace);
+      const pr = el('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, rx: 22, class: 'place' + (sel.place === pl.lan ? ' sel' : '') }, gPlace);
       el('title', {}, pr).textContent = t.dragPlace;
-      pr.addEventListener('pointerdown', e => startItem(e, 'place:' + pl.lan, () => { sel = { pc: null, sids: [] }; hi = null; draw(); paintBar(); }));
+      pr.addEventListener('pointerdown', e => startItem(e, 'place:' + pl.lan, () => selectPlace(pl.lan)));
       const tt = el('text', { x: x0 + 16, y: y0 + 24, class: 'place-t' }, gPlace); tt.textContent = '📍 ' + pl.name;
       el('title', {}, tt).textContent = t.dragPlaceT;
-      tt.addEventListener('pointerdown', e => startItem(e, 'place:' + pl.lan, () => renamePlace(pl)));
+      tt.addEventListener('pointerdown', e => startItem(e, 'place:' + pl.lan, () => selectPlace(pl.lan)));
     }
     // 메인에서 퍼지는 바큇살
     const hubs = M.pcs.filter(p => p.hub);
@@ -412,6 +634,67 @@
 
   /* ── 고르기 ─────────────────────────────────────────────── */
   function selectPc(key) { sel = { pc: key, sids: [] }; hi = null; draw(); paintBar(); }
+  function selectPlace(lan) { sel = { pc: null, sids: [], place: lan }; hi = null; groupRes = null; draw(); paintBar(); }
+  /* ── 📍 장소(그룹) PC 한꺼번에: 모두 끄기 · 다시 시작 · 잠자기 · 꺼진 PC 모두 켜기 · 15초 안 취소 (2026-12-31 CEO 「그룹 컴퓨터들 동시에 끄기, 재부팅도」) */
+  let groupRes = null;   // { a, ok:[이름], bad:[이름], ids:[pc], at }
+  function placeBar(bar, pl) {
+    const t = L(), others = pl.pcs.filter(p => !p.self), on = others.filter(p => p.online), off = others.filter(p => !p.online);
+    const can = on.filter(p => p.canPower), cant = on.filter(p => !p.canPower), wk = off.filter(p => p.wake);
+    let h = `<div class="hd">📍 ${E(pl.name)} <small>${E(fmt(t.grpSum, { n: others.length, on: on.length, off: off.length }))}${pl.pcs.some(p => p.self) ? ' · ' + E(t.grpSelf) : ''}</small></div>`;
+    h += `<div class="cm-row"><span class="lb">${E(t.grpAll)}</span>${['shutdown', 'restart', 'sleep'].map(a => `<button class="warn" data-gpw="${a}"${can.length ? '' : ' disabled'}>${E(fmt(t.grp[a], { n: can.length }))}</button>`).join('')}
+      <button class="pri" data-gwake="1"${wk.length ? '' : ' disabled'}>${E(fmt(t.grpWake, { n: wk.length }))}</button><button data-gname="1">${E(t.placeName)}</button></div>`;
+    const inn = can.filter(p => p.ai && p.ai.claude + p.ai.gpt + p.ai.gemini > 0);
+    h += `<div class="cm-row"><span class="lb">${E(t.aiLogin)}</span><span class="cm-hint">${E(fmt(t.grpAiSum, { n: inn.length, all: can.length }))}</span>
+      <button class="warn" data-glogout="1"${inn.length ? '' : ' disabled'}>${E(fmt(t.grpLogout, { n: inn.length }))}</button></div>`;
+    if (cant.length) h += `<div class="cm-hint">${E(fmt(t.grpCant, { n: cant.map(p => p.name).join(', ') }))}</div>`;
+    if (off.length && wk.length < off.length) h += `<div class="cm-hint">${E(fmt(t.grpNoMac, { n: off.filter(p => !p.wake).map(p => p.name).join(', ') }))}</div>`;
+    const g = groupRes && groupRes.lan === pl.lan ? groupRes : null; const left = g ? Math.max(0, 15 - Math.round((Date.now() - g.at) / 1000)) : 0;
+    if (g) {
+      
+      h += `<div class="cm-row"><span class="${g.bad.length ? '' : 'cm-hint'}" style="${g.bad.length ? 'color:#f87171' : 'color:#4ade80'}">${E(fmt(t.grpDone, { a: t.grpVerb[g.a], ok: g.ok.length, bad: g.bad.length }))}${g.bad.length ? ' — ' + E(g.bad.join(', ')) : ''}</span>
+        ${(g.a === 'shutdown' || g.a === 'restart') && left > 0 && g.ok.length ? `<button data-gcancel="1">${E(fmt(t.grpCancel, { s: left }))}</button>` : ''}</div>`;
+    }
+    bar.innerHTML = h + aiRow(null); bindAi(bar, null);
+    bar.querySelectorAll('[data-gpw]').forEach(b => b.onclick = () => groupPower(pl, can, b.dataset.gpw, b));
+    const gw = bar.querySelector('[data-gwake]'); if (gw) gw.onclick = () => groupWake(pl, wk, gw);
+    const gl = bar.querySelector('[data-glogout]'); if (gl) gl.onclick = () => aiLogout(inn, pl.name, gl, pl);
+    bar.querySelector('[data-gname]').onclick = () => renamePlace(pl);
+    const gc = bar.querySelector('[data-gcancel]'); if (gc) gc.onclick = () => groupPower(pl, g.ids, 'cancel', gc);
+    if (g && left > 0 && !groupTick) groupTick = setTimeout(() => { groupTick = null; barSig = ''; paintBar(); }, 1000);
+  }
+  let groupTick = null;
+  const aiTxt = a => ['Claude ' + a.claude, 'GPT ' + a.gpt, 'Gemini ' + a.gemini].filter((x, i) => [a.claude, a.gpt, a.gemini][i]).join(' · ');
+  // 🔒 AI 로그아웃 — PC 하나 또는 장소 PC 모두. 돌고 있는 AI 세션이 닫히고 로그인 파일이 지워진다
+  async function aiLogout(list, label, btn, pl) {
+    const t = L();
+    if (!confirm(fmt(list.length > 1 ? t.logoutQs : t.logoutQ, { n: label, c: list.length, names: list.map(p => p.name).join(', ') }))) return;
+    bar_disable(true);
+    const rs = await Promise.all(list.map(p => api('POST', p.self ? '/api/ai-logout' : '/peer/' + p.id + '/api/ai-logout', { kinds: ['claude', 'gpt', 'gemini'] }, 20000)
+      .then(r => [p, r && r.ok, r]).catch(() => [p, false, null])));
+    await api('POST', '/api/map/ai-forget', { ids: list.map(p => p.id).filter(Boolean) });
+    const ok = rs.filter(x => x[1]), bad = rs.filter(x => !x[1]), closed = ok.reduce((s, x) => s + ((x[2] && x[2].closed) || []).length, 0);
+    if (pl) groupRes = { lan: pl.lan, a: 'logout', ok: ok.map(x => x[0].name), bad: bad.map(x => x[0].name), ids: [], at: 0 };
+    flashToast(fmt(t.logoutDone, { ok: ok.length, bad: bad.length, s: closed }) + (bad.length ? ' — ' + bad.map(x => x[0].name).join(', ') : ''));
+    const m = await api('GET', '/api/map', null, 8000); if (m && m.me) data = m;
+    barSig = ''; draw(); paintBar();
+  }
+  async function groupPower(pl, list, a, btn) {
+    const t = L();
+    if (a !== 'cancel' && !confirm(fmt(t.grpQ[a], { p: pl.name, n: list.length, names: list.map(p => p.name).join(', ') }))) return;
+    bar_disable(true);
+    const rs = await Promise.all(list.map(p => api('POST', '/peer/' + p.id + '/api/power', { action: a }, 15000).then(r => [p, r && r.ok]).catch(() => [p, false])));
+    groupRes = { lan: pl.lan, a, ok: rs.filter(x => x[1]).map(x => x[0].name), bad: rs.filter(x => !x[1]).map(x => x[0].name), ids: rs.filter(x => x[1]).map(x => x[0]), at: a === 'cancel' ? 0 : Date.now() };
+    flashToast(fmt(t.grpDone, { a: t.grpVerb[a], ok: groupRes.ok.length, bad: groupRes.bad.length }));
+    bar_disable(false); barSig = ''; paintBar();
+  }
+  async function groupWake(pl, list, btn) {
+    const t = L(); bar_disable(true);
+    const rs = await Promise.all(list.map(p => api('POST', '/api/peers/' + p.id + '/wake', {}, 15000).then(r => [p, r && r.ok]).catch(() => [p, false])));
+    groupRes = { lan: pl.lan, a: 'wake', ok: rs.filter(x => x[1]).map(x => x[0].name), bad: rs.filter(x => !x[1]).map(x => x[0].name), ids: [], at: 0 };
+    flashToast(fmt(t.grpDone, { a: t.grpVerb.wake, ok: groupRes.ok.length, bad: groupRes.bad.length }));
+    bar_disable(false); barSig = ''; paintBar();
+  }
+  function bar_disable(on) { const bar = root && root.querySelector('#cmapBar'); if (bar && on) bar.querySelectorAll('button').forEach(b => { b.disabled = true; }); }
   function selectSess(key, multi) {
     const pcKey = key.split(':')[0];
     if (multi) { sel.sids = sel.sids.includes(key) ? sel.sids.filter(x => x !== key) : sel.sids.concat(key); sel.pc = sel.sids.length ? pcKey : null; }
@@ -434,11 +717,13 @@
     const t = L(), M = layout && layout.M;
     const pc = M && sel.pc ? M.byKey.get(sel.pc) : null;
     const ss = sel.sids.map(sessByKey).filter(Boolean);
-    const sig = JSON.stringify([sel, pc && [pc.online, pc.canPower, pc.wake, pc.hub, pc.sess.length], ss.map(s => [s.busy, s.alive]), (data && data.prefs) || {}, aiScope]);
+    const sig = JSON.stringify([sel, pc && [pc.online, pc.canPower, pc.wake, pc.hub, pc.sess.length, pc.ai], ss.map(s => [s.busy, s.alive]), (data && data.prefs) || {}, aiScope,
+      sel.place && M ? (M.places.find(x => x.lan === sel.place) || { pcs: [] }).pcs.map(p => [p.m, p.online, p.canPower, p.wake, p.ai]) : 0]);
     if (soft && sig === barSig) return;
     // 쓰던 요청 글은 다시 그려도 남긴다
     const keep = (bar.querySelector('#cmapReq') || {}).value || '';
     barSig = sig;
+    if (!pc && sel.place && M) { const pl = M.places.find(x => x.lan === sel.place); if (pl) return placeBar(bar, pl); }
     if (!pc) { bar.innerHTML = `<div class="cm-hint">${E(t.pick)}</div>` + aiRow(null); bindAi(bar, null); return; }
     let h = `<div class="hd">${pc.online ? '🟢' : '⚫'} ${E(pc.name)} <small>${E(pc.place ? pc.place.name : '')}${ss.length ? ' · ' + ss.map(s => E(s.title)).join(', ') : ''}</small></div>`;
     if (ss.length) {
@@ -453,8 +738,14 @@
     h += `<div class="cm-row"><span class="lb">PC</span>${pw}
       ${pc.self ? '' : `<button data-star="1">${E(pc.hub ? t.unstar : t.star)}</button>`}
       <button data-place="1">${E(t.placeName)}</button>${pc.online ? `<button data-new="1">${E(t.newSess)}</button>` : ''}</div>`;
+    if (pc.online) {
+      const a = pc.ai, n = a ? a.claude + a.gpt + a.gemini : 0;
+      h += `<div class="cm-row"><span class="lb">${E(t.aiLogin)}</span><span class="cm-hint" style="color:${a ? (n ? '#e5e7eb' : '#4ade80') : '#9ca3af'}">${E(a ? (n ? aiTxt(a) : t.aiOut) : t.aiOld)}</span>
+        ${a && n && (pc.self || pc.canPower) ? `<button class="warn" data-logout="1">${E(t.logout)}</button>` : ''}${a && n && !pc.self && !pc.canPower ? `<span class="cm-hint">${E(t.noPower)}</span>` : ''}</div>`;
+    }
     h += aiRow(pc);
     bar.innerHTML = h;
+    const lo = bar.querySelector('[data-logout]'); if (lo) lo.onclick = () => aiLogout([pc], pc.name, lo);
     const ta = bar.querySelector('#cmapReq');
     if (ta) {
       ta.value = keep;

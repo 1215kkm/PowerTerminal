@@ -329,6 +329,18 @@
           "hi": "🛰 कंट्रोल मैप: मुख्य PC बीच में, बाकी PC और जगहें आसपास, सेशन के बीच काम की चलती रेखाएँ, अनुरोध, पावर और हर PC का AI एक ही स्क्रीन पर।"
         },
         {
+          "en": "📐 Layout templates: save which PC runs which AI role and set it up for a new project in one go · 📍 shut down / restart / turn on all PCs of a place at once · 🔒 log out AI on one PC or a whole place.",
+          "ko": "📐 배치 템플릿: 어느 PC 에 어떤 역할의 AI 를 띄울지 저장해 새 프로젝트에 한 번에 · 📍 장소 PC 모두 끄기·다시 시작·켜기 · 🔒 PC 하나 또는 장소 전체 AI 로그아웃.",
+          "ja": "📐 配置テンプレート: どの PC にどの役割の AI を置くか保存して新プロジェクトに一度に展開 · 📍 場所の PC をまとめてシャットダウン・再起動・起動 · 🔒 PC 1 台または場所全体で AI ログアウト。",
+          "zh": "📐 布局模板：保存哪台电脑运行哪个角色的 AI，一次部署到新项目 · 📍 一个地点的电脑一起关机·重启·开机 · 🔒 一台电脑或整个地点 AI 退出登录。",
+          "es": "📐 Plantillas: guarda qué PC ejecuta qué rol de IA y despliégalo en un proyecto nuevo de una vez · 📍 apaga / reinicia / enciende todos los PC de un lugar · 🔒 cierra la sesión de IA en un PC o en todo un lugar.",
+          "de": "📐 Vorlagen: speichern, welcher PC welche KI-Rolle hat, und für ein neues Projekt auf einmal einrichten · 📍 alle PCs eines Ortes herunterfahren / neu starten / einschalten · 🔒 KI auf einem PC oder einem ganzen Ort abmelden.",
+          "fr": "📐 Modèles : enregistrez quel PC exécute quel rôle d’IA et déployez-le sur un nouveau projet en une fois · 📍 éteignez / redémarrez / allumez tous les PC d’un lieu · 🔒 déconnectez l’IA sur un PC ou tout un lieu.",
+          "pt": "📐 Modelos: salve qual PC roda qual papel de IA e monte num projeto novo de uma vez · 📍 desligue / reinicie / ligue todos os PCs de um lugar · 🔒 saia da IA em um PC ou num lugar inteiro.",
+          "ru": "📐 Шаблоны: сохраните, на каком ПК какая роль ИИ, и разверните в новом проекте за раз · 📍 выключите / перезагрузите / включите все ПК места · 🔒 выход из ИИ на одном ПК или во всём месте.",
+          "hi": "📐 लेआउट टेम्पलेट: कौन-सा PC किस भूमिका का AI चलाए यह सेव करके नए प्रोजेक्ट पर एक बार में · 📍 एक जगह के सभी PC बंद / रीस्टार्ट / चालू · 🔒 एक PC या पूरी जगह पर AI लॉगआउट।"
+        },
+        {
           "en": "📂 Files window: view, download, zip, upload, sort, drag to tick, copy / cut / paste with a % bar — any folder on the PC.",
           "ko": "📂 파일 창: 보기·받기·zip·올리기·정렬·끌어 체크, 복사·잘라내기·붙여넣기(% 게이지) — PC 의 모든 폴더.",
           "ja": "📂 ファイル画面: 表示・ダウンロード・zip・アップロード・並べ替え・ドラッグでチェック、コピー・切り取り・貼り付け(%ゲージ) — PCのすべてのフォルダ。",
@@ -476,6 +488,21 @@
     }
   ],
   "releases": [
+    {
+      "v": "1.90.131", "date": "2026-12-31",
+      "items": {
+        "en": ["🛰 Control map: 📐 Layouts — save which PC runs which AI role (with a first instruction), then set it all up for a new project in one go (other PCs get a copy of the project as a tree). Click a place to shut down / restart / sleep all its PCs at once (cancel within 15 s) or turn on every PC that is off. 🔒 Log out AI (Claude · GPT · Gemini) on one PC or a whole place — running AI sessions close. PCs you control need this update too."],
+        "ko": ["🛰 관제 지도: 📐 배치 템플릿 — 어느 PC 에 어떤 역할의 AI(첫 지시 포함)를 띄울지 저장해 두고 새 프로젝트에 한 번에 깔아요(다른 PC 에는 프로젝트를 tree 로 복사). 장소를 누르면 그 장소 PC 모두 끄기·다시 시작·잠자기(15초 안 취소)·꺼진 PC 모두 켜기. 🔒 AI 로그아웃(Claude·GPT·Gemini)을 PC 하나 또는 장소 전체에 — 도는 AI 세션은 닫혀요. 조종받는 PC 도 이 버전으로 올려야 해요."],
+        "ja": ["🛰 管制マップ: 📐 配置テンプレート — どの PC でどの役割の AI(最初の指示付き)を動かすか保存し、新しいプロジェクトに一度に展開(他の PC にはプロジェクトを tree としてコピー)。場所を押すとその場所の PC をまとめてシャットダウン・再起動・スリープ(15 秒以内に取消)・電源オフの PC をすべて起動。🔒 AI ログアウト(Claude・GPT・Gemini)を PC 1 台または場所全体に — 動いている AI セッションは閉じます。操作される PC もこの版に更新が必要です。"],
+        "zh": ["🛰 控制地图：📐 布局模板 — 保存哪台电脑运行哪个角色的 AI(含第一条指令)，一次性部署到新项目(其他电脑会把项目复制为 tree)。点击地点可让该地点所有电脑一起关机·重启·睡眠(15 秒内可取消)·唤醒所有关机的电脑。🔒 AI 退出登录(Claude·GPT·Gemini)，可针对一台电脑或整个地点 — 正在运行的 AI 会话会关闭。被控制的电脑也需要更新到此版本。"],
+        "es": ["🛰 Mapa de control: 📐 Plantillas — guarda qué PC ejecuta qué rol de IA (con una primera instrucción) y despliégalo todo en un proyecto nuevo de una vez (los otros PC reciben una copia como tree). Pulsa un lugar para apagar / reiniciar / suspender todos sus PC a la vez (cancelable 15 s) o encender todos los apagados. 🔒 Cerrar sesión de IA (Claude · GPT · Gemini) en un PC o en todo un lugar — las sesiones de IA abiertas se cierran. Los PC controlados también necesitan esta versión."],
+        "de": ["🛰 Leitstandkarte: 📐 Vorlagen — speichere, welcher PC welche KI-Rolle (mit erster Anweisung) ausführt, und richte alles für ein neues Projekt auf einmal ein (andere PCs erhalten eine Kopie als Tree). Ort anklicken: alle PCs dort gleichzeitig herunterfahren / neu starten / schlafen legen (15 s abbrechbar) oder alle ausgeschalteten einschalten. 🔒 KI abmelden (Claude · GPT · Gemini) auf einem PC oder einem ganzen Ort — laufende KI-Sitzungen werden geschlossen. Gesteuerte PCs brauchen auch dieses Update."],
+        "fr": ["🛰 Carte de contrôle : 📐 Modèles — enregistrez quel PC exécute quel rôle d’IA (avec une première consigne), puis déployez tout sur un nouveau projet en une fois (les autres PC reçoivent une copie en tree). Cliquez un lieu pour éteindre / redémarrer / mettre en veille tous ses PC d’un coup (annulable 15 s) ou allumer tous ceux qui sont éteints. 🔒 Déconnexion IA (Claude · GPT · Gemini) sur un PC ou tout un lieu — les sessions IA ouvertes se ferment. Les PC pilotés ont aussi besoin de cette version."],
+        "pt": ["🛰 Mapa de controle: 📐 Modelos — salve qual PC roda qual papel de IA (com uma primeira instrução) e monte tudo num projeto novo de uma vez (os outros PCs recebem uma cópia como tree). Toque num lugar para desligar / reiniciar / suspender todos os PCs dele de uma vez (cancelável em 15 s) ou ligar todos os desligados. 🔒 Sair da IA (Claude · GPT · Gemini) em um PC ou num lugar inteiro — as sessões de IA abertas fecham. Os PCs controlados também precisam desta versão."],
+        "ru": ["🛰 Карта управления: 📐 Шаблоны — сохраните, на каком ПК какая роль ИИ (с первой командой), и разверните всё в новом проекте за раз (другие ПК получают копию проекта как tree). Нажмите на место — выключить / перезагрузить / усыпить все его ПК разом (отмена в течение 15 с) или включить все выключенные. 🔒 Выход из ИИ (Claude · GPT · Gemini) на одном ПК или во всём месте — работающие сессии ИИ закрываются. Управляемым ПК тоже нужно это обновление."],
+        "hi": ["🛰 कंट्रोल मैप: 📐 लेआउट टेम्पलेट — कौन-सा PC किस भूमिका का AI (पहले निर्देश सहित) चलाएगा यह सेव करें और नए प्रोजेक्ट पर एक बार में लगाएँ (दूसरे PC पर प्रोजेक्ट tree के रूप में कॉपी होता है)। किसी जगह पर क्लिक करके उसके सभी PC एक साथ बंद / रीस्टार्ट / स्लीप करें (15 सेकंड में रद्द) या बंद पड़े सभी PC चालू करें। 🔒 AI लॉगआउट (Claude · GPT · Gemini) एक PC या पूरी जगह पर — चल रहे AI सेशन बंद हो जाते हैं। नियंत्रित PC को भी यह अपडेट चाहिए।"]
+      }
+    },
     {
       "v": "1.90.130", "date": "2026-12-31",
       "items": {

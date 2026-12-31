@@ -164,6 +164,8 @@ module.exports = function peersModule(app, ctx) {
     if (p === '/api/power/info' && m === 'GET') return true;
     if (p === '/api/power/wake' && m === 'POST') return true;
     if (p === '/api/power') return m === 'POST' && !!g.power;
+    if (p === '/api/ai-login' && m === 'GET') return true;                    // 🔒 로그인 됐는지 (몇 개) 만
+    if (p === '/api/ai-logout') return m === 'POST' && !!g.power;            // 🔒 AI 로그아웃도 「끄기 허용」 한 PC 만
     if (p === '/api/autostart' || p.startsWith('/api/map')) return false;   // 🛰 관제 지도는 이 PC 주인만
     if (p === '/api/handoffs' && m === 'GET') return true;                   // 걸러서 준다 (server.js)
     g.seen = Date.now();
@@ -465,10 +467,14 @@ module.exports = function peersModule(app, ctx) {
   app.post('/api/sessions/:id/remote-tree', async (req2, res) => {
     const s = getSessions().find(x => x.id === req2.params.id), p = byId(req2.body && req2.body.peer);
     if (!s || !p) return res.status(404).json({ error: 'no session / peer' });
+    res.json(await sendTree(p, s, req2.body || {}));
+  });
+  // s = 보낼 폴더의 세션(또는 { path, title, agent, model }) · o = { account, gptAccount, noConv, title, agent, model }
+  async function sendTree(p, s, o) {
     const top = await gitMainRoot(s.path).catch(() => null);
-    if (!top) return res.json({ error: 'not_git' });
+    if (!top) return { error: 'not_git' };
     const b = await baseOf(p).catch(() => null);
-    if (!b) return res.json({ error: 'peer_offline' });
+    if (!b) return { error: 'peer_offline' };
     const file = tmpFile('.bundle'), ref = 'refs/pt-send/' + crypto.randomBytes(4).toString('hex');
     try {
       // 커밋 안 한 변경은 알아보기 쉬운 커밋 하나로 (stash create 는 'WIP on …' 이라는 두 부모 커밋이라 합칠 때 기록이 지저분했다). 원본 폴더·브랜치는 그대로
@@ -483,10 +489,10 @@ module.exports = function peersModule(app, ctx) {
       try { await git(s.path, ['bundle', 'create', file, ref], 30 * 60000); } finally { git(s.path, ['update-ref', '-d', ref], 8000).catch(() => {}); }
       const q = new URLSearchParams({ name: safeName(path.basename(top)), ref });
       const got = await upload(b, '/api/rtree/receive?' + q, p.token, file);
-      if (!got || got.error) return res.json({ error: (got && got.error) || 'receive failed' });
+      if (!got || got.error) return { error: (got && got.error) || 'receive failed' };
       // 대화 기록 (Claude) — 그 PC 에서 --continue 로 이어 가게. 너무 크면(25MB↑) 대화 없이 시작
       let conv = null;
-      if (!s.agent || s.agent === 'claude') {
+      if (!o.noConv && (!s.agent || s.agent === 'claude')) {
         try {
           const a = claudeProjectDir(s.path);
           const last = fs.readdirSync(a).filter(f => f.endsWith('.jsonl')).map(f => ({ f, t: fs.statSync(path.join(a, f)).mtimeMs, n: fs.statSync(path.join(a, f)).size })).sort((x, y) => y.t - x.t)[0];
@@ -494,15 +500,15 @@ module.exports = function peersModule(app, ctx) {
         } catch (e) {}
       }
       const { j } = await jpost(b, '/api/rtree/start', p.token, {
-        dir: got.dir, branch: got.branch, n: got.n, conv, title: String(s.title || '').replace(/^tree\d+\s*·\s*/, ''), agent: s.agent || 'claude', model: s.model || 'default',
-        account: req2.body.account, gptAccount: req2.body.gptAccount,
-        rtree: { home: config.machineId, homeName: os.hostname(), homePath: top, homeSess: s.id, base: sha, branch: got.branch } });
-      if (!j || j.error) return res.json({ error: (j && j.error) || 'start failed' });
+        dir: got.dir, branch: got.branch, n: got.n, conv, title: String(o.title || s.title || '').replace(/^tree\d+\s*·\s*/, ''), agent: o.agent || s.agent || 'claude', model: o.model || s.model || 'default',
+        account: o.account, gptAccount: o.gptAccount,
+        rtree: { home: config.machineId, homeName: os.hostname(), homePath: top, homeSess: s.id || '', base: sha, branch: got.branch } });
+      if (!j || j.error) return { error: (j && j.error) || 'start failed' };
       sessCache.delete(p.id);
-      res.json(Object.assign(prefixIds(j, p.id), { carried: !!conv }));
-    } catch (e) { res.json({ error: errOf(e) }); }
+      return Object.assign(prefixIds(j, p.id), { carried: !!conv });
+    } catch (e) { return { error: errOf(e) }; }
     finally { fs.promises.unlink(file).catch(() => {}); }
-  });
+  }
   // 그 PC: 묶음 받아 풀기
   app.post('/api/rtree/receive', async (req2, res) => {
     const name = safeName(req2.query.name), ref = String(req2.query.ref || '');
@@ -511,7 +517,8 @@ module.exports = function peersModule(app, ctx) {
     try { file = await readBody(req2, 8 * 1024 * 1048576); } catch (e) { return res.json({ error: errOf(e) }); }
     try {
       const root = path.join(os.homedir(), 'PT-trees'); fs.mkdirSync(root, { recursive: true });
-      let n = 2, dir; for (; n < 100; n++) { dir = path.join(root, name + '-tree' + n); if (!fs.existsSync(dir)) break; }
+      // 번호는 폴더를 먼저 만들어 잡는다 — 두 곳에서 동시에 보내도 같은 tree 번호로 부딪치지 않게 (있으면 다음 번호)
+      let n = 2, dir; for (; n < 100; n++) { dir = path.join(root, name + '-tree' + n); try { fs.mkdirSync(dir); break; } catch (e) { if (e.code !== 'EEXIST') throw e; } }
       const branch = 'pt/' + name + '-tree' + n;
       await git(root, ['init', '-q', dir], 30000);
       await git(dir, ['fetch', '-q', file, ref + ':refs/heads/' + branch], 30 * 60000);
@@ -925,12 +932,24 @@ module.exports = function peersModule(app, ctx) {
     hfCache.set(p.id, { at: Date.now(), list });
     return list;
   }
+  // 🔒 그 PC 의 AI 로그인 상태 (20초 기억 · 옛 PT 는 null)
+  const aiCache = new Map();
+  // 지도를 늦추지 않게 — 기억한 값을 바로 주고, 오래됐으면 뒤에서 새로 묻는다 (처음 한 번만 잠깐 기다림)
+  async function peerAi(p, b) {
+    const c = aiCache.get(p.id);
+    const ask = () => jget(b, '/api/ai-login', p.token, 2500).catch(() => null).then(v => { aiCache.set(p.id, { at: Date.now(), v }); return v; });
+    if (!c) { aiCache.set(p.id, { at: Date.now(), v: null }); return Promise.race([ask(), new Promise(r => setTimeout(() => r(null), 600))]); }
+    if (Date.now() - c.at > 20000) { c.at = Date.now(); ask(); }
+    return c.v;
+  }
+  const forgetAi = id => aiCache.delete(id);
   app.get('/api/map', async (req2, res) => {
     const pcs = await Promise.all(peers.map(async p => {
       const b = await Promise.race([baseOf(p).catch(() => null), new Promise(r => setTimeout(() => r(null), 1500))]);
       if (b && powerApi) powerApi.maybeLearn(p);
       const ev = b ? await peerHandoffs(p, b) : ((hfCache.get(p.id) || {}).list || []);
-      return { id: p.id, m: p.machineId || '', name: p.name, online: !!b || (!p.denied && recentlyOk(p)), canPower: !!p.canPower, wake: !!(p.wake && (p.wake.macs || []).length), lan: p.lan || '', ev };
+      const ai = b ? await peerAi(p, b) : null;
+      return { id: p.id, m: p.machineId || '', name: p.name, online: !!b || (!p.denied && recentlyOk(p)), canPower: !!p.canPower, wake: !!(p.wake && (p.wake.macs || []).length), lan: p.lan || '', ai, ev };
     }));
     const seen = new Set(), events = [];
     for (const h of [].concat(ctx.getHandoffs ? ctx.getHandoffs() : [], ...pcs.map(x => x.ev))) {
@@ -938,7 +957,7 @@ module.exports = function peersModule(app, ctx) {
       if (Date.now() - h.at < 6 * 3600e3 || Date.now() - (h.end || 0) < 6 * 3600e3) events.push(h);
     }
     events.sort((a, b) => a.at - b.at);
-    res.json({ me: { m: config.machineId, name: myName(), lan: powerApi ? await powerApi.lanId().catch(() => '') : '' },
+    res.json({ me: { m: config.machineId, name: myName(), lan: powerApi ? await powerApi.lanId().catch(() => '') : '', ai: ctx.aiLogin ? ctx.aiLogin() : null },
       pcs: pcs.map(({ ev, ...x }) => x), events: events.slice(-300), prefs: config.mapPrefs || {} });
   });
   // 지도 설정: ⭐ 메인 PC · 📍 장소 이름 · 🤖 PC 마다 쓸 AI
@@ -957,5 +976,106 @@ module.exports = function peersModule(app, ctx) {
     saveConfig(); res.json({ ok: true, prefs: pr });
   });
 
+  /* 📐 배치 템플릿 (2026-12-31 CEO 「추천 3단계 배치 템플릿 진행해」)
+     「어느 PC 에서 어떤 역할의 AI 세션을 띄우는지」를 저장해 두었다가, 새 프로젝트에 한 번에 다시 깐다.
+     역할 = { m: PC, title: 역할 이름, agent·model, path: 저장할 때의 폴더, prompt: 세션이 뜨면 처음 보낼 지시 }.
+     적용: 이 PC = 그 폴더로 새 세션 · 다른 PC = 「새 프로젝트」면 git 묶음을 보내 그 PC 의 PT-trees 에 tree(다른 PC 로 tree 보내기와 같음),
+     「저장된 폴더 그대로」면 그 PC 의 그 폴더로 새 세션. AI 가 입력을 받을 준비가 되면(화면 아래 안내가 보이면) 첫 지시를 보낸다. */
+  const LAY_FILE = dataFile('layouts.json');
+  let layouts = (() => { try { const a = readJson(LAY_FILE); return Array.isArray(a) ? a : []; } catch (e) { return []; } })();
+  const saveLay = () => { try { fs.writeFileSync(LAY_FILE, JSON.stringify(layouts, null, 1)); } catch (e) {} };
+  const S = (v, n) => String(v == null ? '' : v).slice(0, n);
+  const cleanRole = r => ({ m: S(r && r.m, 40), pc: S(r && r.pc, 60), title: S(r && r.title, 80).trim() || 'AI',
+    agent: /^[\w-]{1,20}$/.test(r && r.agent) ? r.agent : 'claude', model: S((r && r.model) || 'default', 60), path: S(r && r.path, 400), prompt: S(r && r.prompt, 4000) });
+  app.get('/api/map/layouts', (q, res) => res.json({ layouts }));
+  app.post('/api/map/layouts', (q, res) => {
+    const b = q.body || {}, roles = (Array.isArray(b.roles) ? b.roles : []).slice(0, 60).map(cleanRole).filter(r => r.m);
+    if (!roles.length) return res.status(400).json({ error: 'roles' });
+    let L = b.id ? layouts.find(x => x.id === b.id) : null;
+    if (!L) { L = { id: crypto.randomBytes(4).toString('hex'), at: Date.now() }; layouts.unshift(L); }
+    Object.assign(L, { name: S(b.name, 60).trim() || 'Layout', roles, upd: Date.now() });
+    if (b.project !== undefined) L.project = S(b.project, 400);
+    layouts = layouts.slice(0, 50); saveLay(); res.json({ ok: true, layout: L, layouts });
+  });
+  app.delete('/api/map/layouts/:id', (q, res) => { layouts = layouts.filter(x => x.id !== q.params.id); saveLay(); res.json({ ok: true, layouts }); });
+  const applyJobs = new Map();
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  app.get('/api/map/apply/:id', (q, res) => { const j = applyJobs.get(q.params.id); res.json(j || { error: 'none' }); });
+  app.post('/api/map/layouts/:id/apply', (q, res) => {
+    const L = layouts.find(x => x.id === q.params.id); if (!L) return res.status(404).json({ error: 'none' });
+    const b = q.body || {}, mode = b.mode === 'same' ? 'same' : 'project', proj = S(b.project, 400).trim();
+    if (mode === 'project' && (!proj || !fs.existsSync(proj))) return res.json({ error: 'no_folder' });
+    if (mode === 'project' && L.project !== proj) { L.project = proj; saveLay(); }
+    if ([...applyJobs.values()].some(j => !j.done && j.lay === L.id)) return res.json({ error: 'running' });
+    const job = { id: crypto.randomBytes(4).toString('hex'), lay: L.id, name: L.name, mode, project: proj, at: Date.now(), done: false,
+      steps: L.roles.map((r, i) => ({ i, m: r.m, pc: r.pc, title: r.title, st: 'wait', prompt: !!r.prompt })) };
+    applyJobs.set(job.id, job); if (applyJobs.size > 20) applyJobs.delete(applyJobs.keys().next().value);
+    res.json({ ok: true, job });
+    runApply(job, L).catch(() => {}).then(() => { job.done = true; job.end = Date.now(); });
+  });
+  async function runApply(job, L) {
+    const isGit = job.mode === 'project' ? !!(await gitMainRoot(job.project).catch(() => null)) : false;
+    // PC 마다 차례로(같은 PC 의 tree 번호가 엉키지 않게), PC 끼리는 동시에
+    const byPc = new Map();
+    L.roles.forEach((r, i) => { if (!byPc.has(r.m)) byPc.set(r.m, []); byPc.get(r.m).push([r, job.steps[i]]); });
+    await Promise.all([...byPc.entries()].map(async ([m, list]) => { for (const [r, st] of list) await applyRole(job, L, r, st, isGit); }));
+  }
+  async function applyRole(job, L, r, st, isGit) {
+    const fail = err => { st.st = 'fail'; st.err = err; };
+    try {
+      const self = r.m === config.machineId, p = self ? null : peers.find(x => x.machineId === r.m);
+      if (!self && !p) return fail('no_pc');
+      const want = { title: r.title, agent: r.agent, model: r.model };
+      st.st = 'make';
+      let sid = '', base = null;
+      if (self) {
+        const dir = job.mode === 'project' ? job.project : r.path;
+        if (!dir || !fs.existsSync(dir)) return fail('no_folder');
+        const resp = await fetch('http://127.0.0.1:' + PORT + '/api/sessions', { method: 'POST', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(Object.assign({ path: dir }, want)) }).catch(() => null);
+        const j = resp && await resp.json().catch(() => null);
+        if (!j || !j.id) return fail((j && j.error) || 'create');
+        sid = j.id; st.sid = j.id; st.got = j.title; st.reused = !!j.reused;
+      } else {
+        base = await baseOf(p).catch(() => null);
+        if (!base) return fail('offline');
+        if (job.mode === 'project') {
+          if (!isGit) return fail('not_git');
+          const j = await sendTree(p, { path: job.project, title: r.title, agent: r.agent, model: r.model }, Object.assign({ noConv: true }, want));
+          if (!j || j.error || !j.id) return fail((j && j.error) || 'create');
+          sid = String(j.id).split('~').pop(); st.got = j.title;
+        } else {
+          if (!r.path) return fail('no_folder');
+          const { r: rr, j } = await jpost(base, '/api/sessions', p.token, Object.assign({ path: r.path }, want), 60000);
+          if (rr && rr.status === 403) return fail('share');
+          if (!j || !j.id) return fail((j && j.error) ? String(j.error).slice(0, 120) : 'create');
+          sid = j.id; st.got = j.title; st.reused = !!j.reused; sessCache.delete(p.id);
+        }
+        st.sid = p.id + '~' + sid;
+      }
+      if (!r.prompt || !/^(claude|codex|gemini)$/.test(r.agent)) { st.st = 'ok'; return; }
+      // AI 가 입력을 받을 준비가 될 때까지(최대 3분) — 이 PC 는 화면 신호, 다른 PC 는 그 PC 의 /api/schedules 상태
+      st.st = 'boot';
+      let ready = false;
+      for (const t0 = Date.now(); Date.now() - t0 < 180000 && !ready;) {
+        await sleep(3000);
+        try {
+          if (self) { const sg = ctx.getSignal && ctx.getSignal(sid); ready = !!(sg && sg.ready); }
+          else { const j = await jget(base, '/api/schedules', p.token, 8000); ready = !!(j && j.states && j.states[sid] && j.states[sid].ready); }
+        } catch (e) {}
+      }
+      if (!ready) return fail('not_ready');
+      await sleep(1500);
+      st.st = 'send';
+      const body = { to: sid, text: r.prompt, raw: true, ask: false, via: 'map' };
+      let ok = false;
+      if (self) { const resp = await fetch('http://127.0.0.1:' + PORT + '/api/voice', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch(() => null); const j = resp && await resp.json().catch(() => null); ok = !!(j && j.ok); }
+      else { const { j } = await jpost(base, '/api/voice', p.token, body, 30000); ok = !!(j && j.ok); }
+      if (!ok) return fail('send');
+      st.st = 'ok';
+    } catch (e) { fail(errOf(e)); }
+  }
+
+  app.post('/api/map/ai-forget', (q, res) => { for (const id of [].concat((q.body && q.body.ids) || [])) forgetAi(String(id)); res.json({ ok: true }); });
   return { peerSessions, wsBridge, peerMem, guestOf, guestAllowed, filterSessions, revokeGuests, canSess, useStart, usedBy, pairGuest, myName, isPeerId: id => typeof id === 'string' && id.includes('~') && !!byId(id.split('~')[0]), publishMe };
 };

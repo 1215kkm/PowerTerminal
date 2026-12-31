@@ -2103,7 +2103,7 @@ app.post('/api/pair-code/new', (req, res) => {
 // 🧭 도우미 — 단계 안내(guide.js). 토큰 검사 뒤라 원격(폰)에서도 카드로 체크할 수 있다.
 // 🖥 다른 PC 의 PT 연결 (peers.js) — 토큰 검사 뒤, 세션 API 보다 앞에 둔다("<PC>~<세션>" 요청을 그 PC 로 보낸다)
 peersApi = require('./peers')(app, { dataFile, readJson, config, saveConfig, PORT, getTunnelUrl: () => global.__tunnelUrl || '',
-  git, gitMainRoot, claudeProjectDir, getSessions: () => sessions, addSessionRecord, saveSessions, getHandoffs: () => handoffs });
+  git, gitMainRoot, claudeProjectDir, getSessions: () => sessions, addSessionRecord, saveSessions, getHandoffs: () => handoffs, getSignal: id => scheduler.signal(id), aiLogin: () => aiLoginState() });
 guideApi = require('./guide')(app, { DATA_DIR, ROOT, PORT, IS_WIN, isLocal, getSessions: () => sessions, ptys,
   browserMode, sessProfile, browserProfile, ensureBrowser, spawn, getToken: () => config.token, sendPrompt: (s, p, t) => sendPrompt(s, p, t, { guide: true }) });
 
@@ -3992,6 +3992,62 @@ app.post('/api/accounts', (req, res) => {
   if (!prepAccount(n)) return res.status(500).json({ error: 'cannot create ' + accDir(n) });
   accounts.push(n); accounts.sort((a, b) => a - b); saveAccounts(); usageCache.t = 0;
   res.json({ n, list: [1].concat(accounts).map(accInfo) });
+});
+/* 🔒 AI 로그아웃 (2026-12-31 CEO 「관제에 개별, 그룹별 단체 ai 로그아웃도 필요해」) — 학원처럼 같이 쓰는 PC 에서 내 AI 계정을 한 번에 빼기.
+   이 PC 의 Claude(계정 1·2·3…)·GPT(codex 계정들)·Gemini 로그인 파일을 지우고, 돌고 있는 AI 세션은 닫는다.
+   닫는 이유: 켜져 있는 Claude 는 토큰을 메모리에 들고 있다가 새로 받으면 로그인 파일을 다시 써 버려 로그아웃이 풀린다.
+   세션 목록·대화 기록·계정 번호는 그대로 — 다시 열면 그 AI 가 로그인을 묻는다. 손님(다른 PC)은 주인이 「끄기·로그아웃 허용」한 PC 만 (peers.js).
+   맥의 Claude 는 로그인을 키체인에 두어 파일이 없다 → keychain 항목을 지운다(security). 시험(PT_POWER_DRY)에서는 지울 파일만 알려 주고 안 지운다. */
+function aiLoginFiles() {
+  const cl = [1].concat(accounts).map(n => ({ kind: 'claude', n, f: path.join(accDir(n), '.credentials.json') }));
+  const gp = [1].concat(gptAccounts).map(n => ({ kind: 'gpt', n, f: path.join(gptAccDir(n), 'auth.json') }));
+  const gm = ['oauth_creds.json', 'google_accounts.json'].map(x => ({ kind: 'gemini', n: 1, f: path.join(os.homedir(), '.gemini', x) }));
+  return cl.concat(gp, gm);
+}
+function aiLoginState() {
+  const st = { claude: 0, gpt: 0, gemini: 0 };
+  for (const x of aiLoginFiles()) {
+    if (x.kind === 'gemini' && !/oauth_creds/.test(x.f)) continue;
+    try { if (fs.statSync(x.f).size > 10) st[x.kind]++; } catch (e) {}
+  }
+  if (process.platform === 'darwin' && !st.claude) { try { require('child_process').execFileSync('security', ['find-generic-password', '-s', 'Claude Code-credentials'], { stdio: 'ignore', timeout: 4000 }); st.claude = 1; } catch (e) {} }
+  return st;
+}
+app.get('/api/ai-login', (req, res) => res.json(aiLoginState()));
+app.post('/api/ai-logout', (req, res) => {
+  const want = new Set([].concat((req.body && req.body.kinds) || ['claude', 'gpt', 'gemini']).filter(k => ['claude', 'gpt', 'gemini'].includes(k)));
+  if (!want.size) return res.status(400).json({ error: 'kinds' });
+  const dry = !!process.env.PT_POWER_DRY, gone = new Set(), failed = new Set();
+  // 로그인 파일 지우기 — 세션을 닫기 전과 닫은 뒤 두 번. 화면이 붙어 있으면 닫힌 세션이 곧 다시 뜨는데,
+  // 그때 파일이 남아 있으면 새 Claude 가 토큰을 다시 쥔다 → 먼저 지운다. 닫히던 Claude 가 토큰을 다시 써 두었을 수 있어 3초 뒤 한 번 더.
+  const wipe = () => {
+    for (const x of aiLoginFiles()) {
+      if (!want.has(x.kind) || !fs.existsSync(x.f)) continue;
+      if (dry) { gone.add(x.f); continue; }
+      try { fs.unlinkSync(x.f); gone.add(x.f); failed.delete(x.f); } catch (e) { failed.add(x.f); }
+    }
+    if (want.has('claude') && process.platform === 'darwin' && !dry) {
+      for (let i = 0; i < 8; i++) { try { require('child_process').execFileSync('security', ['delete-generic-password', '-s', 'Claude Code-credentials'], { stdio: 'ignore', timeout: 4000 }); gone.add('keychain'); } catch (e) { break; } }
+    }
+  };
+  wipe();
+  // 그 AI 로 도는 세션 닫기 — 다시 열면 로그인을 묻는다
+  const agentKind = s => { const a = s.agent || 'claude'; return a === 'codex' ? 'gpt' : a; };
+  const closed = [];
+  for (const s of sessions) {
+    const p = ptys.get(s.id); if (!p || p.dead || !want.has(agentKind(s))) continue;
+    try { if (IS_WIN) spawn('taskkill', ['/F', '/T', '/PID', String(p.proc.pid)], { windowsHide: true }); else p.proc.kill(); } catch (e) {}
+    ptys.delete(s.id); s.resumeOnStart = false;
+    for (const ws of p.sockets) { try { ws.close(); } catch (e) {} }
+    closed.push(s.title || s.id);
+  }
+  if (closed.length) { try { saveSessions(); } catch (e) {} }
+  setTimeout(() => {
+    wipe();
+    const who = req.ptGuest ? (req.ptGuest.name || 'PC') : 'PowerTerminal';
+    console.log(`  🔒 AI 로그아웃 (${[...want].join(',')}) — ${who} 의 요청 · 닫은 세션 ${closed.length} · 지운 로그인 ${gone.size}${dry ? ' (시험: 안 지움)' : ''}`);
+    res.json({ ok: !failed.size, closed, gone: gone.size, failed: failed.size, dry: dry ? [...gone] : undefined, state: dry ? undefined : aiLoginState() });
+  }, closed.length ? 3000 : 0);
 });
 /* 🗑 계정 빼기 (2026-11-30 CEO) — 목록에서 빼고 이 PC 의 로그인 정보만 지운다.
    계정 폴더의 projects·skills… 는 계정 1 폴더로 이어진 연결이라 폴더째 지우면 모두의 대화가 사라질 수 있다 → 폴더는 절대 지우지 않는다.
