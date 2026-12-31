@@ -341,6 +341,18 @@
           "hi": "📐 लेआउट टेम्पलेट: कौन-सा PC किस भूमिका का AI चलाए यह सेव करके नए प्रोजेक्ट पर एक बार में · 📍 एक जगह के सभी PC बंद / रीस्टार्ट / चालू · 🔒 एक PC या पूरी जगह पर AI लॉगआउट।"
         },
         {
+          "en": "＋ Add PC with a setup link: one file installs git · Node.js · PT · AI on a new PC and links it with all sessions and power control.",
+          "ko": "＋ 설치 링크로 PC 추가: 새 PC 에서 파일 하나로 git·Node.js·PT·AI 설치, 세션 전부·끄기 허용까지 자동 연결.",
+          "ja": "＋ セットアップリンクで PC 追加: 新しい PC でファイル 1 つで git・Node.js・PT・AI を入れ、全セッション共有・電源操作許可まで自動接続。",
+          "zh": "＋ 用安装链接添加电脑：新电脑运行一个文件即可安装 git·Node.js·PT·AI，并自动连接、共享全部会话、允许电源控制。",
+          "es": "＋ Añadir PC con un enlace: un archivo instala git · Node.js · PT · IA en un PC nuevo y lo vincula con todas las sesiones y control de energía.",
+          "de": "＋ PC per Setup-Link hinzufügen: eine Datei installiert git · Node.js · PT · KI auf einem neuen PC und verbindet ihn mit allen Sitzungen und Energiesteuerung.",
+          "fr": "＋ Ajouter un PC par lien : un fichier installe git · Node.js · PT · IA sur un nouveau PC et le lie avec toutes les sessions et le contrôle d’alimentation.",
+          "pt": "＋ Adicionar PC com link: um arquivo instala git · Node.js · PT · IA num PC novo e o liga com todas as sessões e controle de energia.",
+          "ru": "＋ Добавить ПК по ссылке: один файл ставит git · Node.js · PT · ИИ на новый ПК и подключает его со всеми сессиями и управлением питанием.",
+          "hi": "＋ सेटअप लिंक से PC जोड़ें: एक फ़ाइल नए PC पर git · Node.js · PT · AI इंस्टॉल करके सभी सेशन और पावर कंट्रोल के साथ जोड़ देती है।"
+        },
+        {
           "en": "📂 Files window: view, download, zip, upload, sort, drag to tick, copy / cut / paste with a % bar — any folder on the PC.",
           "ko": "📂 파일 창: 보기·받기·zip·올리기·정렬·끌어 체크, 복사·잘라내기·붙여넣기(% 게이지) — PC 의 모든 폴더.",
           "ja": "📂 ファイル画面: 表示・ダウンロード・zip・アップロード・並べ替え・ドラッグでチェック、コピー・切り取り・貼り付け(%ゲージ) — PCのすべてのフォルダ。",
@@ -488,6 +500,21 @@
     }
   ],
   "releases": [
+    {
+      "v": "1.90.132", "date": "2026-12-31",
+      "items": {
+        "en": ["🛰 Control map ＋ Add PC: make a setup link (works for as many PCs as you set, 30 min). Open it on a PC without PT and run one file — git, Node.js, PT, the AI you picked (and the CrownyClass student app) install, the PC links to this PC (and other PCs you pick), gives them all sessions, allows power control and starts PT with Windows. Progress for each PC shows in the window. Works from the main PC opened remotely, too."],
+        "ko": ["🛰 관제 지도 ＋ PC 추가: 설치 링크를 만들어요(정한 대수만큼, 30분). PT 가 없는 PC 에서 열어 파일 하나만 실행하면 git·Node.js·PT·고른 AI(와 CrownyClass 학생앱)가 깔리고, 이 PC(와 고른 다른 PC)에 자동 연결 · 세션 전부 주기 · 끄기 허용 · PC 켜면 PT 자동 시작까지 돼요. PC 마다 진행이 창에 보여요. 밖에서 메인 PC 를 연 상태에서도 돼요."],
+        "ja": ["🛰 管制マップ ＋ PC 追加: セットアップリンクを作成(指定台数まで、30 分)。PT のない PC で開いてファイルを 1 つ実行するだけで git・Node.js・PT・選んだ AI(と CrownyClass 生徒アプリ)が入り、この PC(と選んだ他の PC)に自動接続・セッションをすべて共有・電源操作を許可・PC 起動時に PT 自動起動まで。PC ごとの進行が画面に出ます。"],
+        "zh": ["🛰 控制地图 ＋ 添加电脑：生成安装链接(可用于设定的台数，30 分钟)。在没有 PT 的电脑上打开并运行一个文件，就会安装 git·Node.js·PT·所选 AI(及 CrownyClass 学生端)，自动连接到本机(及所选其他电脑)、共享全部会话、允许电源控制、开机自动启动 PT。每台电脑的进度都显示在窗口中。"],
+        "es": ["🛰 Mapa de control ＋ Añadir PC: crea un enlace de instalación (para los PC que indiques, 30 min). Ábrelo en un PC sin PT y ejecuta un archivo: se instalan git, Node.js, PT, la IA elegida (y la app de alumno CrownyClass), se vincula a este PC (y a otros que elijas), comparte todas las sesiones, permite el control de energía y PT arranca con Windows. El progreso de cada PC aparece en la ventana."],
+        "de": ["🛰 Leitstandkarte ＋ PC hinzufügen: Setup-Link erstellen (für so viele PCs wie eingestellt, 30 Min.). Auf einem PC ohne PT öffnen und eine Datei starten — git, Node.js, PT, die gewählte KI (und die CrownyClass-Schüler-App) werden installiert, der PC verbindet sich mit diesem PC (und weiteren gewählten), gibt alle Sitzungen frei, erlaubt Energiesteuerung und startet PT mit Windows. Der Fortschritt jedes PCs steht im Fenster."],
+        "fr": ["🛰 Carte de contrôle ＋ Ajouter un PC : créez un lien d’installation (pour le nombre de PC choisi, 30 min). Ouvrez-le sur un PC sans PT et lancez un fichier : git, Node.js, PT, l’IA choisie (et l’appli élève CrownyClass) s’installent, le PC se lie à ce PC (et aux autres choisis), partage toutes les sessions, autorise le contrôle d’alimentation et lance PT avec Windows. La progression de chaque PC s’affiche."],
+        "pt": ["🛰 Mapa de controle ＋ Adicionar PC: crie um link de instalação (para quantos PCs quiser, 30 min). Abra num PC sem PT e execute um arquivo — git, Node.js, PT, a IA escolhida (e o app de aluno CrownyClass) são instalados, o PC se liga a este PC (e a outros escolhidos), compartilha todas as sessões, permite controle de energia e inicia o PT com o Windows. O progresso de cada PC aparece na janela."],
+        "ru": ["🛰 Карта управления ＋ Добавить ПК: создайте ссылку установки (на заданное число ПК, 30 мин). Откройте её на ПК без PT и запустите один файл — установятся git, Node.js, PT, выбранный ИИ (и ученическое приложение CrownyClass), ПК подключится к этому ПК (и другим выбранным), откроет все сессии, разрешит управление питанием и будет запускать PT с Windows. Ход установки каждого ПК виден в окне."],
+        "hi": ["🛰 कंट्रोल मैप ＋ PC जोड़ें: सेटअप लिंक बनाएँ (तय किए गए PC के लिए, 30 मिनट)। बिना PT वाले PC पर इसे खोलकर एक फ़ाइल चलाएँ — git, Node.js, PT, चुना हुआ AI (और CrownyClass छात्र ऐप) इंस्टॉल होते हैं, PC इस PC (और चुने गए दूसरे PC) से जुड़ता है, सभी सेशन देता है, पावर कंट्रोल की अनुमति देता है और Windows के साथ PT शुरू करता है। हर PC की प्रगति विंडो में दिखती है।"]
+      }
+    },
     {
       "v": "1.90.131", "date": "2026-12-31",
       "items": {

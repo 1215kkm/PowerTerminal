@@ -166,6 +166,7 @@ module.exports = function peersModule(app, ctx) {
     if (p === '/api/power') return m === 'POST' && !!g.power;
     if (p === '/api/ai-login' && m === 'GET') return true;                    // 🔒 로그인 됐는지 (몇 개) 만
     if (p === '/api/ai-logout') return m === 'POST' && !!g.power;            // 🔒 AI 로그아웃도 「끄기 허용」 한 PC 만
+    if (p.startsWith('/api/join/')) return p === '/api/join/relay' && m === 'POST' && g.share === 'all';   // ＋ 설치 링크: 「전부」 준 PC 만 대신 잇기 부탁
     if (p === '/api/autostart' || p.startsWith('/api/map')) return false;   // 🛰 관제 지도는 이 PC 주인만
     if (p === '/api/handoffs' && m === 'GET') return true;                   // 걸러서 준다 (server.js)
     g.seen = Date.now();
@@ -1077,5 +1078,18 @@ module.exports = function peersModule(app, ctx) {
   }
 
   app.post('/api/map/ai-forget', (q, res) => { for (const id of [].concat((q.body && q.body.ids) || [])) forgetAi(String(id)); res.json({ ok: true }); });
-  return { peerSessions, wsBridge, peerMem, guestOf, guestAllowed, filterSessions, revokeGuests, canSess, useStart, usedBy, pairGuest, myName, isPeerId: id => typeof id === 'string' && id.includes('~') && !!byId(id.split('~')[0]), publishMe };
+  // ＋ 설치 링크 (join.js): 다른 PC 에게 「그 새 PC 도 이어 줘」
+  async function relayJoin(pid, body) {
+    const p = byId(pid); if (!p) return { ok: false, error: 'no_pc' };
+    const b = await baseOf(p).catch(() => null); if (!b) return { ok: false, error: 'offline', peerName: p.name };
+    const { r, j } = await jpost(b, '/api/join/relay', p.token, body, 90000).catch(e => ({ r: { status: 0 }, j: null }));
+    if (r.status === 403) return { ok: false, error: 'share', peerName: p.name };
+    return Object.assign({}, j || { ok: false, error: 'send' }, { peerName: p.name });
+  }
+  // 새로 깐 PC: 이어 준 PC 에게 「전부」·「끄기 허용」
+  function grantByMachine(mid, o) {
+    const g = guests.find(x => x.machineId && x.machineId === mid); if (!g) return false;
+    if (o.share) g.share = o.share; if (typeof o.power === 'boolean') g.power = o.power; saveG(); return true;
+  }
+  return { relayJoin, grantByMachine, peerSessions, wsBridge, peerMem, guestOf, guestAllowed, filterSessions, revokeGuests, canSess, useStart, usedBy, pairGuest, myName, isPeerId: id => typeof id === 'string' && id.includes('~') && !!byId(id.split('~')[0]), publishMe };
 };

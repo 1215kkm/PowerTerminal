@@ -2065,6 +2065,10 @@ function viewLink(v) {
   return { url: base.replace(/\/+$/, '') + '/book.html?s=' + encodeURIComponent(v.sid) + '&token=' + v.token, lan: !global.__tunnelUrl, at: v.at };
 }
 
+// ＋ 설치 링크로 PC 추가 (join.js) — 설치 페이지·설치 파일·「붙여 줘」는 링크 코드로 들어온다 (토큰 검사 앞)
+const joinApi = require('./join')({ config, PORT, dataFile, readJson, getTunnelUrl: () => global.__tunnelUrl || '', getPeersApi: () => peersApi });
+joinApi.publicRoutes(app);
+
 // 접속 검사: 이 PC(localhost)는 무조건 통과, 외부는 토큰(쿼리 ?token= 또는 쿠키) 필요
 app.use((req, res, next) => {
   const t = req.query.token || req.headers['x-pt-token'] || (req.headers.cookie || '').split('cc_token=')[1]?.split(';')[0];
@@ -2104,6 +2108,7 @@ app.post('/api/pair-code/new', (req, res) => {
 // 🖥 다른 PC 의 PT 연결 (peers.js) — 토큰 검사 뒤, 세션 API 보다 앞에 둔다("<PC>~<세션>" 요청을 그 PC 로 보낸다)
 peersApi = require('./peers')(app, { dataFile, readJson, config, saveConfig, PORT, getTunnelUrl: () => global.__tunnelUrl || '',
   git, gitMainRoot, claudeProjectDir, getSessions: () => sessions, addSessionRecord, saveSessions, getHandoffs: () => handoffs, getSignal: id => scheduler.signal(id), aiLogin: () => aiLoginState() });
+joinApi.ownerRoutes(app);
 guideApi = require('./guide')(app, { DATA_DIR, ROOT, PORT, IS_WIN, isLocal, getSessions: () => sessions, ptys,
   browserMode, sessProfile, browserProfile, ensureBrowser, spawn, getToken: () => config.token, sendPrompt: (s, p, t) => sendPrompt(s, p, t, { guide: true }) });
 
@@ -6226,6 +6231,7 @@ server.on('error', e => {
   throw e;
 });
 server.listen(PORT, '0.0.0.0', () => {
+  setTimeout(() => joinApi.boot().catch(e => console.log('  ＋ 설치 링크 연결 오류: ' + e.message)), 1000);
   connLogBoot();
   const ips = [];
   for (const [name, addrs] of Object.entries(os.networkInterfaces())) {

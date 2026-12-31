@@ -168,6 +168,13 @@
 #cmapTpl .rl textarea{grid-column:1/6;min-height:60px;max-height:160px;resize:vertical;width:100%}
 #cmapTpl .rl .fp{grid-column:1/6;color:#6b7280;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #cmapTpl .rl select,#cmapTpl .rl input{width:100%;min-width:0}
+#cmapTpl .jrow{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:8px}
+#cmapTpl .jck{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;min-height:32px}
+#cmapTpl .jck input{width:18px;height:18px}
+#cmapTpl .jurl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#cmapTpl .jurl small{flex:0 0 100%;color:#9ca3af;font-size:12px}
+#cmapTpl .jurl code{flex:1;min-width:0;overflow-wrap:anywhere;background:#0b1020;border:1px solid #374151;border-radius:8px;padding:8px;font-size:13px;color:#f3f4f6}
+#cmapTpl .jurl button{font-size:13px;padding:8px 12px}
 #cmapTpl .tg{display:inline-flex}
 #cmapTpl .tg button{border-radius:0;font-size:13px;padding:9px 14px}
 #cmapTpl .tg button:first-child{border-radius:8px 0 0 8px}#cmapTpl .tg button:last-child{border-radius:0 8px 8px 0}
@@ -228,7 +235,7 @@
     root.innerHTML = `<div class="cm-top"><b>${E(t.title)}</b>
         <span class="cm-leg"><span><i style="border-color:${COLOR.sent}"></i>${E(t.st.sent)}</span><span><i style="border-color:${COLOR.work}"></i>${E(t.st.work)}</span>
         <span><i style="border-color:${COLOR.done};border-top-style:solid"></i>${E(t.st.done)}</span><span><i style="border-color:${COLOR.fail};border-top-style:solid"></i>${E(t.st.fail)}</span></span>
-        <span class="cm-sp"></span><button id="cmapTplBtn" title="${E(t.tplT)}" aria-label="${E(t.tpl)}"><span class="ic">📐</span><span class="tx">${E(t.tpl.replace('📐 ', ''))}</span></button><button id="cmapReset" title="${E(t.resetT)}" aria-label="${E(t.reset)}"><span class="ic">↺</span><span class="tx">${E(t.reset)}</span></button><button id="cmapFit" aria-label="${E(t.fit)}"><span class="ic">⤢</span><span class="tx">${E(t.fit)}</span></button><button class="cm-x" id="cmapClose" title="${E(t.close)}">✕</button></div>
+        <span class="cm-sp"></span><button id="cmapJoinBtn" title="${E(JT().btnT)}" aria-label="${E(JT().btn)}"><span class="ic">＋</span><span class="tx">${E(JT().btn)}</span></button><button id="cmapTplBtn" title="${E(t.tplT)}" aria-label="${E(t.tpl)}"><span class="ic">📐</span><span class="tx">${E(t.tpl.replace('📐 ', ''))}</span></button><button id="cmapReset" title="${E(t.resetT)}" aria-label="${E(t.reset)}"><span class="ic">↺</span><span class="tx">${E(t.reset)}</span></button><button id="cmapFit" aria-label="${E(t.fit)}"><span class="ic">⤢</span><span class="tx">${E(t.fit)}</span></button><button class="cm-x" id="cmapClose" title="${E(t.close)}">✕</button></div>
       <div class="cm-stage" id="cmapStage"><div id="cmapLoad" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:14px;pointer-events:none">${E(t.loading)}</div><svg id="cmapSvg"><defs></defs><g id="cmapVp"></g></svg></div>
       <div class="cm-side"><h3>${E(t.inbox)} <small id="cmapCnt" style="color:#9ca3af;font-weight:400"></small></h3>
         <div class="cm-tabs"><button data-ib="active">${E(t.active)}</button><button data-ib="all">${E(t.all)}</button></div>
@@ -244,7 +251,8 @@
     }
     root.querySelector('#cmapClose').onclick = close;
     root.querySelector('#cmapFit').onclick = () => { fitted = false; draw(); };
-    root.querySelector('#cmapTplBtn').onclick = () => tplOpen();
+    root.querySelector('#cmapTplBtn').onclick = () => { jnClose(); tplOpen(); };
+    root.querySelector('#cmapJoinBtn').onclick = () => jnOpen();
     root.querySelector('#cmapReset').onclick = async () => {
       if (!confirm(L().resetQ)) return;
       const r = await api('POST', '/api/map/prefs', { pos: { reset: true } }); if (r && r.prefs) data.prefs = r.prefs;
@@ -267,6 +275,7 @@
   function onKey(e) {
     if (e.key !== 'Escape' || !root || document.querySelector('dialog[open]')) return;
     e.preventDefault();
+    if (jn) return jnClose();
     if (tpl) return tplBack();   // 📐 창이 열려 있으면 한 단계 뒤로 (맨 처음 창에서만 닫힘)
     close();
   }
@@ -292,6 +301,104 @@
     const r = await api('GET', '/api/map/layouts');
     tpl = Object.assign(tpl || {}, { view: view || 'list', lays: (r && r.layouts) || [] });
     tplPaint();
+  }
+  /* ＋ PC 추가 — 설치 링크 (join.js). 학생 PC 에서 링크를 열어 설치 파일 하나만 실행하면 git·Node·PT·AI 설치,
+     이 PC(와 고른 PC)에 자동 연결 · 전부 주기 · 끄기 허용 · PC 켜면 PT 자동 시작 */
+  const JNS = {
+    ko: { btn: 'PC 추가', btnT: '아직 PT 가 없는 PC 에 설치 링크로 설치 — git·Node·PT·AI 자동 설치, 이 PC 에 자동 연결', title: '＋ PC 추가 (설치 링크)',
+      ai: '깔 AI', apps: '같이 깔 프로그램', appN: { crownyStudent: 'CrownyClass 학생앱' }, relay: '이 PC 말고도 같이 이을 PC', relayHint: '그 PC 가 이 PC 에게 「전부」를 줬어야 대신 이어요', relayNone: '(이을 수 있는 켜진 PC 가 없어요)',
+      power: '이은 PC 가 이 새 PC 를 끄기·다시 시작·잠자기·AI 로그아웃 하도록 허용', make: '링크 만들기', again: '새 링크',
+      what: '설치되면 자동으로: 이 PC 와 연결 · 「그 PC 에게 줄 세션: 전부」 · 끄기 허용 · PC 켜면 PT 자동 시작. 링크는 30분 동안, 정한 대수만큼 쓸 수 있어요.',
+      max: '이 링크로 설치할 PC 수', maxT: '학생 PC 11대면 11 — 다 쓰면 링크가 닫혀요', pcs: '설치 중인 PC', used: '{n} / {m}대',
+      net: '인터넷 주소 (다른 곳에서도 열림)', lan: '같은 공유기 주소', copy: '복사', copied: '복사했어요', noTun: '외부 주소가 아직 없어요 — 같은 공유기 PC 에서만 열 수 있어요',
+      how: '학생 PC 에서: ① 이 주소를 브라우저로 열기 ② 「설치 파일 받기」(위험 경고가 뜨면 「유지」) → 받은 파일 더블클릭 ③ 「추가 정보 → 실행」 · 관리자 확인 「예」 ④ 끝나면 AI 창에서 로그인',
+      wait: '기다리는 중 — 학생 PC 에서 아직 안 열었어요', left: '{m}분 남음', close: '닫기', cancel: '링크 끝내기', endQ: '이 링크를 끝낼까요? (쓰는 중이던 설치도 연결은 안 돼요)',
+      st: { made: '링크 만듦', opened: '링크 열림', download: '설치 파일 받음', start: '설치 시작', git: 'git 설치 중', node: 'Node.js 설치 중', pt: 'PT 받는 중', deps: '구성 요소 설치 (1~3분)',
+        'ai:claude': 'Claude 설치 중', 'ai:codex': 'GPT(codex) 설치 중', 'ai:gemini': 'Gemini 설치 중', 'app:crownyStudent': 'CrownyClass 학생앱 설치 중', 'fail:app': '❌ 프로그램 설치 실패', launch: 'PT 켜는 중 — 외부 주소 기다림 (최대 1분 반)', pairing: '연결하는 중',
+        paired: '연결됨 — 설정 거는 중', done: '✅ 끝 — 지도에 나타나요 (AI 로그인은 그 PC 에서)', 'fail:node': '❌ Node.js 를 못 깔았어요', 'fail:pt': '❌ PT 를 못 받았어요 (인터넷)', 'fail:pair': '❌ 연결 실패' },
+      err: { share: '그 PC 가 이 PC 에게 「전부」를 줘야 대신 이어요', offline: '꺼져 있음', no_pc: '연결 목록에 없음', unreachable: '새 PC 에 못 닿음', send: '보내기 실패' },
+      res: '연결 결과', ok: '이어짐', bad: '안 이어짐' },
+    en: { btn: 'Add PC', btnT: 'Install PT on a PC that has none, with a setup link — git · Node · PT · AI install and it links to this PC', title: '＋ Add PC (setup link)',
+      ai: 'AI to install', apps: 'Also install', appN: { crownyStudent: 'CrownyClass student app' }, relay: 'Also link it to', relayHint: 'That PC must give this PC "All"', relayNone: '(no linked PC is on)',
+      power: 'Let linked PCs shut down / restart / sleep / log out AI on the new PC', make: 'Make link', again: 'New link',
+      what: 'After setup, automatically: linked to this PC · "sessions to give: All" · power allowed · PT starts with the PC. The link works for 30 min, for as many PCs as you set.',
+      max: 'PCs to install with this link', maxT: 'e.g. 11 for 11 student PCs — the link closes when used up', pcs: 'PCs being set up', used: '{n} / {m} PCs',
+      net: 'Internet address (opens anywhere)', lan: 'Same router address', copy: 'Copy', copied: 'Copied', noTun: 'No internet address yet — only PCs on the same router can open it',
+      how: 'On the new PC: ① open this address in a browser ② "Download setup file" ("Keep" if warned) → double-click it ③ "More info → Run anyway" · "Yes" for administrator ④ log in to the AI at the end',
+      wait: 'Waiting — not opened on the new PC yet', left: '{m} min left', close: 'Close', cancel: 'End link', endQ: 'End this link? (a setup in progress will not link)',
+      st: { made: 'Link made', opened: 'Link opened', download: 'Setup file downloaded', start: 'Setup started', git: 'Installing git', node: 'Installing Node.js', pt: 'Downloading PT', deps: 'Installing components (1–3 min)',
+        'ai:claude': 'Installing Claude', 'ai:codex': 'Installing GPT (codex)', 'ai:gemini': 'Installing Gemini', 'app:crownyStudent': 'Installing CrownyClass student app', 'fail:app': '❌ App install failed', launch: 'Starting PT — waiting for its internet address (up to 1.5 min)', pairing: 'Linking',
+        paired: 'Linked — applying settings', done: '✅ Done — it shows on the map (log in to the AI on that PC)', 'fail:node': '❌ Could not install Node.js', 'fail:pt': '❌ Could not download PT (internet)', 'fail:pair': '❌ Could not link' },
+      err: { share: 'that PC must give this PC "All"', offline: 'off', no_pc: 'not linked', unreachable: 'cannot reach the new PC', send: 'send failed' },
+      res: 'Link result', ok: 'linked', bad: 'not linked' },
+  };
+  const JT = () => (L() === KO ? JNS.ko : JNS.en);
+  let jn = null;   // { ai:Set, relay:Set, power, r:{code,lan,tunnel,exp}, s:status, poll }
+  function jnClose() { if (jn && jn.poll) clearInterval(jn.poll); jn = null; const d = root && root.querySelector('#cmapTpl'); if (d && d.dataset.jn) d.remove(); }
+  function jnOpen() {
+    tplClose();
+    jn = { ai: new Set(['claude']), apps: new Set(['crownyStudent']), relay: new Set(), power: true };
+    jnPaint();
+  }
+  function jnShell(body, foot) {
+    let d = root.querySelector('#cmapTpl');
+    if (!d) { d = document.createElement('div'); d.id = 'cmapTpl'; d.dataset.jn = '1'; root.appendChild(d); d.addEventListener('click', e => { if (e.target === d) jnClose(); }); }
+    d.innerHTML = `<div class="dl" style="width:min(680px,100%)"><div class="dh"><b>${E(JT().title)}</b><button class="cm-x" id="cmapJnX" title="${E(JT().close)}">✕</button></div>
+      <div class="db">${body}</div><div class="df">${foot}</div></div>`;
+    d.querySelector('#cmapJnX').onclick = jnClose;
+    return d;
+  }
+  function jnPaint() {
+    if (!jn || !root) return;
+    const t = JT();
+    if (jn.r) return jnPaintLink();
+    const others = allPcs().filter(p => !p.self && p.online && p.id);
+    const ck = (on, attr, label) => `<label class="jck"><input type="checkbox" ${attr}${on ? ' checked' : ''}> ${E(label)}</label>`;
+    const body = `<div class="cm-hint" style="font-size:13px;line-height:1.6">${E(t.what)}</div>
+      <div><b>${E(t.ai)}</b><div class="jrow">${[['claude', 'Claude'], ['codex', 'GPT (codex)'], ['gemini', 'Gemini']].map(([k, n]) => ck(jn.ai.has(k), `data-ai="${k}"`, n)).join('')}</div></div>
+      <div><b>${E(t.apps)}</b><div class="jrow">${Object.entries(t.appN).map(([k, n]) => ck(jn.apps.has(k), `data-app="${k}"`, n)).join('')}</div></div>
+      <div><b>${E(t.relay)}</b> <small class="cm-hint">${E(t.relayHint)}</small><div class="jrow">${others.length ? others.map(p => ck(jn.relay.has(p.id), `data-rl="${E(p.id)}"`, p.name)).join('') : `<span class="cm-hint">${E(t.relayNone)}</span>`}</div></div>
+      <div>${ck(jn.power, 'id="cmapJnPw"', t.power)}</div>
+      <label class="jck"><b>${E(t.max)}</b> <input id="cmapJnMax" type="number" min="1" max="60" value="${jn.max || 1}" style="width:80px"> <small class="cm-hint">${E(t.maxT)}</small></label>`;
+    const d = jnShell(body, `<button id="cmapJnC">${E(t.close)}</button><button class="pri" id="cmapJnMk">${E(t.make)}</button>`);
+    d.querySelectorAll('[data-ai]').forEach(b => b.onchange = () => { b.checked ? jn.ai.add(b.dataset.ai) : jn.ai.delete(b.dataset.ai); });
+    d.querySelectorAll('[data-app]').forEach(b => b.onchange = () => { b.checked ? jn.apps.add(b.dataset.app) : jn.apps.delete(b.dataset.app); });
+    d.querySelectorAll('[data-rl]').forEach(b => b.onchange = () => { b.checked ? jn.relay.add(b.dataset.rl) : jn.relay.delete(b.dataset.rl); });
+    d.querySelector('#cmapJnPw').onchange = e => { jn.power = e.target.checked; };
+    d.querySelector('#cmapJnMax').oninput = e => { jn.max = Math.min(60, Math.max(1, parseInt(e.target.value, 10) || 1)); };
+    d.querySelector('#cmapJnC').onclick = jnClose;
+    d.querySelector('#cmapJnMk').onclick = async e => {
+      e.target.disabled = true;
+      const r = await api('POST', '/api/join/create', { ai: [...jn.ai], apps: [...jn.apps], relay: [...jn.relay], power: jn.power, max: jn.max || 1 });
+      if (!r || !r.ok) { e.target.disabled = false; return flashToast('❌ ' + ((r && r.error) || 'error')); }
+      jn.r = r; jn.s = null; jnPaint();
+      jn.poll = setInterval(async () => { if (!jn || !jn.r) return; const s = await api('GET', '/api/join/status/' + jn.r.code, null, 5000); if (jn && s && !s.error) { jn.s = s; jnPaintLink(); } }, 2000);
+    };
+  }
+  function jnPaintLink() {
+    const t = JT(), r = jn.r, s = jn.s || { steps: [], st: 'made', exp: r.exp, max: r.max, claims: [] };
+    const viaNet = !/^(localhost|127\.|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname);   // 원격(집 PC 를 밖에서 연 상태)이면 인터넷 주소가 먼저
+    const urls = [];
+    const lan0 = (r.lan || [])[0];   // 서버가 192.168 → 10 → 172 순으로 준다 (172 는 가상 랜카드일 때가 많다)
+    if (viaNet) { if (r.tunnel) urls.push([t.net, r.tunnel]); if (lan0) urls.push([t.lan, lan0]); }
+    else { if (lan0) urls.push([t.lan, lan0]); if (r.tunnel) urls.push([t.net, r.tunnel]); }
+    const first = urls[0] ? urls[0][1] : '';
+    const row = ([k, u], i) => `<div class="jurl"><small>${E(k)}</small><code>${E(u)}</code><button data-cp="${i}">${E(t.copy)}</button></div>`;
+    const m = Math.max(0, Math.round((s.exp - Date.now()) / 60e3));
+    const tm = at => new Date(at).toLocaleTimeString().replace(/:\d\d(?=\D*$)/, '');
+    const pcs = Object.entries(s.pcs || {}).sort((a, b) => a[0].localeCompare(b[0]));
+    const steps = pcs.map(([n, x]) => `<div class="st"><span class="w">${E(n)}</span><span style="flex:1">${E(t.st[x.st] || x.st)}${(x.results || []).length ? ' — ' + x.results.map(q => (q.ok ? '✅ ' : '❌ ') + E(q.pc) + (q.err ? ' (' + E(t.err[q.err] || q.err) + ')' : '')).join(' · ') : ''}</span><small class="cm-hint">${tm(x.at)}</small></div>`).join('');
+    const res = '';
+    const body = `${r.tunnel ? '' : `<div class="cm-hint" style="color:#fbbf24">${E(t.noTun)}</div>`}
+      <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap"><canvas id="cmapJnQr" width="160" height="160" style="border-radius:10px;flex:0 0 auto"></canvas>
+        <div style="flex:1;min-width:240px;display:flex;flex-direction:column;gap:8px">${urls.map(row).join('')}<div class="cm-hint" style="font-size:13px;line-height:1.6">${E(t.how)}</div></div></div>
+      <div><b>${E(t.pcs)}</b> <small class="cm-hint">${pcs.length ? '' : E(t.wait) + ' · '}${E(fmt(t.used, { n: (s.claims || []).length, m: s.max || 1 }))} · ${E(fmt(t.left, { m }))}</small>${steps}</div>${res}`;
+    const d = jnShell(body, `<button id="cmapJnEnd">${E(t.cancel)}</button><button id="cmapJnNew">${E(t.again)}</button><button class="pri" id="cmapJnC">${E(t.close)}</button>`);
+    const cv = d.querySelector('#cmapJnQr'); if (first && typeof drawQR === 'function') { try { drawQR(cv, first); } catch (e) { cv.remove(); } } else cv.remove();
+    d.querySelectorAll('[data-cp]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(urls[+b.dataset.cp][1]); flashToast(t.copied); } catch (e) {} });
+    d.querySelector('#cmapJnC').onclick = jnClose;
+    d.querySelector('#cmapJnNew').onclick = () => { if (jn.poll) clearInterval(jn.poll); jn.poll = null; jn.r = null; jnPaint(); };
+    d.querySelector('#cmapJnEnd').onclick = async () => { if (!confirm(t.endQ)) return; await api('POST', '/api/join/cancel/' + r.code); jnClose(); };
   }
   function tplClose() { if (tpl && tpl.poll) clearInterval(tpl.poll); tpl = null; const d = root && root.querySelector('#cmapTpl'); if (d) d.remove(); }
   function tplBack() {
