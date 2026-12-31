@@ -170,7 +170,7 @@ async function runTool(name, args) {
     let pc = ''; try { pc = (await (await fetch('http://127.0.0.1:' + PORT + '/api/info', { signal: AbortSignal.timeout(5000) })).json()).pcName || ''; } catch (e) {}
     const from = '[PowerTerminal: request from the AI of session "' + ((me && me.title) || SID) + '"' + (pc ? ' on PC "' + pc + '"' : '') + '. Do it, then end with a clear final answer — it is sent back to that AI.] ';
     const wait = args.wait !== false;
-    const j = await voice('/api/voice', { to: s.id, text: from + String(args.text || ''), raw: true, ask: false, wait: wait ? (longWait() ? 45 : 40) : 0 });
+    const j = await voice('/api/voice', { to: s.id, text: from + String(args.text || ''), raw: true, ask: false, from_sid: SID, from_title: (me && me.title) || '', wait: wait ? (longWait() ? 45 : 40) : 0 });
     if (!wait) return { text: j && j.ok ? 'Sent to "' + s.title + '".' : (j && j.say) || 'failed', isError: !(j && j.ok) };
     return outOf(j.pending ? await waitJob(j.id, s.id, j) : j, s.title, s.id);
   }

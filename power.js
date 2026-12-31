@@ -54,6 +54,24 @@ module.exports = function powerModule(app, ctx) {
     return readyCache;
   }
 
+  // ── 🛰 장소 알아보기 — 같은 공유기에 붙은 PC 는 공유기(기본 게이트웨이)의 MAC 이 같다. 그걸 줄여 「장소 id」 로 쓴다
+  //    (집·사무실이 둘 다 192.168.0.x 여도 공유기가 다르면 다른 곳). 못 알아내면 내부 주소 앞 세 자리. 10분 보관
+  let lanCache = '', lanAt = 0, lanJob = null;
+  function lanId() {
+    if (process.env.PT_LAN_ID) return Promise.resolve(process.env.PT_LAN_ID);   // 시험용 — 다른 장소인 척
+    if (lanCache && Date.now() - lanAt < 10 * 60000) return Promise.resolve(lanCache);
+    if (lanJob) return lanJob;
+    const sub = () => { const n = nics()[0]; return n ? 'net-' + n.ip.split('.').slice(0, 3).join('.') : ''; };
+    const ps = "$r=Get-NetRoute -DestinationPrefix 0.0.0.0/0 -ErrorAction SilentlyContinue | Sort-Object RouteMetric | Select-Object -First 1; if ($r) { (Get-NetNeighbor -IPAddress $r.NextHop -ErrorAction SilentlyContinue | Select-Object -First 1).LinkLayerAddress }";
+    lanJob = (IS_WIN ? run('powershell', ['-NoProfile', '-NonInteractive', '-Command', ps], 15000) : Promise.resolve(null)).then(out => {
+      const mac = String(out || '').trim().toLowerCase().replace(/-/g, ':');
+      lanCache = MAC_RE.test(mac) && mac !== '00:00:00:00:00:00' ? 'gw-' + require('crypto').createHash('sha1').update(mac).digest('hex').slice(0, 10) : sub();
+      lanAt = Date.now(); return lanCache;
+    }).finally(() => { lanJob = null; });
+    return lanJob;
+  }
+  setTimeout(() => lanId().catch(() => {}), 5000);
+
   // ── 🚀 자동 시작 (윈도우 시작 프로그램 폴더의 바로 가기)
   const startupDir = () => process.env.PT_STARTUP_DIR || path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup');
   const LNK = () => path.join(startupDir(), 'PowerTerminal.lnk');
@@ -101,9 +119,9 @@ module.exports = function powerModule(app, ctx) {
   app.get('/api/power/info', async (req, res) => {
     const g = req.ptGuest;
     const ns = nics().map(n => ({ name: n.name, mac: n.mac, wifi: n.wifi, ip: n.ip }));
-    if (g) return res.json({ macs: ns.map(n => n.mac), wired: ns.some(n => !n.wifi), canPower: IS_WIN, youCanPower: !!g.power });
+    if (g) return res.json({ macs: ns.map(n => n.mac), wired: ns.some(n => !n.wifi), canPower: IS_WIN, youCanPower: !!g.power, lan: await lanId().catch(() => '') });
     const ready = await readiness();
-    res.json({ platform: process.platform, canPower: IS_WIN, nics: ns, wired: ns.some(n => !n.wifi), autostart: autostartOn(), launcher: path.basename(launcher()), ready });
+    res.json({ platform: process.platform, canPower: IS_WIN, lan: await lanId().catch(() => ''), nics: ns, wired: ns.some(n => !n.wifi), autostart: autostartOn(), launcher: path.basename(launcher()), ready });
   });
   app.post('/api/autostart', async (req, res) => {
     if (req.ptGuest) return res.status(403).json({ error: 'not_shared' });
@@ -147,10 +165,11 @@ module.exports = function powerModule(app, ctx) {
     try {
       const j = await jget(b, '/api/power/info', p.token, 6000);
       const macs = [].concat(j.macs || []).filter(x => MAC_RE.test(x)).slice(0, 8);
-      const was = JSON.stringify([p.wake && p.wake.macs, p.canPower]);
+      const was = JSON.stringify([p.wake && p.wake.macs, p.canPower, p.lan]);
+      if (j.lan) p.lan = String(j.lan).slice(0, 40);
       if (macs.length) p.wake = { macs, wired: !!j.wired, at: Date.now() };
       p.canPower = !!(j.canPower && j.youCanPower);
-      if (JSON.stringify([p.wake && p.wake.macs, p.canPower]) !== was) savePeers();
+      if (JSON.stringify([p.wake && p.wake.macs, p.canPower, p.lan]) !== was) savePeers();
       return true;
     } catch (e) { return false; }   // 옛 PT(404) — 끄기·켜기를 못 쓴다
   }
@@ -186,5 +205,5 @@ module.exports = function powerModule(app, ctx) {
   });
 
   if (DRY) app.get('/api/power/dry-log', (req, res) => res.json(dryLog));
-  return { learn, maybeLearn, sendWake, nics };
+  return { learn, maybeLearn, sendWake, nics, lanId };
 };

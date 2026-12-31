@@ -317,6 +317,18 @@
           "hi": "⏻ जुड़ा PC बंद / फिर से शुरू / स्लीप करें (मालिक की अनुमति से), ⚡ बंद PC चालू करें (Wake-on-LAN), 🚀 PC चालू होने पर PT शुरू।"
         },
         {
+          "en": "🛰 Control map: main PC in the middle, other PCs and places around it, live lines for work passing between sessions, send requests, power and AI choice per PC — all from one screen.",
+          "ko": "🛰 관제 지도: 메인 PC 가운데·다른 PC 와 장소가 둘레에, 세션끼리 오가는 일을 움직이는 선으로, 요청 보내기·전원·PC 마다 AI 고르기를 한 화면에서.",
+          "ja": "🛰 管制マップ: メイン PC を中心に他の PC と場所を配置、セッション間の仕事を動く線で、依頼・電源・PC ごとの AI 選択を一画面で。",
+          "zh": "🛰 控制地图：主电脑居中、其他电脑和地点环绕，会话间的工作用流动线显示，发请求、电源和按电脑选 AI 都在一个画面。",
+          "es": "🛰 Mapa de control: PC principal al centro, otros PC y lugares alrededor, líneas vivas del trabajo entre sesiones, peticiones, encendido y elección de IA por PC en una pantalla.",
+          "de": "🛰 Leitstandkarte: Haupt-PC in der Mitte, andere PCs und Orte darum, Live-Linien für Arbeit zwischen Sitzungen, Anfragen, Strom und KI-Wahl pro PC auf einem Bildschirm.",
+          "fr": "🛰 Carte de contrôle : PC principal au centre, autres PC et lieux autour, lignes animées du travail entre sessions, demandes, alimentation et choix de l’IA par PC sur un seul écran.",
+          "pt": "🛰 Mapa de controle: PC principal no centro, outros PCs e lugares ao redor, linhas ao vivo do trabalho entre sessões, pedidos, energia e escolha de IA por PC numa só tela.",
+          "ru": "🛰 Карта управления: главный ПК в центре, другие ПК и места вокруг, живые линии работы между сессиями, запросы, питание и выбор ИИ для каждого ПК на одном экране.",
+          "hi": "🛰 कंट्रोल मैप: मुख्य PC बीच में, बाकी PC और जगहें आसपास, सेशन के बीच काम की चलती रेखाएँ, अनुरोध, पावर और हर PC का AI एक ही स्क्रीन पर।"
+        },
+        {
           "en": "📂 Files window: view, download, zip, upload, sort, drag to tick, copy / cut / paste with a % bar — any folder on the PC.",
           "ko": "📂 파일 창: 보기·받기·zip·올리기·정렬·끌어 체크, 복사·잘라내기·붙여넣기(% 게이지) — PC 의 모든 폴더.",
           "ja": "📂 ファイル画面: 表示・ダウンロード・zip・アップロード・並べ替え・ドラッグでチェック、コピー・切り取り・貼り付け(%ゲージ) — PCのすべてのフォルダ。",
@@ -464,6 +476,21 @@
     }
   ],
   "releases": [
+    {
+      "v": "1.90.129", "date": "2026-12-31",
+      "items": {
+        "en": ["🛰 New control map (🛰 button at the top): your main PC sits in the middle, PCs at the same place around it and other places further out, each with its sessions. Work passing between sessions shows as moving lines — blue = on its way, yellow = being worked on, green = answer came back, red = failed. Click a session to send it a request, click a PC for shut down / restart / sleep / turn on, star main PCs, name places, and pick the AI (Claude / GPT / Gemini and model) per PC or for all PCs at once. The 📥 list shows every request with its answer."],
+        "ko": ["🛰 관제 지도가 생겼어요 (위쪽 🛰 버튼): 메인 PC 가 가운데, 같은 곳의 PC 는 그 둘레, 다른 장소는 바깥에 세션과 함께 보여요. 세션끼리 오가는 일은 움직이는 선으로 — 파랑 = 가는 중, 노랑 = 일하는 중, 초록 = 답 옴, 빨강 = 실패. 세션을 누르면 바로 요청을 보내고, PC 를 누르면 끄기·다시 시작·잠자기·켜기, ⭐ 메인 PC 지정, 장소 이름, 사용할 AI(Claude·GPT·Gemini·모델)를 PC 마다 또는 모든 PC 한 번에 고를 수 있어요. 📥 목록에서 들어온 요청과 답을 봅니다."],
+        "ja": ["🛰 管制マップ(上部の 🛰 ボタン): メイン PC が中央、同じ場所の PC はその周り、別の場所は外側にセッションと一緒に表示。セッション間の仕事は動く線で — 青 = 送信中、黄 = 作業中、緑 = 回答あり、赤 = 失敗。セッションを押すと依頼を送れ、PC を押すとシャットダウン・再起動・スリープ・起動、⭐ メイン PC、場所の名前、使う AI(Claude・GPT・Gemini とモデル)を PC ごと/全 PC 一括で選べます。📥 一覧で依頼と回答を確認。"],
+        "zh": ["🛰 新的控制地图(顶部 🛰 按钮)：主电脑在中间，同一地点的电脑在周围，其他地点在外圈，连同各自的会话。会话之间传递的工作用流动的线表示 — 蓝 = 发送中，黄 = 处理中，绿 = 已回复，红 = 失败。点会话即可发请求，点电脑可关机/重启/睡眠/开机、⭐ 设为主电脑、命名地点，并按电脑或一次为所有电脑选择 AI(Claude/GPT/Gemini 及模型)。📥 列表显示所有请求和回答。"],
+        "es": ["🛰 Nuevo mapa de control (botón 🛰 arriba): tu PC principal en el centro, los PC del mismo lugar alrededor y otros lugares más afuera, cada uno con sus sesiones. El trabajo entre sesiones se ve como líneas en movimiento — azul = en camino, amarillo = en proceso, verde = respondió, rojo = falló. Pulsa una sesión para enviarle una petición, un PC para apagar / reiniciar / suspender / encender, marca PC principales, nombra lugares y elige la IA (Claude / GPT / Gemini y modelo) por PC o para todos a la vez. La lista 📥 muestra cada petición con su respuesta."],
+        "de": ["🛰 Neue Leitstandkarte (🛰-Knopf oben): Haupt-PC in der Mitte, PCs am selben Ort darum, andere Orte weiter außen, jeweils mit ihren Sitzungen. Arbeit zwischen Sitzungen erscheint als bewegte Linien — blau = unterwegs, gelb = in Arbeit, grün = Antwort da, rot = fehlgeschlagen. Sitzung anklicken = Anfrage senden, PC anklicken = herunterfahren / neu starten / schlafen / einschalten, Haupt-PCs markieren, Orte benennen und die KI (Claude / GPT / Gemini und Modell) pro PC oder für alle auf einmal wählen. Die 📥-Liste zeigt jede Anfrage mit Antwort."],
+        "fr": ["🛰 Nouvelle carte de contrôle (bouton 🛰 en haut) : votre PC principal au centre, les PC du même lieu autour, les autres lieux plus loin, chacun avec ses sessions. Le travail entre sessions apparaît en lignes animées — bleu = en route, jaune = en cours, vert = réponse reçue, rouge = échec. Cliquez une session pour lui envoyer une demande, un PC pour éteindre / redémarrer / mettre en veille / allumer, marquez les PC principaux, nommez les lieux et choisissez l’IA (Claude / GPT / Gemini et modèle) par PC ou pour tous à la fois. La liste 📥 montre chaque demande et sa réponse."],
+        "pt": ["🛰 Novo mapa de controle (botão 🛰 no topo): seu PC principal no centro, PCs do mesmo lugar ao redor e outros lugares mais longe, cada um com suas sessões. O trabalho entre sessões aparece como linhas em movimento — azul = a caminho, amarelo = em andamento, verde = respondeu, vermelho = falhou. Toque numa sessão para enviar um pedido, num PC para desligar / reiniciar / suspender / ligar, marque PCs principais, dê nome aos lugares e escolha a IA (Claude / GPT / Gemini e modelo) por PC ou para todos de uma vez. A lista 📥 mostra cada pedido e sua resposta."],
+        "ru": ["🛰 Новая карта управления (кнопка 🛰 вверху): главный ПК в центре, ПК в том же месте вокруг, другие места дальше, у каждого свои сессии. Работа между сессиями видна как бегущие линии — синий = в пути, жёлтый = в работе, зелёный = ответ пришёл, красный = ошибка. Нажмите сессию, чтобы отправить запрос, ПК — чтобы выключить / перезагрузить / усыпить / включить, отметьте главные ПК, назовите места и выберите ИИ (Claude / GPT / Gemini и модель) для каждого ПК или для всех сразу. Список 📥 показывает все запросы и ответы."],
+        "hi": ["🛰 नया कंट्रोल मैप (ऊपर 🛰 बटन): मुख्य PC बीच में, उसी जगह के PC आसपास और दूसरी जगहें बाहर, अपने सेशन के साथ। सेशन के बीच जाता काम चलती रेखाओं में दिखता है — नीला = रास्ते में, पीला = काम चल रहा, हरा = जवाब आया, लाल = विफल। सेशन दबाकर अनुरोध भेजें, PC दबाकर बंद / फिर से शुरू / स्लीप / चालू करें, मुख्य PC चिह्नित करें, जगहों को नाम दें और हर PC या सभी PC के लिए एक साथ AI (Claude / GPT / Gemini और मॉडल) चुनें। 📥 सूची में हर अनुरोध और जवाब।"]
+      }
+    },
     {
       "v": "1.90.128", "date": "2026-12-31",
       "items": {

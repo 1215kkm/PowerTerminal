@@ -164,7 +164,8 @@ module.exports = function peersModule(app, ctx) {
     if (p === '/api/power/info' && m === 'GET') return true;
     if (p === '/api/power/wake' && m === 'POST') return true;
     if (p === '/api/power') return m === 'POST' && !!g.power;
-    if (p === '/api/autostart') return false;
+    if (p === '/api/autostart' || p.startsWith('/api/map')) return false;   // 🛰 관제 지도는 이 PC 주인만
+    if (p === '/api/handoffs' && m === 'GET') return true;                   // 걸러서 준다 (server.js)
     g.seen = Date.now();
     if (g.share === 'all') return true;
     if (m === 'GET' && (p === '/api/info' || p === '/api/sessions' || p === '/api/sessions-mem')) return true;
@@ -912,6 +913,43 @@ module.exports = function peersModule(app, ctx) {
 
   // ⏻ 끄기·다시 시작·잠자기 · ⚡ Wake-on-LAN · 🚀 자동 시작 (power.js)
   powerApi = require('./power')(app, { ROOT: __dirname, getPeers: () => peers, savePeers: save, baseOf, jget, jpost });
+
+  /* ── 🛰 관제 지도 (public/control-map.js) — 장소(공유기) › PC › 세션, 그리고 그 사이를 오간 일(handoffs).
+     이 PC 기록 + 켜져 있는 연결된 PC 마다 /api/handoffs 를 모은다 (PC 마다 2.5초 보관 — 지도는 2.5초마다 묻는다). */
+  const hfCache = new Map();
+  async function peerHandoffs(p, b) {
+    const c = hfCache.get(p.id);
+    if (c && Date.now() - c.at < 2500) return c.list;
+    let list = c ? c.list : [];
+    try { const j = await jget(b, '/api/handoffs', p.token, 4000); if (Array.isArray(j)) list = j; } catch (e) {}
+    hfCache.set(p.id, { at: Date.now(), list });
+    return list;
+  }
+  app.get('/api/map', async (req2, res) => {
+    const pcs = await Promise.all(peers.map(async p => {
+      const b = await Promise.race([baseOf(p).catch(() => null), new Promise(r => setTimeout(() => r(null), 1500))]);
+      if (b && powerApi) powerApi.maybeLearn(p);
+      const ev = b ? await peerHandoffs(p, b) : ((hfCache.get(p.id) || {}).list || []);
+      return { id: p.id, m: p.machineId || '', name: p.name, online: !!b || (!p.denied && recentlyOk(p)), canPower: !!p.canPower, wake: !!(p.wake && (p.wake.macs || []).length), lan: p.lan || '', ev };
+    }));
+    const seen = new Set(), events = [];
+    for (const h of [].concat(ctx.getHandoffs ? ctx.getHandoffs() : [], ...pcs.map(x => x.ev))) {
+      const k = (h.to && h.to.m) + ':' + h.id; if (seen.has(k)) continue; seen.add(k);
+      if (Date.now() - h.at < 6 * 3600e3 || Date.now() - (h.end || 0) < 6 * 3600e3) events.push(h);
+    }
+    events.sort((a, b) => a.at - b.at);
+    res.json({ me: { m: config.machineId, name: myName(), lan: powerApi ? await powerApi.lanId().catch(() => '') : '' },
+      pcs: pcs.map(({ ev, ...x }) => x), events: events.slice(-300), prefs: config.mapPrefs || {} });
+  });
+  // 지도 설정: ⭐ 메인 PC · 📍 장소 이름 · 🤖 PC 마다 쓸 AI
+  app.post('/api/map/prefs', (req2, res) => {
+    const b = req2.body || {}, pr = config.mapPrefs = config.mapPrefs || {};
+    const key = s => /^[\w:.-]{1,60}$/.test(String(s));
+    if (Array.isArray(b.stars)) pr.stars = b.stars.map(String).filter(key).slice(0, 20);
+    if (b.place && key(b.place.lan)) { pr.places = pr.places || {}; const n = String(b.place.name || '').trim().slice(0, 30); if (n) pr.places[b.place.lan] = n; else delete pr.places[b.place.lan]; }
+    if (b.ai && key(b.ai.m)) { pr.ai = pr.ai || {}; if (b.ai.agent) pr.ai[b.ai.m] = { agent: String(b.ai.agent).slice(0, 20), model: String(b.ai.model || 'default').slice(0, 60) }; else delete pr.ai[b.ai.m]; }
+    saveConfig(); res.json({ ok: true, prefs: pr });
+  });
 
   return { peerSessions, wsBridge, peerMem, guestOf, guestAllowed, filterSessions, revokeGuests, canSess, useStart, usedBy, pairGuest, myName, isPeerId: id => typeof id === 'string' && id.includes('~') && !!byId(id.split('~')[0]), publishMe };
 };

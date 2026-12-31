@@ -1,0 +1,543 @@
+'use strict';
+/* 🛰 관제 지도 (2026-12-31 CEO) — 여러 장소 · 여러 PC 의 AI 세션이 한 프로젝트를 나눠 할 때, 일이 어디서 어디로 오가는지 한 화면에서 보고 조종한다.
+   - 가운데 = 메인 PC (이 PC + ⭐ 로 고른 PC). 같은 공유기에 있는 PC 는 가까운 원, 다른 장소는 바깥 원에 장소 상자로 묶인다 → 메인에서 퍼져 나가는 모양.
+   - 선 = 일이 오간 기록(서버 handoffs): 파랑 흐르는 점선 = 가는 중 · 노랑 빠른 점선 = 받은 쪽이 일하는 중 · 초록 = 답이 돌아옴 · 빨강 = 실패.
+   - 버튼은 한 곳(아래 「고른 것」 판)에만 — PC 를 누르면 그 PC 의 끄기·켜기·AI, 세션을 누르면 요청 보내기·열기·AI.
+   - 오른쪽 「들어온 요청」 목록을 누르면 그 선과 두 세션이 밝아지고 요청 글·답이 펼쳐진다.
+   데이터: GET /api/map (장소·PC·기록) + GET /api/sessions (세션 상태, 다른 PC 세션은 "<PC>~<세션>"). 열려 있는 동안 2.5초마다. */
+(() => {
+  const KO = {
+    title: '🛰 관제 지도', fit: '전체 보기', close: '닫기', inbox: '📥 들어온 요청', active: '진행 중', all: '전체',
+    me: '나', voice: '음성', thisPc: '이 PC', place: '장소', placeMine: '이 PC 가 있는 곳', placeUnknown: '장소 모름',
+    st: { queued: '앞 일 끝나면', sent: '가는 중', work: '일하는 중', done: '답 옴', fail: '실패', lost: '모름' },
+    pick: 'PC 나 세션을 누르세요 — 여기에 할 수 있는 일이 모입니다. Ctrl(⌘)+누르기 = 세션 여러 개.',
+    sendTo: '{n} 에게 요청', sendPh: '할 일을 적으세요 (Ctrl+Enter = 보내기)', send: '보내기', sent: '{n}개 세션에 보냈어요', open: '세션 열기',
+    shutdown: '⏻ 끄기', restart: '🔄 다시 시작', sleep: '🌙 잠자기', wake: '⚡ 켜기', star: '⭐ 메인 PC', unstar: '⭐ 메인에서 빼기',
+    placeName: '📍 장소 이름', placeQ: '이 장소 이름 (비우면 기본값)', newSess: '＋ 이 PC 에 세션',
+    ai: '🤖 사용할 AI', aiScope1: '이 PC', aiScopeAll: '모든 PC', aiApply: '지금 세션에 적용', aiSaved: '{n} 의 기본 AI 를 저장했어요 — 새 세션에 씁니다',
+    aiApplyQ: '{n} 의 AI 세션 {k}개를 {a} 로 바꿀까요?\n바꾸는 세션은 다시 시작됩니다(대화는 이어짐). 일하는 중인 세션은 건너뜁니다.',
+    aiDone: '{k}개 바꿈', aiSkip: ' · 일하는 중이라 건너뜀 {b}개', aiNone: '바꿀 AI 세션이 없어요',
+    off: '꺼짐', on: '켜짐', noPower: '그 PC 의 ⚙ 설정에서 이 PC 에 「끄기·다시 시작·잠자기: 허용」을 켜야 해요', noMac: '켜기: 그 PC 가 켜져 있을 때 한 번 연결돼야 해요',
+    pwQ: { shutdown: '{n} 을(를) 끌까요? 15초 뒤 꺼집니다.', restart: '{n} 을(를) 다시 시작할까요? 15초 뒤 다시 시작합니다.', sleep: '{n} 을(를) 잠자기로 둘까요?' },
+    pwDone: '{n}: 요청했어요', pwFail: '하지 못했어요', wakeSent: '{n} 에 깨우기 신호를 보냈어요 ({v})', more: '+{k}개 더', sessions: '세션 {k}개',
+    legend: '선 색', empty: '아직 오간 요청이 없어요. 세션을 누르고 아래에서 요청을 보내 보세요.', ans: '답', req: '요청', ago: '{t} 전',
+    busy: '일하는 중', idle: '쉬는 중', dead: '꺼짐', ask: '선택 기다림', btn: '관제 지도 — 여러 PC 의 AI 가 주고받는 일을 한눈에 보고 조종',
+  };
+  const EN = {
+    title: '🛰 Control map', fit: 'Fit', close: 'Close', inbox: '📥 Requests', active: 'Active', all: 'All',
+    me: 'Me', voice: 'Voice', thisPc: 'This PC', place: 'Place', placeMine: 'Where this PC is', placeUnknown: 'Unknown place',
+    st: { queued: 'queued', sent: 'on its way', work: 'working', done: 'answered', fail: 'failed', lost: 'unknown' },
+    pick: 'Click a PC or a session — everything you can do with it appears here. Ctrl(⌘)+click = several sessions.',
+    sendTo: 'Request to {n}', sendPh: 'Write the task (Ctrl+Enter = send)', send: 'Send', sent: 'Sent to {n} session(s)', open: 'Open session',
+    shutdown: '⏻ Shut down', restart: '🔄 Restart', sleep: '🌙 Sleep', wake: '⚡ Turn on', star: '⭐ Main PC', unstar: '⭐ Not main',
+    placeName: '📍 Place name', placeQ: 'Name of this place (empty = default)', newSess: '＋ Session on this PC',
+    ai: '🤖 AI to use', aiScope1: 'This PC', aiScopeAll: 'All PCs', aiApply: 'Apply to sessions now', aiSaved: 'Saved the default AI for {n} — used for new sessions',
+    aiApplyQ: 'Switch {k} AI session(s) on {n} to {a}?\nThey restart (the conversation continues). Busy sessions are skipped.',
+    aiDone: '{k} switched', aiSkip: ' · {b} busy, skipped', aiNone: 'No AI sessions to switch',
+    off: 'off', on: 'on', noPower: "Turn on 「Allow shutdown/restart」 for this PC in that PC's ⚙ Settings", noMac: 'Turn on: it has to be connected once while it is on',
+    pwQ: { shutdown: 'Shut down {n}? It turns off in 15 seconds.', restart: 'Restart {n}? It restarts in 15 seconds.', sleep: 'Put {n} to sleep?' },
+    pwDone: '{n}: requested', pwFail: 'Could not do it', wakeSent: 'Sent the wake-up signal to {n} ({v})', more: '+{k} more', sessions: '{k} sessions',
+    legend: 'Lines', empty: 'No requests yet. Click a session and send one below.', ans: 'Answer', req: 'Request', ago: '{t} ago',
+    busy: 'working', idle: 'idle', dead: 'off', ask: 'waiting for a choice', btn: 'Control map — see and steer the work AIs pass between your PCs',
+  };
+  const L = () => ((typeof LANG !== 'undefined' && LANG === 'ko') ? KO : EN);
+  const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => o[k] != null ? o[k] : '');
+  const E = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const NS = 'http://www.w3.org/2000/svg';
+  const COLOR = { queued: '#60a5fa', sent: '#60a5fa', work: '#fbbf24', done: '#4ade80', fail: '#f87171', lost: '#6b7280' };
+  const CARD_W = 230, HEAD_H = 50, ROW_H = 26, MAX_ROWS = 8;
+
+  let root = null, data = null, sessList = [], timer = null, view = { x: 0, y: 0, k: 1 }, fitted = false;
+  let sel = { pc: null, sids: [] }, hi = null, inboxMode = 'active', openEv = null, aiScope = 'one', drag = null, layout = null;
+
+  /* ── 화면 틀 ─────────────────────────────────────────────── */
+  function css() {
+    if (document.getElementById('cmapCss')) return;
+    const st = document.createElement('style'); st.id = 'cmapCss';
+    st.textContent = `
+#cmapBtn{flex:0 0 auto;font-size:13px;padding:4px 9px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
+#cmapBtn:hover{background:#1f2937}
+#cmap{position:fixed;inset:0;z-index:900;background:#0b1020;color:#e5e7eb;display:grid;grid-template-columns:1fr 340px;grid-template-rows:48px 1fr auto;font-size:13px}
+#cmap .cm-top{grid-column:1/3;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid #1f2937;background:#111827}
+#cmap .cm-top b{font-size:15px}
+#cmap .cm-leg{display:flex;gap:10px;align-items:center;color:#9ca3af;font-size:12px;flex-wrap:wrap}
+#cmap .cm-leg i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:4px}
+#cmap .cm-sp{flex:1}
+#cmap button{font-family:inherit;font-size:12px;padding:6px 11px;border-radius:8px;border:1px solid #374151;background:#1f2937;color:#f3f4f6;cursor:pointer;white-space:nowrap}
+#cmap button:hover:not(:disabled){background:#374151;border-color:#6b7280}
+#cmap button:active:not(:disabled){transform:scale(.96)}
+#cmap button:disabled{opacity:.45;cursor:default}
+#cmap button.pri{background:linear-gradient(90deg,#7c3aed,#db2777);border-color:transparent;font-weight:700}
+#cmap button.warn{border-color:#b45309}
+#cmap button.on{background:#166534;border-color:#4ade80;font-weight:700}
+#cmap .cm-x{width:34px;height:34px;padding:0;font-size:18px;background:#374151;border:1px solid #6b7280;color:#fff}
+#cmap .cm-stage{position:relative;overflow:hidden;cursor:grab;background:radial-gradient(circle at 50% 50%,#111a33 0,#0b1020 70%)}
+#cmap .cm-stage.drag{cursor:grabbing}
+#cmap svg{width:100%;height:100%;display:block;user-select:none}
+#cmap .cm-side{grid-row:2/4;grid-column:2;border-left:1px solid #1f2937;background:#0f172a;display:flex;flex-direction:column;min-height:0}
+#cmap .cm-side h3{margin:0;padding:10px 12px 6px;font-size:14px;display:flex;align-items:center;gap:6px}
+#cmap .cm-tabs{display:flex;gap:0;padding:0 12px 8px}
+#cmap .cm-tabs button{border-radius:0;flex:1}
+#cmap .cm-tabs button:first-child{border-radius:8px 0 0 8px}#cmap .cm-tabs button:last-child{border-radius:0 8px 8px 0}
+#cmap .cm-list{overflow:auto;flex:1;padding:0 8px 10px}
+#cmap .cm-ev{border:1px solid #1f2937;border-radius:10px;padding:8px 10px;margin:6px 0;cursor:pointer;background:#111827}
+#cmap .cm-ev:hover{border-color:#4b5563}
+#cmap .cm-ev.hi{border-color:#a78bfa;background:#1e1b4b}
+#cmap .cm-ev .r1{display:flex;gap:6px;align-items:center;font-size:12px}
+#cmap .cm-ev .r1 .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+#cmap .cm-ev .chip{font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;color:#0b1020;flex:0 0 auto}
+#cmap .cm-ev .tx{color:#cbd5e1;font-size:12px;margin-top:4px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-all}
+#cmap .cm-ev.open .tx{display:block;-webkit-line-clamp:unset;white-space:pre-wrap}
+#cmap .cm-ev .an{margin-top:6px;padding-top:6px;border-top:1px dashed #374151;color:#a7f3d0;font-size:12px;white-space:pre-wrap;word-break:break-all}
+#cmap .cm-ev .tm{color:#6b7280;font-size:11px;flex:0 0 auto}
+#cmap .cm-empty{color:#9ca3af;padding:20px 12px;line-height:1.7}
+#cmap .cm-bar{grid-column:1;border-top:1px solid #1f2937;background:#111827;padding:10px 12px;display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto}
+#cmap .cm-bar .hd{font-weight:700;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#cmap .cm-bar .hd small{color:#9ca3af;font-weight:400}
+#cmap .cm-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#cmap .cm-row .lb{color:#9ca3af;font-size:12px;min-width:84px}
+#cmap .cm-bar textarea{flex:1;min-width:200px;min-height:44px;max-height:140px;resize:vertical;background:#0b1020;color:#f3f4f6;border:1px solid #374151;border-radius:8px;padding:8px;font-family:inherit;font-size:13px}
+#cmap select{background:#0b1020;color:#f3f4f6;border:1px solid #374151;border-radius:8px;padding:6px 8px;font-family:inherit;font-size:12px}
+#cmap .cm-hint{color:#9ca3af;font-size:12px}
+#cmap .pc rect.card{fill:#111827;stroke:#374151;stroke-width:1.5}
+#cmap .pc.hub rect.card{stroke:#a78bfa;stroke-width:2.5}
+#cmap .pc.off rect.card{fill:#0f1422;stroke-dasharray:5 4}
+#cmap .pc.sel rect.card{stroke:#f472b6;stroke-width:3}
+#cmap .pc text{fill:#e5e7eb;font-size:13px}
+#cmap .pc text.sub{fill:#9ca3af;font-size:11px}
+#cmap .pc .row rect{fill:transparent}
+#cmap .pc .row:hover rect{fill:#1f2937}
+#cmap .pc .row.sel rect{fill:#3b0764}
+#cmap .pc .row.hi rect{fill:#1e3a8a}
+#cmap .pc .row text{font-size:12px}
+#cmap .place{fill:rgba(124,58,237,.05);stroke:#4c1d95;stroke-dasharray:8 6;stroke-width:1.5}
+#cmap .place-t{fill:#a78bfa;font-size:13px;font-weight:700}
+#cmap .spoke{stroke:#1f2a44;stroke-width:2}
+#cmap .edge{fill:none;stroke-width:2.6}
+#cmap .edge.run{stroke-dasharray:9 7;animation:cmflow 1.1s linear infinite}
+#cmap .edge.work{stroke-dasharray:5 5;animation:cmflow .55s linear infinite}
+#cmap .edge.old{opacity:.28}
+#cmap .edge.hi{stroke-width:5;opacity:1}
+#cmap .edge.dim{opacity:.1}
+@keyframes cmflow{to{stroke-dashoffset:-32}}
+#cmap .dot-busy{animation:cmblink 1s ease-in-out infinite}
+@keyframes cmblink{50%{opacity:.25}}
+@media (max-width:760px){
+  #cmap{grid-template-columns:1fr;grid-template-rows:48px 1fr auto auto}
+  #cmap .cm-side{grid-row:4;grid-column:1;max-height:32vh;border-left:0;border-top:1px solid #1f2937}
+  #cmap .cm-bar{grid-row:3;max-height:40vh}
+  #cmap .cm-leg{display:none}
+}`;
+    document.head.appendChild(st);
+  }
+  function ensureBtn() {
+    if (document.getElementById('cmapBtn')) return;
+    const chip = document.getElementById('pcChip'); if (!chip) return;
+    const b = document.createElement('button'); b.id = 'cmapBtn'; b.type = 'button'; b.textContent = '🛰';
+    b.title = L().btn; b.onclick = () => open();
+    chip.parentNode.insertBefore(b, chip);
+  }
+
+  function open() {
+    css();
+    if (root) return;
+    const t = L();
+    root = document.createElement('div'); root.id = 'cmap';
+    root.innerHTML = `<div class="cm-top"><b>${E(t.title)}</b>
+        <span class="cm-leg"><span><i style="border-color:${COLOR.sent}"></i>${E(t.st.sent)}</span><span><i style="border-color:${COLOR.work}"></i>${E(t.st.work)}</span>
+        <span><i style="border-color:${COLOR.done};border-top-style:solid"></i>${E(t.st.done)}</span><span><i style="border-color:${COLOR.fail};border-top-style:solid"></i>${E(t.st.fail)}</span></span>
+        <span class="cm-sp"></span><button id="cmapFit">${E(t.fit)}</button><button class="cm-x" id="cmapClose" title="${E(t.close)}">✕</button></div>
+      <div class="cm-stage" id="cmapStage"><svg id="cmapSvg"><defs></defs><g id="cmapVp"></g></svg></div>
+      <div class="cm-side"><h3>${E(t.inbox)} <small id="cmapCnt" style="color:#9ca3af;font-weight:400"></small></h3>
+        <div class="cm-tabs"><button data-ib="active">${E(t.active)}</button><button data-ib="all">${E(t.all)}</button></div>
+        <div class="cm-list" id="cmapList"></div></div>
+      <div class="cm-bar" id="cmapBar"></div>`;
+    document.body.appendChild(root);
+    const defs = root.querySelector('defs');
+    for (const [k, c] of Object.entries(COLOR)) {
+      const m = document.createElementNS(NS, 'marker');
+      m.setAttribute('id', 'cmA-' + k); m.setAttribute('viewBox', '0 0 10 10'); m.setAttribute('refX', '9'); m.setAttribute('refY', '5');
+      m.setAttribute('markerWidth', '7'); m.setAttribute('markerHeight', '7'); m.setAttribute('orient', 'auto-start-reverse');
+      m.innerHTML = `<path d="M0,0 L10,5 L0,10 z" fill="${c}"/>`; defs.appendChild(m);
+    }
+    root.querySelector('#cmapClose').onclick = close;
+    root.querySelector('#cmapFit').onclick = () => { fitted = false; draw(); };
+    root.querySelectorAll('[data-ib]').forEach(b => b.onclick = () => { inboxMode = b.dataset.ib; paintInbox(); });
+    document.addEventListener('keydown', onKey);
+    bindPanZoom();
+    fitted = false; sel = { pc: null, sids: [] }; hi = null; openEv = null;
+    paintBar();
+    refresh();
+    timer = setInterval(refresh, 2500);
+  }
+  function close() {
+    clearInterval(timer); timer = null;
+    document.removeEventListener('keydown', onKey);
+    if (root) root.remove(); root = null; layout = null;
+  }
+  function onKey(e) { if (e.key === 'Escape' && root && !document.querySelector('dialog[open]')) { e.preventDefault(); close(); } }
+
+  async function refresh() {
+    const [m, s] = await Promise.all([api('GET', '/api/map', null, 8000), api('GET', '/api/sessions', null, 8000)]);
+    if (!root) return;
+    if (m && m.me) data = m;
+    if (Array.isArray(s)) sessList = s.filter(x => x && x.id && !x.autoClose && !x.routineRun);
+    if (!data) return;
+    draw(); paintInbox(); paintBar(true);
+  }
+
+  /* ── 지도 모양 만들기: 장소 › PC › 세션 ─────────────────────────── */
+  function model() {
+    const me = data.me, prefs = data.prefs || {}, stars = new Set(prefs.stars || []);
+    const pcs = [{ key: me.m, id: '', m: me.m, name: me.name, online: true, self: true, lan: me.lan, canPower: true, wake: false }]
+      .concat((data.pcs || []).map(p => ({ key: p.m || p.id, id: p.id, m: p.m, name: p.name, online: p.online, lan: p.lan, canPower: p.canPower, wake: p.wake })));
+    const byKey = new Map(pcs.map(p => [p.key, p]));
+    for (const p of pcs) { p.sess = []; p.hub = p.self || stars.has(p.m); }
+    const peerOf = id => (data.pcs || []).find(p => p.id === id);
+    for (const s of sessList) {
+      let pc;
+      if (s.peer) { const pp = peerOf(s.peer); pc = pp && byKey.get(pp.m || pp.id); } else pc = byKey.get(me.m);
+      if (!pc) continue;
+      const sid = s.peer ? s.id.slice(s.peer.length + 1) : s.id;
+      pc.sess.push({ key: pc.m + ':' + sid, id: s.id, sid, title: s.title || sid, agent: s.agent || 'claude', model: s.model || 'default',
+        busy: !!s.busy, alive: s.alive !== false && s.peerOnline !== false, ask: !!s.ask, pc });
+    }
+    // 기록에만 나오는 세션(이 PC 에 안 준 세션끼리 주고받은 것) — 흐리게 자리만
+    for (const h of data.events || []) for (const end of [h.from, h.to]) {
+      if (!end || !end.sid) continue;
+      const pc = byKey.get(end.m); if (!pc || pc.sess.some(x => x.sid === end.sid)) continue;
+      pc.sess.push({ key: pc.m + ':' + end.sid, id: '', sid: end.sid, title: end.title || end.sid, ghost: true, pc });
+    }
+    // 장소
+    const places = new Map();
+    for (const p of pcs) {
+      const lan = p.lan || ('?' + p.key);
+      if (!places.has(lan)) places.set(lan, { lan, pcs: [], name: (prefs.places || {})[p.lan] || '' });
+      places.get(lan).pcs.push(p); p.place = places.get(lan);
+    }
+    const myPlace = byKey.get(me.m).place;
+    for (const pl of places.values()) if (!pl.name) pl.name = pl === myPlace ? L().placeMine : pl.lan.startsWith('?') ? L().placeUnknown : L().place + ' ' + ([...places.values()].filter(x => !x.lan.startsWith('?')).indexOf(pl) + 1);
+    return { pcs, byKey, places: [...places.values()], myPlace };
+  }
+  const cardH = p => HEAD_H + Math.min(p.sess.length, MAX_ROWS) * ROW_H + (p.sess.length > MAX_ROWS ? ROW_H : 0) + 10;
+
+  // 메인 PC(가운데)에서 퍼져 나가게: 같은 장소의 PC 는 안쪽 원, 다른 장소는 바깥 원에 장소마다 한 덩어리
+  function place(M) {
+    const pos = new Map();
+    const hubs = M.pcs.filter(p => p.hub);
+    hubs.forEach((p, i) => pos.set(p.key, { x: (i - (hubs.length - 1) / 2) * (CARD_W + 50), y: 0 }));
+    const hubW = hubs.length * (CARD_W + 50);
+    // 같은 곳 PC: 메인 둘레 안쪽 원 (오른쪽부터 시계 방향) — 하나뿐이면 오른쪽 옆
+    const near = M.myPlace.pcs.filter(p => !p.hub);
+    const r1 = Math.max(150 + hubW / 2, near.length * 70);
+    near.forEach((p, i) => { const a = (i * 2 * Math.PI) / Math.max(near.length, 1); pos.set(p.key, { x: Math.cos(a) * (r1 + CARD_W / 2), y: Math.sin(a) * (r1 * 0.8) }); });
+    // 다른 장소: 바깥 원 — 왼쪽부터 장소마다 한 덩어리, 장소 안의 PC 는 2~3 열
+    const far = M.places.filter(pl => pl !== M.myPlace);
+    const inner = Math.max(r1 + CARD_W, 260) + (near.length ? CARD_W : 0);
+    far.forEach((pl, k) => {
+      const a = Math.PI + (far.length > 1 ? (k - (far.length - 1) / 2) * Math.min(1.1, (2 * Math.PI) / far.length) : 0);
+      const others = pl.pcs.filter(p => !p.hub), n = others.length, cols = Math.min(n, n > 4 ? 3 : 2);
+      const r2 = inner + 120 + cols * 40;
+      const cx = Math.cos(a) * r2 * 1.15, cy = Math.sin(a) * r2 * 0.75;
+      others.forEach((p, i) => pos.set(p.key, { x: cx + ((i % cols) - (cols - 1) / 2) * (CARD_W + 36), y: cy + (Math.floor(i / cols) - (Math.ceil(n / cols) - 1) / 2) * 210 }));
+    });
+    return pos;
+  }
+
+  /* ── 그리기 ─────────────────────────────────────────────── */
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v); if (parent) parent.appendChild(e); return e; };
+  function rowY(p, sess) { const i = p.sess.indexOf(sess); return HEAD_H + (i < MAX_ROWS ? i : MAX_ROWS) * ROW_H + ROW_H / 2; }
+  function draw() {
+    if (!root || !data) return;
+    const M = model(), pos = place(M), vp = root.querySelector('#cmapVp'), t = L();
+    vp.innerHTML = '';
+    const gPlace = el('g', {}, vp), gSpoke = el('g', {}, vp), gEdge = el('g', {}, vp), gCard = el('g', {}, vp);
+    const box = p => { const q = pos.get(p.key); return { x: q.x - CARD_W / 2, y: q.y - cardH(p) / 2, w: CARD_W, h: cardH(p) }; };
+    // 장소 상자
+    for (const pl of M.places) {
+      const bs = pl.pcs.map(box); if (!bs.length) continue;
+      const x0 = Math.min(...bs.map(b => b.x)) - 26, y0 = Math.min(...bs.map(b => b.y)) - 40, x1 = Math.max(...bs.map(b => b.x + b.w)) + 26, y1 = Math.max(...bs.map(b => b.y + b.h)) + 22;
+      el('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, rx: 22, class: 'place' }, gPlace);
+      const tt = el('text', { x: x0 + 16, y: y0 + 24, class: 'place-t', style: 'cursor:pointer' }, gPlace); tt.textContent = '📍 ' + pl.name;
+      tt.onclick = e => { e.stopPropagation(); renamePlace(pl); };
+    }
+    // 메인에서 퍼지는 바큇살
+    const hubs = M.pcs.filter(p => p.hub);
+    for (const p of M.pcs) if (!p.hub && hubs.length) { const a = pos.get(hubs[0].key), b = pos.get(p.key); el('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: 'spoke' }, gSpoke); }
+    // PC 카드
+    layout = { M, pos };
+    for (const p of M.pcs) {
+      const b = box(p), g = el('g', { class: 'pc' + (p.hub ? ' hub' : '') + (p.online ? '' : ' off') + (sel.pc === p.key && !sel.sids.length ? ' sel' : ''), transform: `translate(${b.x},${b.y})` }, gCard);
+      el('rect', { width: b.w, height: b.h, rx: 14, class: 'card' }, g);
+      el('circle', { cx: 18, cy: 20, r: 6, fill: p.online ? '#22c55e' : '#6b7280' }, g);
+      const nm = el('text', { x: 32, y: 25, style: 'font-weight:700;font-size:14px' }, g); nm.textContent = (p.hub ? '⭐ ' : '') + clip(p.name, 20);
+      const sub = el('text', { x: 32, y: 41, class: 'sub' }, g);
+      const ai = ((data.prefs || {}).ai || {})[p.m];
+      sub.textContent = (p.self ? t.thisPc + ' · ' : '') + (p.online ? t.on : t.off) + ' · ' + fmt(t.sessions, { k: p.sess.filter(s => !s.ghost).length }) + (ai ? ' · 🤖 ' + agentLabel(ai.agent) : '');
+      const head = el('rect', { width: b.w, height: HEAD_H, fill: 'transparent', style: 'cursor:pointer' }, g);
+      head.onclick = e => { e.stopPropagation(); selectPc(p.key); };
+      p.sess.slice(0, MAX_ROWS).forEach((s, i) => {
+        const r = el('g', { class: 'row' + (sel.sids.includes(s.key) ? ' sel' : '') + (hi && (hi.from === s.key || hi.to === s.key) ? ' hi' : ''), transform: `translate(0,${HEAD_H + i * ROW_H})`, style: s.ghost ? 'opacity:.45' : 'cursor:pointer' }, g);
+        el('rect', { x: 6, y: 1, width: b.w - 12, height: ROW_H - 2, rx: 6 }, r);
+        const c = s.ghost ? '#4b5563' : !s.alive ? '#4b5563' : s.ask ? '#f472b6' : s.busy ? '#fbbf24' : '#22c55e';
+        el('circle', { cx: 18, cy: ROW_H / 2, r: 4.5, fill: c, class: s.busy ? 'dot-busy' : '' }, r);
+        const tx = el('text', { x: 30, y: ROW_H / 2 + 4 }, r); tx.textContent = clip(s.title, 22);
+        if (!s.ghost) { const ag = el('text', { x: b.w - 12, y: ROW_H / 2 + 4, class: 'sub', 'text-anchor': 'end' }, r); ag.textContent = agentIcon(s.agent); }
+        const tip = el('title', {}, r); tip.textContent = s.title + (s.ghost ? '' : ' — ' + (s.ask ? t.ask : !s.alive ? t.dead : s.busy ? t.busy : t.idle) + ' · ' + agentLabel(s.agent) + (s.model && s.model !== 'default' ? ' ' + s.model : ''));
+        if (!s.ghost) r.onclick = e => { e.stopPropagation(); selectSess(s.key, e.ctrlKey || e.metaKey || e.shiftKey); };
+      });
+      if (p.sess.length > MAX_ROWS) { const mm = el('text', { x: 30, y: HEAD_H + MAX_ROWS * ROW_H + 17, class: 'sub' }, g); mm.textContent = fmt(t.more, { k: p.sess.length - MAX_ROWS }); }
+    }
+    // 오간 일 — 선
+    const anchor = (end, toward) => {
+      const p = M.byKey.get(end.m); if (!p) return null;
+      const b = box(p), q = pos.get(p.key), tq = toward ? pos.get(toward.key) : null;
+      const right = tq ? tq.x >= q.x : true;
+      const s = end.sid && p.sess.find(x => x.sid === end.sid);
+      const y = b.y + (s ? rowY(p, s) : HEAD_H / 2);
+      return { x: right ? b.x + b.w : b.x, y, dir: right ? 1 : -1, p };
+    };
+    const now = Date.now();
+    for (const h of data.events || []) {
+      const fp = M.byKey.get(h.from.m), tp = M.byKey.get(h.to.m); if (!fp || !tp) continue;
+      const a = anchor(h.from, tp), z = anchor(h.to, fp); if (!a || !z) continue;
+      let path;
+      if (fp === tp) { const x = a.p && box(a.p).x + CARD_W; path = `M${x},${a.y} C${x + 70},${a.y} ${x + 70},${z.y} ${x + 4},${z.y}`; }
+      else { const dx = Math.max(60, Math.abs(z.x - a.x) * 0.4); path = `M${a.x},${a.y} C${a.x + a.dir * dx},${a.y} ${z.x + z.dir * dx},${z.y} ${z.x},${z.y}`; }
+      const st = h.st || 'lost', run = st === 'sent' || st === 'queued', old = (st === 'done' || st === 'fail' || st === 'lost') && now - (h.end || h.at) > 10 * 60000;
+      const fk = h.from.m + ':' + h.from.sid, tk = h.to.m + ':' + h.to.sid, isHi = hi && hi.id === h.id;
+      const e = el('path', { d: path, stroke: COLOR[st] || COLOR.lost, class: 'edge' + (run ? ' run' : st === 'work' ? ' work' : '') + (old ? ' old' : '') + (isHi ? ' hi' : hi ? ' dim' : ''), 'marker-end': `url(#cmA-${COLOR[st] ? st : 'lost'})` }, gEdge);
+      e.style.cursor = 'pointer';
+      const tip = el('title', {}, e); tip.textContent = whoOf(h.from) + ' → ' + (h.to.title || h.to.sid) + ' · ' + (t.st[st] || st) + '\n' + h.text.slice(0, 160);
+      e.onclick = ev => { ev.stopPropagation(); focusEvent(h, fk, tk); };
+    }
+    vp.appendChild(gCard);   // 카드가 선 위에
+    if (!fitted) fit(pos, M);
+    applyView();
+  }
+  function fit(pos, M) {
+    const st = root.querySelector('#cmapStage').getBoundingClientRect(); if (!st.width) return;
+    const xs = [], ys = [];
+    for (const p of M.pcs) { const q = pos.get(p.key); xs.push(q.x - CARD_W / 2 - 40, q.x + CARD_W / 2 + 40); ys.push(q.y - cardH(p) / 2 - 60, q.y + cardH(p) / 2 + 40); }
+    const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
+    view.k = Math.min(1.15, Math.max(0.25, Math.min(st.width / w, st.height / h)));
+    view.x = st.width / 2 - ((Math.max(...xs) + Math.min(...xs)) / 2) * view.k;
+    view.y = st.height / 2 - ((Math.max(...ys) + Math.min(...ys)) / 2) * view.k;
+    fitted = true;
+  }
+  const applyView = () => { const vp = root && root.querySelector('#cmapVp'); if (vp) vp.setAttribute('transform', `translate(${view.x},${view.y}) scale(${view.k})`); };
+  function bindPanZoom() {
+    const st = root.querySelector('#cmapStage');
+    st.addEventListener('wheel', e => {
+      e.preventDefault();
+      const r = st.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, k2 = Math.min(2.5, Math.max(0.2, view.k * (e.deltaY < 0 ? 1.12 : 1 / 1.12)));
+      view.x = mx - (mx - view.x) * (k2 / view.k); view.y = my - (my - view.y) * (k2 / view.k); view.k = k2; applyView();
+    }, { passive: false });
+    st.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || (e.target.closest && e.target.closest('.pc, .edge, .place-t'))) return;   // 카드·선을 누른 건 고르기 (판 끌기 아님)
+      drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false };
+      st.setPointerCapture(e.pointerId);
+    });
+    st.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; st.classList.add('drag'); }
+      if (drag.moved) { view.x = drag.vx + dx; view.y = drag.vy + dy; applyView(); }
+    });
+    const up = () => { if (drag && !drag.moved) { sel = { pc: null, sids: [] }; hi = null; draw(); paintBar(); paintInbox(); } drag = null; st.classList.remove('drag'); };
+    st.addEventListener('pointerup', up); st.addEventListener('pointercancel', () => { drag = null; st.classList.remove('drag'); });
+  }
+
+  /* ── 고르기 ─────────────────────────────────────────────── */
+  function selectPc(key) { sel = { pc: key, sids: [] }; hi = null; draw(); paintBar(); }
+  function selectSess(key, multi) {
+    const pcKey = key.split(':')[0];
+    if (multi) { sel.sids = sel.sids.includes(key) ? sel.sids.filter(x => x !== key) : sel.sids.concat(key); sel.pc = sel.sids.length ? pcKey : null; }
+    else sel = { pc: pcKey, sids: [key] };
+    hi = null; draw(); paintBar();
+    const ta = root.querySelector('#cmapReq'); if (ta) ta.focus();
+  }
+  function focusEvent(h, fk, tk) {
+    hi = { id: h.id, from: fk, to: tk }; openEv = h.id;
+    if (h.to.sid) sel = { pc: h.to.m, sids: [tk] };
+    draw(); paintBar(); paintInbox();
+    const it = root.querySelector('.cm-ev[data-id="' + h.id + '"]'); if (it) it.scrollIntoView({ block: 'nearest' });
+  }
+  const sessByKey = k => { if (!layout) return null; for (const p of layout.M.pcs) { const s = p.sess.find(x => x.key === k); if (s) return s; } return null; };
+
+  /* ── 아래 「고른 것」 판 — 버튼은 여기 한 곳에만 ─────────────────────── */
+  let barSig = '';
+  function paintBar(soft) {
+    const bar = root && root.querySelector('#cmapBar'); if (!bar) return;
+    const t = L(), M = layout && layout.M;
+    const pc = M && sel.pc ? M.byKey.get(sel.pc) : null;
+    const ss = sel.sids.map(sessByKey).filter(Boolean);
+    const sig = JSON.stringify([sel, pc && [pc.online, pc.canPower, pc.wake, pc.hub, pc.sess.length], ss.map(s => [s.busy, s.alive]), (data && data.prefs) || {}, aiScope]);
+    if (soft && sig === barSig) return;
+    // 쓰던 요청 글은 다시 그려도 남긴다
+    const keep = (bar.querySelector('#cmapReq') || {}).value || '';
+    barSig = sig;
+    if (!pc) { bar.innerHTML = `<div class="cm-hint">${E(t.pick)}</div>` + aiRow(null); bindAi(bar, null); return; }
+    let h = `<div class="hd">${pc.online ? '🟢' : '⚫'} ${E(pc.name)} <small>${E(pc.place ? pc.place.name : '')}${ss.length ? ' · ' + ss.map(s => E(s.title)).join(', ') : ''}</small></div>`;
+    if (ss.length) {
+      h += `<div class="cm-row"><textarea id="cmapReq" placeholder="${E(t.sendPh)}"></textarea>
+        <div style="display:flex;flex-direction:column;gap:6px"><button class="pri" id="cmapSend">${E(fmt(t.sendTo, { n: ss.length > 1 ? ss.length : clip(ss[0].title, 14) }))}</button>
+        ${ss.length === 1 ? `<button id="cmapOpen">${E(t.open)}</button>` : ''}</div></div>`;
+    }
+    // PC 전원
+    const pw = pc.online
+      ? (pc.canPower ? ['shutdown', 'restart', 'sleep'].map(a => `<button class="warn" data-pw="${a}">${E(t[a])}</button>`).join('') : `<span class="cm-hint">${E(t.noPower)}</span>`)
+      : (pc.wake ? `<button class="pri" data-wake="1">${E(t.wake)}</button>` : `<span class="cm-hint">${E(t.noMac)}</span>`);
+    h += `<div class="cm-row"><span class="lb">PC</span>${pw}
+      ${pc.self ? '' : `<button data-star="1">${E(pc.hub ? t.unstar : t.star)}</button>`}
+      <button data-place="1">${E(t.placeName)}</button>${pc.online ? `<button data-new="1">${E(t.newSess)}</button>` : ''}</div>`;
+    h += aiRow(pc);
+    bar.innerHTML = h;
+    const ta = bar.querySelector('#cmapReq');
+    if (ta) {
+      ta.value = keep;
+      ta.onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendReq(ss); } };
+      bar.querySelector('#cmapSend').onclick = () => sendReq(ss);
+      const ob = bar.querySelector('#cmapOpen'); if (ob) ob.onclick = () => openSess(ss[0]);
+    }
+    bar.querySelectorAll('[data-pw]').forEach(b => b.onclick = () => power(pc, b.dataset.pw, b));
+    const wb = bar.querySelector('[data-wake]'); if (wb) wb.onclick = () => wake(pc, wb);
+    const sb = bar.querySelector('[data-star]'); if (sb) sb.onclick = () => star(pc);
+    bar.querySelector('[data-place]').onclick = () => renamePlace(pc.place);
+    const nb = bar.querySelector('[data-new]'); if (nb) nb.onclick = () => newSession(pc);
+    bindAi(bar, pc);
+  }
+  // 🤖 사용할 AI — [이 PC | 모든 PC] · AI · 모델 · [지금 세션에 적용]
+  function aiRow(pc) {
+    const t = L(), scope = pc ? aiScope : 'all';
+    const cur = (pc && ((data.prefs || {}).ai || {})[pc.m]) || { agent: 'claude', model: 'default' };
+    const ags = [['claude', '🟣 Claude'], ['codex', '🟢 Codex (GPT)'], ['gemini', '🔵 Gemini']];
+    return `<div class="cm-row" id="cmapAi"><span class="lb">${E(t.ai)}</span>
+      ${pc ? `<button data-sc="one" class="${scope === 'one' ? 'on' : ''}">${E(t.aiScope1)}</button>` : ''}<button data-sc="all" class="${scope === 'all' ? 'on' : ''}">${E(t.aiScopeAll)}</button>
+      <select id="cmapAg">${ags.map(([v, n]) => `<option value="${v}"${cur.agent === v ? ' selected' : ''}>${E(n)}</option>`).join('')}</select>
+      <select id="cmapMd">${typeof modelOptionsFor === 'function' ? modelOptionsFor(cur.agent, cur.model) : '<option value="default">default</option>'}</select>
+      <button id="cmapAiApply">${E(t.aiApply)}</button></div>`;
+  }
+  function bindAi(bar, pc) {
+    const row = bar.querySelector('#cmapAi'); if (!row) return;
+    const ag = row.querySelector('#cmapAg'), md = row.querySelector('#cmapMd');
+    row.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => { aiScope = b.dataset.sc; paintBar(); });
+    const targets = () => (pc && aiScope === 'one') ? [pc] : layout.M.pcs.filter(p => p.online);
+    const save = async () => {
+      for (const p of targets()) await api('POST', '/api/map/prefs', { ai: { m: p.m, agent: ag.value, model: md.value } });
+      const r = await api('GET', '/api/map'); if (r && r.prefs) data.prefs = r.prefs;
+      flashToast(fmt(L().aiSaved, { n: targets().map(p => p.name).join(', ') }));
+      barSig = ''; draw(); paintBar();
+    };
+    ag.onchange = () => { md.innerHTML = typeof modelOptionsFor === 'function' ? modelOptionsFor(ag.value, 'default') : ''; save(); };
+    md.onchange = save;
+    row.querySelector('#cmapAiApply').onclick = async () => {
+      const tg = targets(), list = [].concat(...tg.map(p => p.sess.filter(s => !s.ghost && s.alive && /^(claude|codex|gemini)$/.test(s.agent))));
+      if (!list.length) { flashToast(L().aiNone); return; }
+      if (!confirm(fmt(L().aiApplyQ, { n: tg.map(p => p.name).join(', '), k: list.length, a: ag.options[ag.selectedIndex].text + (md.value !== 'default' ? ' ' + md.value : '') }))) return;
+      const btn = row.querySelector('#cmapAiApply'); btn.disabled = true; btn.textContent = '…';
+      let k = 0, b = 0;
+      for (const s of list) {
+        if (s.busy) { b++; continue; }
+        let ok = true;
+        if (s.agent !== ag.value) ok = typeof paneSetAgent === 'function' && panes.has(s.id) ? await paneSetAgent(s.id, ag.value) : !!((await api('PATCH', '/api/sessions/' + s.id, { agent: ag.value })) || {}).id;
+        if (ok && md.value && md.value !== 'default' && md.value !== s.model) ok = typeof paneSetModel === 'function' && panes.has(s.id) ? await paneSetModel(s.id, md.value) : !!((await api('PATCH', '/api/sessions/' + s.id, { model: md.value })) || {}).id;
+        if (ok) k++;
+      }
+      flashToast(fmt(L().aiDone, { k }) + (b ? fmt(L().aiSkip, { b }) : ''));
+      btn.disabled = false; btn.textContent = L().aiApply; refresh();
+    };
+  }
+
+  /* ── 하는 일 ─────────────────────────────────────────────── */
+  async function sendReq(ss) {
+    const ta = root.querySelector('#cmapReq'), text = (ta.value || '').trim(); if (!text) { ta.focus(); return; }
+    const btn = root.querySelector('#cmapSend'); btn.disabled = true;
+    let n = 0;
+    for (const s of ss) { const r = await api('POST', '/api/voice', { to: s.id, text, ask: false, raw: true, via: 'map' }); if (r && r.ok) n++; else flashToast((r && r.say) || L().pwFail); }
+    btn.disabled = false;
+    if (n) { ta.value = ''; flashToast(fmt(L().sent, { n })); }
+    refresh();
+  }
+  function openSess(s) {
+    close();
+    const p = typeof panes !== 'undefined' && panes.get(s.id);
+    if (p) { p.el.scrollIntoView({ block: 'center', behavior: 'smooth' }); try { p.term.focus(); } catch (e) {} p.el.classList.add('flash'); setTimeout(() => p.el.classList.remove('flash'), 1200); }
+    else if (typeof reconcileSoon === 'function') reconcileSoon();
+  }
+  async function power(pc, a, btn) {
+    if (!confirm(fmt(L().pwQ[a], { n: pc.name }))) return;
+    btn.disabled = true;
+    const r = await api('POST', pc.self ? '/api/power' : '/peer/' + pc.id + '/api/power', { action: a });
+    btn.disabled = false;
+    flashToast(r && r.ok ? fmt(L().pwDone, { n: pc.name }) : L().pwFail + (r && r.error ? ' (' + r.error + ')' : ''));
+  }
+  async function wake(pc, btn) {
+    btn.disabled = true; btn.textContent = '…';
+    const r = await api('POST', '/api/peers/' + pc.id + '/wake');
+    btn.disabled = false; btn.textContent = L().wake;
+    flashToast(r && r.ok ? fmt(L().wakeSent, { n: pc.name, v: r.via.map(v => v || L().thisPc).join(', ') }) : L().pwFail);
+  }
+  async function star(pc) {
+    const cur = new Set((data.prefs || {}).stars || []);
+    if (cur.has(pc.m)) cur.delete(pc.m); else cur.add(pc.m);
+    const r = await api('POST', '/api/map/prefs', { stars: [...cur] }); if (r && r.prefs) data.prefs = r.prefs;
+    fitted = false; barSig = ''; draw(); paintBar();
+  }
+  async function renamePlace(pl) {
+    if (!pl || pl.lan.startsWith('?')) return;
+    const n = prompt(L().placeQ, pl.name); if (n == null) return;
+    const r = await api('POST', '/api/map/prefs', { place: { lan: pl.lan, name: n } }); if (r && r.prefs) data.prefs = r.prefs;
+    barSig = ''; draw(); paintBar();
+  }
+  // ＋ 세션: 늘 쓰던 [＋세션] 창을 그 PC 로 · 그 PC 의 기본 AI 로 맞춰서 연다
+  async function newSession(pc) {
+    const ai = ((data.prefs || {}).ai || {})[pc.m];
+    close();
+    if (typeof ADD_PEER !== 'undefined') ADD_PEER = pc.self ? '' : pc.id;
+    if (typeof openAdd === 'function') await openAdd();
+    if (ai) {
+      const ag = document.getElementById('addAgent'), md = document.getElementById('addModel');
+      if (ag) { ag.value = ai.agent; if (typeof onAddAgentChange === 'function') onAddAgentChange(); }
+      if (md && ai.model) { if (typeof syncAddModelList === 'function') syncAddModelList(); md.value = ai.model; }
+    }
+  }
+
+  /* ── 오른쪽 「들어온 요청」 ───────────────────────────────────── */
+  function whoOf(end) { const t = L(); return end.who === 'me' ? '🙋 ' + t.me : end.who === 'voice' ? '🎙 ' + t.voice : (end.title || end.sid || '?'); }
+  function ago(ts) { const s = Math.max(0, (Date.now() - ts) / 1000); return s < 60 ? Math.round(s) + 's' : s < 3600 ? Math.round(s / 60) + 'm' : Math.round(s / 3600) + 'h'; }
+  let inboxSig = '';
+  function paintInbox() {
+    const box = root && root.querySelector('#cmapList'); if (!box || !data) return;
+    const t = L(), evs = (data.events || []).slice().reverse();
+    const act = evs.filter(h => h.st === 'sent' || h.st === 'work' || h.st === 'queued');
+    root.querySelectorAll('[data-ib]').forEach(b => b.classList.toggle('on', b.dataset.ib === inboxMode));
+    root.querySelector('#cmapCnt').textContent = act.length ? '· ' + act.length + ' ' + t.active : '';
+    const list = inboxMode === 'active' ? (act.length ? act : evs.slice(0, 8)) : evs;
+    const sig = JSON.stringify([inboxMode, openEv, hi && hi.id, list.map(h => [h.id, h.st, h.ans ? 1 : 0]), Math.floor(Date.now() / 30000)]);
+    if (sig === inboxSig) return; inboxSig = sig;
+    if (!list.length) { box.innerHTML = `<div class="cm-empty">${E(t.empty)}</div>`; return; }
+    box.innerHTML = list.map(h => {
+      const st = h.st || 'lost', isOpen = openEv === h.id;
+      return `<div class="cm-ev${isOpen ? ' open' : ''}${hi && hi.id === h.id ? ' hi' : ''}" data-id="${E(h.id)}">
+        <div class="r1"><span class="chip" style="background:${COLOR[st] || COLOR.lost}">${E(t.st[st] || st)}</span>
+        <span class="who">${E(whoOf(h.from))}${h.from.pc ? ' <small style="color:#9ca3af;font-weight:400">' + E(h.from.pc) + '</small>' : ''} → ${E(h.to.title || h.to.sid)} <small style="color:#9ca3af;font-weight:400">${E(h.to.pc || '')}</small></span>
+        <span class="tm">${E(fmt(t.ago, { t: ago(h.at) }))}</span></div>
+        <div class="tx">${E(h.text)}</div>${isOpen && h.ans ? `<div class="an"><b>${E(t.ans)}</b>\n${E(h.ans)}</div>` : ''}</div>`;
+    }).join('');
+    box.querySelectorAll('.cm-ev').forEach(it => it.onclick = () => {
+      const h = (data.events || []).find(x => x.id === it.dataset.id); if (!h) return;
+      if (openEv === h.id && hi && hi.id === h.id) { openEv = null; hi = null; draw(); paintInbox(); return; }
+      focusEvent(h, h.from.m + ':' + h.from.sid, h.to.m + ':' + h.to.sid);
+    });
+  }
+
+  const clip = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
+  const agentIcon = a => ({ claude: '🟣', codex: '🟢', gemini: '🔵', shell: '🔷', custom: '⚙' }[a] || '•');
+  const agentLabel = a => ({ claude: 'Claude', codex: 'GPT', gemini: 'Gemini', shell: 'Shell', custom: 'Custom' }[a] || a);
+
+  window.ptControlMap = { open, close, isOpen: () => !!root };
+  css();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ensureBtn); else ensureBtn();
+  setTimeout(ensureBtn, 1500);
+})();

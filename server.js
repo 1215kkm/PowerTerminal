@@ -2103,7 +2103,7 @@ app.post('/api/pair-code/new', (req, res) => {
 // 🧭 도우미 — 단계 안내(guide.js). 토큰 검사 뒤라 원격(폰)에서도 카드로 체크할 수 있다.
 // 🖥 다른 PC 의 PT 연결 (peers.js) — 토큰 검사 뒤, 세션 API 보다 앞에 둔다("<PC>~<세션>" 요청을 그 PC 로 보낸다)
 peersApi = require('./peers')(app, { dataFile, readJson, config, saveConfig, PORT, getTunnelUrl: () => global.__tunnelUrl || '',
-  git, gitMainRoot, claudeProjectDir, getSessions: () => sessions, addSessionRecord, saveSessions });
+  git, gitMainRoot, claudeProjectDir, getSessions: () => sessions, addSessionRecord, saveSessions, getHandoffs: () => handoffs });
 guideApi = require('./guide')(app, { DATA_DIR, ROOT, PORT, IS_WIN, isLocal, getSessions: () => sessions, ptys,
   browserMode, sessProfile, browserProfile, ensureBrowser, spawn, getToken: () => config.token, sendPrompt: (s, p, t) => sendPrompt(s, p, t, { guide: true }) });
 
@@ -4907,6 +4907,7 @@ app.post('/api/voice', async (req, res) => {
   voiceLastAt = Date.now();
   const wasBusy = !!p.busy;
   if (!sendPrompt(sess, p, text, { voice: true })) return res.json({ ok: false, say: '보내다가 오류가 났어요.' });
+  try { handoffStart(req, sess, text, wasBusy); } catch (e) {}   // 🛰 관제 지도 기록
   const wait = voiceWaitSec(req.body && req.body.wait);
   if (!wait) return res.json({ ok: true, session: sess.title, text, busy: wasBusy,
     say: sess.title + ' 세션에 보냈어요' + (wasBusy ? '. 지금 하던 일 다음에 처리합니다.' : '.') });
@@ -4919,6 +4920,54 @@ app.post('/api/voice', async (req, res) => {
    POST /api/voice { text, wait: 초 } → 끝나면 { done:true, say: 답 } · 아직이면 { pending:true, id, say:'아직 하는 중…' }
    GET  /api/voice/result?id=…&wait=초 → 같은 모양. 단축어는 pending 이면 이걸 몇 번 더 부른다.
    한 번에 최대 50초 — 아이폰 단축어의 주소 요청이 오래 걸리면 끊긴다. */
+/* 🛰 관제 지도 — 「누가 누구에게 일을 시켰나」 기록 (2026-12-31 CEO "작업이 오가는 흐름을 색과 점선 흐름으로").
+   이 PC 세션이 받은 요청(/api/voice + to: AI 끼리 ask_session · 관제 지도에서 사람이 보낸 것)을 받는 쪽 PC 가 적는다.
+   보낸 쪽 = 다른 PC 면 손님 열쇠의 PC, 같은 PC 면 이 PC. 받은 세션이 일하는 중·끝남·실패를 2.5초마다 따라가며 고친다.
+   메인 PC 의 관제 지도(/api/map, peers.js)가 연결된 PC 마다 이걸 모아 선으로 그린다. 7일·300개까지. */
+const HANDOFF_FILE = dataFile('handoffs.json');
+let handoffs = (() => { try { const a = readJson(HANDOFF_FILE); return Array.isArray(a) ? a : []; } catch (e) { return []; } })();
+for (const h of handoffs) if (h.st === 'sent' || h.st === 'work' || h.st === 'queued') h.st = 'lost';   // PT 를 다시 켜서 끝까지 못 따라간 것
+let handoffSaveT = null;
+function saveHandoffs() {
+  clearTimeout(handoffSaveT);
+  handoffSaveT = setTimeout(() => {
+    handoffs = handoffs.filter(h => Date.now() - h.at < 7 * 864e5).slice(-300);
+    try { fs.writeFileSync(HANDOFF_FILE, JSON.stringify(handoffs)); } catch (e) {}
+  }, 1500);
+}
+const HF_PREFIX = /^\[PowerTerminal: request from the AI of session "[^"]*"(?: on PC "[^"]*")?\.[^\]]*\]\s*/;
+function handoffStart(req, sess, text, wasBusy) {
+  const g = req.ptGuest, b = req.body || {};
+  const fsid = String(b.from_sid || '').slice(0, 40);
+  const fs0 = !g && fsid ? sessions.find(x => x.id === fsid) : null;
+  const me = { m: config.machineId || '', pc: peersApi ? peersApi.myName() : '' };
+  const ev = { id: crypto.randomBytes(5).toString('hex'), at: Date.now(),
+    from: { m: g ? (g.machineId || '') : me.m, pc: g ? (g.name || 'PC') : me.pc, sid: fsid,
+            title: String(b.from_title || (fs0 && fs0.title) || '').slice(0, 60), who: fsid ? 'ai' : b.via === 'map' ? 'me' : 'voice' },
+    to: { m: me.m, pc: me.pc, sid: sess.id, title: sess.title || '' },
+    text: String(text).replace(HF_PREFIX, '').slice(0, 500), st: wasBusy ? 'queued' : 'sent' };
+  handoffs.push(ev); saveHandoffs();
+  const tick = async () => {
+    const s = sessions.find(x => x.id === ev.to.sid), p = s && ptys.get(s.id);
+    if (!s || !p || p.dead) { Object.assign(ev, { st: 'fail', err: 'off', end: Date.now() }); return saveHandoffs(); }
+    if (p.busy) { ev.seen = true; if (ev.st !== 'work') { ev.st = 'work'; saveHandoffs(); } }
+    const t = await voiceTurnOf({ text: ev.text, at: ev.at }, s).catch(() => null);
+    const settled = !p.busy && !p.bg && p.doneSince && Date.now() - p.doneSince > 3000;
+    const fin = t && (t.fin !== undefined ? t.fin : (t.ans && settled && (ev.seen || Date.now() - ev.at > 20000)));
+    if (fin) { Object.assign(ev, { st: 'done', end: Date.now(), ans: voicePlain(t.ans, 400) }); return saveHandoffs(); }
+    if (Date.now() - ev.at > 3 * 3600e3) { Object.assign(ev, { st: 'fail', err: 'timeout', end: Date.now() }); return saveHandoffs(); }
+    setTimeout(tick, 2500);
+  };
+  setTimeout(tick, 1500);
+  return ev;
+}
+// 손님(다른 PC)에게는 그 PC 가 보낸 것 · 그 PC 에게 준 세션이 받은 것만
+app.get('/api/handoffs', (req, res) => {
+  const since = Number(req.query.since) || Date.now() - 6 * 3600e3, g = req.ptGuest;
+  let list = handoffs.filter(h => h.at >= since || (h.end || 0) >= since);
+  if (g) list = list.filter(h => h.from.m === g.machineId || peersApi.canSess(g, h.to.sid));
+  res.json(list.slice(-200));
+});
 const voiceJobs = new Map();
 const voiceWaitSec = v => { const n = Math.round(Number(v) || 0); return n > 0 ? Math.min(50, Math.max(5, n)) : 0; };
 const voiceMax = v => { const n = Math.round(Number(v) || 0); return n > 0 ? Math.min(3000, Math.max(100, n)) : 700; };
