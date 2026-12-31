@@ -723,6 +723,8 @@
   #peerBox .pr-row small { color: var(--muted); }
   #peerBox .pr-me { font-size: 12px; color: var(--muted); line-height: 1.7; background: #111827; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
   #peerBox .pr-me b { color: var(--fg); font-size: 14px; letter-spacing: 2px; }
+  #peerBox .pr-ad { display: inline-flex; align-items: center; gap: 4px; margin-right: 6px; white-space: nowrap; }
+  #peerBox .pr-cp { padding: 1px 6px; font-size: 12px; line-height: 1.4; }
   #peerBox .pr-add { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   #peerBox .pr-add input { flex: 1 1 140px; min-width: 0; margin: 0; }
   #peerBox .pr-add input.code { flex: 0 0 76px; text-align: center; letter-spacing: 3px; }
@@ -11995,13 +11997,19 @@ async function renderPeers() {
   let r = null, inf = null;
   try { [r, inf] = await Promise.all([api('GET', '/api/peers'), api('GET', '/api/info')]); } catch (e) {}
   const me = (r && r.me) || {}, list = (r && r.peers) || [];
+  // 최근에 이은 PC 가 위로 (2026-12-31 CEO) — 이은 때(at), 없으면(나만 이어진 옛 PT) 마지막으로 본 때
+  list.sort((a, b) => ((b.at || (b.guest && b.guest.seen) || 0) - (a.at || (a.guest && a.guest.seen) || 0)));
   const addrs = (me.ips || []).map(ip => ip + ':' + (me.port || 7777));
+  const cp = v => '<span class="pr-ad">' + esc(v) + ' <button class="small pr-cp" data-cp="' + escA(v) + '" title="' + escA(T.peerCopy || (LANG === 'ko' ? '복사' : 'Copy')) + '">📋</button></span>';
   box.innerHTML = '<div style="font-size:14px;font-weight:700">' + esc(T.peerH || '🖥 Other PCs') + '</div>'
     + '<small style="display:block;margin-top:4px;color:var(--muted);font-size:12px;line-height:1.6">' + esc(T.peerHint || '') + '</small>'
     + '<div class="pr-me">' + esc((T.peerMe || 'This PC: {n}').replace('{n}', me.name || '')) + '<br>'
-    + esc(T.peerMeAddr || 'Address') + ': ' + esc(addrs.join(' · ') || '—') + (me.tunnelUrl ? '<br>' + esc(T.peerMeFar || 'From elsewhere') + ': ' + esc(me.tunnelUrl) : '')
+    + esc(T.peerMeAddr || 'Address') + ': ' + (addrs.map(cp).join(' ') || '—') + (me.tunnelUrl ? '<br>' + esc(T.peerMeFar || 'From elsewhere') + ': ' + cp(me.tunnelUrl) : '')
     + '<br>' + esc(T.peerMeCode || 'Link code') + ': <b>' + esc((inf && inf.pairCode) || '----') + '</b> <button class="small" id="pairNew" title="' + escA(T.pairNewT || '') + '">🔄 ' + esc(T.pairNew || 'New code') + '</button></div>'
     + '<div class="pr-name"><span>' + esc(T.meNameL || "This PC's name") + '</span><input id="meName" maxlength="30" value="' + escA(me.name || '') + '"><button class="small" id="meNameGo">' + esc(T.meNameSave || 'Save') + '</button></div>'
+    // 잇기 칸은 「이 PC 이름」 바로 밑 → 이은 PC 는 그 바로 밑(맨 위)에 생긴다
+    + '<div class="pr-add"><input id="peerAddr" placeholder="' + escA(T.peerAddrPh || '192.168.0.5:7777') + '"><input id="peerCode" class="code" inputmode="numeric" maxlength="4" placeholder="' + escA(T.peerCodePh || 'Code') + '">'
+    + '<input id="peerName" placeholder="' + escA(T.peerNamePh || 'Name (e.g. PC2)') + '"><button class="small primary" id="peerGo">' + esc(T.peerGo || 'Link') + '</button></div>'
     + '<div class="pr-line" id="pwMe" style="margin-left:0"></div>'
     + list.map((p, k) => {
       const g = p.guest, mySess = (r && r.mySessions) || [];
@@ -12018,18 +12026,17 @@ async function renderPeers() {
         ? (p.canPower ? ['shutdown', 'restart', 'sleep'].map(a => '<button class="small" data-pwa="' + a + '">' + esc(T['pw' + a[0].toUpperCase() + a.slice(1)] || a) + '</button>').join(' ') : esc(T.pwAsk || ''))
         : (p.wake ? '<button class="small primary" data-wake="1">' + esc(T.pwWake || 'Turn on') + '</button>' : esc(T.pwNoMac || ''))) + '</div>';
       const hid = (p.hidden || []).length ? '<div class="pr-line">' + esc(T.peerHidden || 'Hidden here:') + ' ' + p.hidden.map(h => '<button class="small" data-unhide="' + escA(h.sid) + '" data-peer="' + escA(p.id) + '" title="' + escA(T.peerUnhideT || '') + '">↩ ' + esc(h.title) + '</button>').join(' ') + '</div>' : '';
-      return '<div class="pr-pc">' + '<div class="pr-row"><i class="' + (p.online ? 'on' : '') + '"></i><span>' + esc(p.name) + ' <small>' + esc(p.lone ? (T.peerLone || '') : p.online ? p.addr : (T.peerOff || 'not connected')) + '</small></span>'
+      return '<div class="pr-pc">' + '<div class="pr-row"><i class="' + (p.online ? 'on' : '') + '"></i><span>' + esc(p.name) + ' <small>' + (p.lone ? esc(T.peerLone || '') : p.addr ? cp(p.addr) + (p.online ? '' : ' · ' + esc(T.peerOff || 'not connected')) : esc(T.peerOff || 'not connected')) + '</small></span>'
         + (p.lone ? '' : '<button class="small" data-del="' + escA(p.id) + '">' + esc(T.peerDel || 'Unlink') + '</button>') + '</div>' + theirs + pw + hid + share + '</div>';
     }).join('')
-    + (list.length ? '' : '<div class="pr-line" style="margin-left:0">' + esc(T.peerNone || '') + '</div>')
-    + '<div class="pr-add"><input id="peerAddr" placeholder="' + escA(T.peerAddrPh || '192.168.0.5:7777') + '"><input id="peerCode" class="code" inputmode="numeric" maxlength="4" placeholder="' + escA(T.peerCodePh || 'Code') + '">'
-    + '<input id="peerName" placeholder="' + escA(T.peerNamePh || 'Name (e.g. PC2)') + '"><button class="small primary" id="peerGo">' + esc(T.peerGo || 'Link') + '</button></div>';
+    + (list.length ? '' : '<div class="pr-line" style="margin-left:0">' + esc(T.peerNone || '') + '</div>');
   box.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
     const p = list.find(x => x.id === b.dataset.del);
     if (!confirm((T.peerDelQ || 'Unlink {n}?').replace('{n}', p ? p.name : ''))) return;
     await api('DELETE', '/api/peers/' + b.dataset.del); flashToast((T.peerDeleted || 'Unlinked'));
     renderPeers(); reconcileSoon();
   });
+  box.querySelectorAll('[data-cp]').forEach(b => b.onclick = e => { e.preventDefault(); copySel(b.dataset.cp); });
   box.querySelectorAll('[data-unhide]').forEach(b => b.onclick = async () => {
     await api('POST', '/api/peers/' + b.dataset.peer + '/hide', { sid: b.dataset.unhide, show: true });
     renderPeers(); reconcileSoon();

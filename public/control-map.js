@@ -260,7 +260,7 @@
     root.innerHTML = `<div class="cm-top"><b>${E(t.title)}</b>
         <span class="cm-leg"><span><i style="border-color:${COLOR.sent}"></i>${E(t.st.sent)}</span><span><i style="border-color:${COLOR.work}"></i>${E(t.st.work)}</span>
         <span><i style="border-color:${COLOR.done};border-top-style:solid"></i>${E(t.st.done)}</span><span><i style="border-color:${COLOR.fail};border-top-style:solid"></i>${E(t.st.fail)}</span></span>
-        <span class="cm-sp"></span><button id="cmapUpdAll" hidden></button><button id="cmapJoinBtn" title="${E(JT().btnT)}" aria-label="${E(JT().btn)}"><span class="ic">＋</span><span class="tx">${E(JT().btn)}</span></button><button id="cmapTplBtn" title="${E(t.tplT)}" aria-label="${E(t.tpl)}"><span class="ic">📐</span><span class="tx">${E(t.tpl.replace('📐 ', ''))}</span></button><button id="cmapReset" title="${E(t.resetT)}" aria-label="${E(t.reset)}"><span class="ic">↺</span><span class="tx">${E(t.reset)}</span></button><button id="cmapFit" aria-label="${E(t.fit)}"><span class="ic">⤢</span><span class="tx">${E(t.fit)}</span></button><button class="cm-x" id="cmapClose" title="${E(t.close)}">✕</button></div>
+        <span class="cm-sp"></span><button id="cmapUpdAll" hidden></button><button id="cmapLgBtn" title="${E(LGT().btnT)}" aria-label="${E(LGT().btn)}"><span class="ic">🔑</span><span class="tx">${E(LGT().btn)}</span></button><button id="cmapJoinBtn" title="${E(JT().btnT)}" aria-label="${E(JT().btn)}"><span class="ic">＋</span><span class="tx">${E(JT().btn)}</span></button><button id="cmapTplBtn" title="${E(t.tplT)}" aria-label="${E(t.tpl)}"><span class="ic">📐</span><span class="tx">${E(t.tpl.replace('📐 ', ''))}</span></button><button id="cmapReset" title="${E(t.resetT)}" aria-label="${E(t.reset)}"><span class="ic">↺</span><span class="tx">${E(t.reset)}</span></button><button id="cmapFit" aria-label="${E(t.fit)}"><span class="ic">⤢</span><span class="tx">${E(t.fit)}</span></button><button class="cm-x" id="cmapClose" title="${E(t.close)}">✕</button></div>
       <div class="cm-stage" id="cmapStage"><div id="cmapLoad" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:14px;pointer-events:none">${E(t.loading)}</div><svg id="cmapSvg"><defs></defs><g id="cmapVp"></g></svg></div>
       <div class="cm-side" id="cmapSide"><div class="cm-rs" id="cmapRs" title="${E(AT().rsT)}"></div>
         <div class="cm-ibw" id="cmapIb"><h3>${E(t.inbox)} <small id="cmapCnt" style="color:#9ca3af;font-weight:400"></small><span class="cm-sp"></span><button class="cm-fs" data-fs="-1" title="${E(AT().fsDn)}">A−</button><button class="cm-fs" data-fs="1" title="${E(AT().fsUp)}">A+</button></h3>
@@ -278,8 +278,9 @@
     }
     root.querySelector('#cmapClose').onclick = close;
     root.querySelector('#cmapFit').onclick = () => { fitted = false; draw(); };
-    root.querySelector('#cmapTplBtn').onclick = () => { jnClose(); tplOpen(); };
+    root.querySelector('#cmapTplBtn').onclick = () => { jnClose(); lgClose(); tplOpen(); };
     root.querySelector('#cmapJoinBtn').onclick = () => jnOpen();
+    root.querySelector('#cmapLgBtn').onclick = () => lgOpen(null);
     root.querySelector('#cmapUpdAll').onclick = e => { const l = layout ? layout.M.pcs.filter(p => p.online && behind(p)) : []; if (l.length) ptUpdate(l, UT().everyone, e.currentTarget); };
     root.querySelector('#cmapReset').onclick = async () => {
       if (!confirm(L().resetQ)) return;
@@ -297,7 +298,7 @@
     timer = setInterval(refresh, 2500);
   }
   function close() {
-    clearInterval(timer); timer = null; tplClose(); askStop();
+    clearInterval(timer); timer = null; lgClose(); tplClose(); askStop();
     document.removeEventListener('keydown', onKey);
     if (root) root.remove(); root = null; layout = null;
   }
@@ -305,6 +306,7 @@
     if (e.key !== 'Escape' || !root || document.querySelector('dialog[open]')) return;
     e.preventDefault();
     if (jn) return jnClose();
+    if (lg) return lgClose();
     if (tpl) return tplBack();   // 📐 창이 열려 있으면 한 단계 뒤로 (맨 처음 창에서만 닫힘)
     close();
   }
@@ -365,9 +367,127 @@
   };
   const JT = () => (L() === KO ? JNS.ko : JNS.en);
   let jn = null;   // { ai:Set, relay:Set, power, r:{code,lan,tunnel,exp}, s:status, poll }
+  /* 🔑 AI 로그인 시키기 — PC 마다 그 PC 가 직접 로그인 (server.js /api/ai-login/*). 메인 화면에서는 주소를 열고(허용), Claude 는 나온 코드를 붙여 넣는다.
+     전체 = 위쪽 🔑 단추, 장소 = 장소 판, 한 대 = PC 판 — 셋 다 같은 창에서 미리 고른 PC 만 다르다. */
+  const LGS = {
+    ko: { btn: 'AI 로그인', btnT: '연결된 PC 들을 AI 에 로그인시키기 — 전체 · 장소 · 한 대씩', pcBtn: '🔑 AI 로그인', grpBtn: '🔑 모두 AI 로그인 ({n})', title: '🔑 AI 로그인 시키기',
+      what: '고른 PC 마다 그 PC 가 직접 로그인을 시작해요. 아래에 생기는 [로그인 주소 열기] 를 눌러 이 브라우저에서 「허용」 → Claude 는 화면에 나온 코드를 복사해 그 줄 칸에 붙여 넣으세요. GPT 는 보이는 코드를 넣기만 하면 끝나요. 로그인 파일은 PC 마다 따로 생겨요(복사 아님).',
+      kind: '어느 AI', claude: '🟣 Claude', gpt: '🟢 GPT (Codex)', pcs: 'PC', all: '모두', place: '이 장소 모두', cant: '「끄기·로그아웃 허용」 을 안 준 PC 는 못 해요: {n}', none: '고를 수 있는 PC 가 없어요', go: '로그인 시작 ({n}대)',
+      st: { starting: '시작하는 중…', wait: '주소 열고 허용해 주세요', code_sent: '확인 중…', done: '✅ 로그인 됨', fail: '❌ 안 됨' },
+      open: '🔗 로그인 주소 열기', paste: '나온 코드 붙여 넣기', send: '보내기', devCode: '넣을 코드', copy: '📋 복사', copied: '복사했어요', retry: '다시', cancel: '취소',
+      err: { old: '그 PC 의 PT 를 업데이트해 주세요 (⬆)', no_url: '로그인 주소가 안 나왔어요', bad_code: '코드가 틀렸어요 — 다시 붙여 넣으세요', exit: '로그인이 끝나 버렸어요', timeout: '15분이 지나 만료됐어요', cancel: '취소함', spawn: '그 PC 에 AI 가 안 깔려 있어요', share: '그 PC 가 허용을 안 했어요', net: '연결이 안 돼요' },
+      sum: '✅ {ok} · 진행 중 {w} · ❌ {bad}', close: '닫기', cancelAll: '남은 것 모두 취소', note: '그 PC 의 주인 계정이 아닌 내 계정으로 로그인돼요. 같은 계정을 여러 대에서 쓰면 사용량을 같이 써요.' },
+    en: { btn: 'AI login', btnT: 'Log linked PCs into AI — all, by place, or one', pcBtn: '🔑 Log in AI', grpBtn: '🔑 Log in AI on all ({n})', title: '🔑 Log PCs into AI',
+      what: 'Each chosen PC starts its own login. Click [Open login page] below, allow it in this browser, then for Claude copy the code it shows and paste it into that row. For GPT just enter the code shown. Each PC gets its own login (nothing is copied).',
+      kind: 'Which AI', claude: '🟣 Claude', gpt: '🟢 GPT (Codex)', pcs: 'PCs', all: 'All', place: 'Whole place', cant: 'PCs that have not allowed "shutdown & logout" are left out: {n}', none: 'No PC to choose', go: 'Start login ({n})',
+      st: { starting: 'Starting…', wait: 'Open the page and allow', code_sent: 'Checking…', done: '✅ Logged in', fail: '❌ Failed' },
+      open: '🔗 Open login page', paste: 'Paste the code', send: 'Send', devCode: 'Code to enter', copy: '📋 Copy', copied: 'Copied', retry: 'Retry', cancel: 'Cancel',
+      err: { old: 'Update PT on that PC (⬆)', no_url: 'No login page came up', bad_code: 'Wrong code — paste it again', exit: 'The login ended', timeout: 'Expired after 15 min', cancel: 'Cancelled', spawn: 'That AI is not installed there', share: 'That PC has not allowed it', net: 'Cannot reach it' },
+      sum: '✅ {ok} · in progress {w} · ❌ {bad}', close: 'Close', cancelAll: 'Cancel the rest', note: 'They log into your account. Using one account on many PCs shares its usage.' },
+  };
+  const LGT = () => (L() === KO ? LGS.ko : LGS.en);
+  let lg = null;
+  const lgUrl = (pc, u) => (pc.self ? '' : '/peer/' + pc.id) + u;
+  function lgOpen(keys) {
+    tplClose(); jnClose();
+    const cand = allPcs().filter(p => p.online && (p.self || p.canPower));
+    lg = { kind: 'claude', sel: new Set(keys ? keys.filter(k => cand.some(p => p.key === k)) : cand.map(p => p.key)), rows: null };
+    lgPaint();
+  }
+  function lgClose() { if (lg && lg.poll) clearInterval(lg.poll); lg = null; const d = root && root.querySelector('#cmapTpl'); if (d && d.dataset.lg) d.remove(); }
+  function lgShell(body, foot) {
+    let d = root.querySelector('#cmapTpl');
+    if (d && !d.dataset.lg) d.remove(), d = null;
+    if (!d) { d = document.createElement('div'); d.id = 'cmapTpl'; d.dataset.lg = '1'; root.appendChild(d); d.addEventListener('click', e => { if (e.target === d) lgClose(); }); }
+    const keep = {}; d.querySelectorAll('input[data-lgc]').forEach(i => { keep[i.dataset.lgc] = i.value; });
+    const sc = d.querySelector('.db') ? d.querySelector('.db').scrollTop : 0;
+    d.innerHTML = `<div class="dl" style="width:min(720px,100%)"><div class="dh"><b>${E(LGT().title)}</b><button class="cm-x" id="cmapLgX" title="${E(LGT().close)}">✕</button></div>
+      <div class="db">${body}</div><div class="df">${foot}</div></div>`;
+    d.querySelectorAll('input[data-lgc]').forEach(i => { if (keep[i.dataset.lgc] != null) i.value = keep[i.dataset.lgc]; });
+    d.querySelector('.db').scrollTop = sc;
+    d.querySelector('#cmapLgX').onclick = lgClose;
+    return d;
+  }
+  function lgPaint() {
+    if (!lg || !root) return;
+    const t = LGT();
+    if (lg.rows) return lgPaintRows();
+    const online = allPcs().filter(p => p.online), cand = online.filter(p => p.self || p.canPower), cant = online.filter(p => !p.self && !p.canPower);
+    const gm = new Map(); for (const p of cand) { const n = (p.place && p.place.name) || '?'; if (!gm.has(n)) gm.set(n, []); gm.get(n).push(p); }
+    const ck = (on, attr, label) => `<label class="jck"><input type="checkbox" ${attr}${on ? ' checked' : ''}> ${E(label)}</label>`;
+    const body = `<div class="cm-hint" style="font-size:13px;line-height:1.6">${E(t.what)}</div>
+      <div class="cm-row"><span class="lb">${E(t.kind)}</span>${['claude', 'gpt'].map(k => `<label class="jck"><input type="radio" name="lgk" value="${k}"${lg.kind === k ? ' checked' : ''}> ${E(t[k])}</label>`).join('')}</div>
+      <div class="cm-row"><span class="lb">${E(t.pcs)}</span>${cand.length ? ck(cand.every(p => lg.sel.has(p.key)), 'data-lga="1"', t.all) : `<span class="cm-hint">${E(t.none)}</span>`}</div>
+      ${[...gm.entries()].map(([n, l]) => `<div class="jgrp"><div class="cm-row">${ck(l.every(p => lg.sel.has(p.key)), `data-lgg="${E(n)}"`, '📍 ' + n + ' — ' + t.place)}</div>
+        <div class="cm-row" style="padding-left:18px">${l.map(p => ck(lg.sel.has(p.key), `data-lgp="${E(p.key)}"`, p.name + (p.self ? ' ★' : ''))).join('')}</div></div>`).join('')}
+      ${cant.length ? `<div class="cm-hint">${E(fmt(t.cant, { n: cant.map(p => p.name).join(', ') }))}</div>` : ''}
+      <div class="cm-hint">${E(t.note)}</div>`;
+    const d = lgShell(body, `<button id="cmapLgC">${E(t.close)}</button><button class="pri" id="cmapLgGo"${lg.sel.size ? '' : ' disabled'}>${E(fmt(t.go, { n: lg.sel.size }))}</button>`);
+    d.querySelectorAll('input[name=lgk]').forEach(i => i.onchange = () => { lg.kind = i.value; });
+    const a = d.querySelector('[data-lga]'); if (a) a.onchange = () => { cand.forEach(p => a.checked ? lg.sel.add(p.key) : lg.sel.delete(p.key)); lgPaint(); };
+    d.querySelectorAll('[data-lgg]').forEach(i => i.onchange = () => { (gm.get(i.dataset.lgg) || []).forEach(p => i.checked ? lg.sel.add(p.key) : lg.sel.delete(p.key)); lgPaint(); });
+    d.querySelectorAll('[data-lgp]').forEach(i => i.onchange = () => { i.checked ? lg.sel.add(i.dataset.lgp) : lg.sel.delete(i.dataset.lgp); lgPaint(); });
+    d.querySelector('#cmapLgC').onclick = lgClose;
+    d.querySelector('#cmapLgGo').onclick = () => lgStart(cand.filter(p => lg.sel.has(p.key)));
+  }
+  async function lgStart(list) {
+    lg.rows = list.map(pc => ({ pc, kind: lg.kind, st: 'starting', url: '', code: '', err: '' }));
+    lgPaint();
+    await Promise.all(lg.rows.map(r => lgStartOne(r)));
+    if (lg && !lg.poll) lg.poll = setInterval(lgPoll, 2500);
+  }
+  async function lgStartOne(r) {
+    Object.assign(r, { st: 'starting', err: '', url: '', code: '' }); if (lg) lgPaint();
+    const x = await api('POST', lgUrl(r.pc, '/api/ai-login/start'), { kind: r.kind }, 30000).catch(() => null);
+    if (!x || !x.job) { r.st = 'fail'; r.err = x && x.error === 'forbidden' ? 'share' : x ? 'old' : 'net'; }
+    else Object.assign(r, x.job, { err: x.job.err || (x.job.url ? '' : 'no_url') }), (!x.job.url && r.st !== 'done') && (r.st = 'fail');
+    if (lg) lgPaint();
+  }
+  async function lgPoll() {
+    if (!lg || !lg.rows) return;
+    const live = lg.rows.filter(r => r.st === 'wait' || r.st === 'code_sent' || r.st === 'starting');
+    if (!live.length) return;
+    await Promise.all(live.map(async r => {
+      const x = await api('GET', lgUrl(r.pc, '/api/ai-login/job?kind=' + r.kind), null, 8000).catch(() => null);
+      if (x && x.job) { const before = r.st; Object.assign(r, { st: x.job.st, url: x.job.url || r.url, code: x.job.code || r.code, err: x.job.err, tail: x.job.tail }); if (before !== r.st && r.st === 'done') barSig = ''; }
+    }));
+    if (lg) lgPaint();
+    if (lg && !lg.rows.some(r => r.st === 'wait' || r.st === 'code_sent' || r.st === 'starting')) { clearInterval(lg.poll); lg.poll = null; setTimeout(refresh, 500); }
+  }
+  function lgPaintRows() {
+    const t = LGT(), rs = lg.rows;
+    // 2.5초마다 다시 그리면 붙여 넣던 칸의 포커스가 날아간다 → 바뀐 게 있을 때만
+    const sig = JSON.stringify(rs.map(r => [r.st, r.err, r.url, r.code, r.st === 'fail' ? r.tail : '']));
+    if (sig === lg.sig && root.querySelector('#cmapTpl[data-lg]')) return; lg.sig = sig;
+    const ok = rs.filter(r => r.st === 'done').length, bad = rs.filter(r => r.st === 'fail').length;
+    const body = `<div class="cm-hint" style="font-size:13px;line-height:1.6">${E(t.what)}</div>` + rs.map((r, i) => {
+      const live = r.st === 'wait' || r.st === 'code_sent';
+      const col = r.st === 'done' ? '#4ade80' : r.st === 'fail' ? '#f87171' : '#fbbf24';
+      let act = '';
+      if (live && r.url) act += `<a class="lgopen" href="${E(r.url)}" target="_blank" rel="noopener"><button class="pri" tabindex="-1">${E(t.open)}</button></a>`;
+      if (live && r.kind === 'claude') act += `<input data-lgc="${i}" placeholder="${E(t.paste)}" style="flex:1;min-width:160px"><button data-lgs="${i}">${E(t.send)}</button>`;
+      if (live && r.kind === 'gpt' && r.code) act += `<span class="cm-hint">${E(t.devCode)}</span><b style="font-size:18px;letter-spacing:2px">${E(r.code)}</b><button data-lgy="${i}">${E(t.copy)}</button>`;
+      if (r.st === 'fail') act += `<button data-lgr="${i}">${E(t.retry)}</button>`;
+      if (live) act += `<button data-lgx="${i}">${E(t.cancel)}</button>`;
+      return `<div class="jgrp"><div class="cm-row"><b style="min-width:110px">${E(r.pc.name)}${r.pc.self ? ' ★' : ''}</b><span class="cm-hint">${E(t[r.kind])}</span>
+        <span style="color:${col};font-size:13px">${E(t.st[r.st] || r.st)}${r.err && t.err[r.err] ? ' — ' + E(t.err[r.err]) : ''}</span></div>
+        ${act ? `<div class="cm-row" style="flex-wrap:wrap">${act}</div>` : ''}${r.st === 'fail' && r.tail ? `<div class="cm-hint" style="white-space:pre-wrap;font-size:11px">${E(r.tail)}</div>` : ''}</div>`;
+    }).join('');
+    const live = rs.some(r => r.st === 'wait' || r.st === 'code_sent' || r.st === 'starting');
+    const d = lgShell(body, `<span class="cm-hint">${E(fmt(t.sum, { ok, w: rs.length - ok - bad, bad }))}</span>${live ? `<button class="warn" id="cmapLgXa">${E(t.cancelAll)}</button>` : ''}<button id="cmapLgC">${E(t.close)}</button>`);
+    d.querySelector('#cmapLgC').onclick = lgClose;
+    const xa = d.querySelector('#cmapLgXa'); if (xa) xa.onclick = async () => { await Promise.all(rs.filter(r => r.st === 'wait' || r.st === 'code_sent').map(r => api('POST', lgUrl(r.pc, '/api/ai-login/cancel'), { kind: r.kind }).catch(() => null))); setTimeout(lgPoll, 800); };
+    const send = async i => { const r = rs[i], inp = d.querySelector(`input[data-lgc="${i}"]`), v = inp && inp.value.trim(); if (!v) return; r.st = 'code_sent'; r.err = ''; inp.value = ''; lgPaint();
+      const x = await api('POST', lgUrl(r.pc, '/api/ai-login/code'), { kind: r.kind, code: v }, 15000).catch(() => null); if (!x || !x.ok) { r.st = 'fail'; r.err = (x && x.error === 'no_job') ? 'exit' : 'net'; } lgPaint(); };
+    d.querySelectorAll('[data-lgs]').forEach(b => b.onclick = () => send(+b.dataset.lgs));
+    d.querySelectorAll('input[data-lgc]').forEach(inp => inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); send(+inp.dataset.lgc); } });
+    d.querySelectorAll('[data-lgy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(rs[+b.dataset.lgy].code); flashToast(t.copied); } catch (e) {} });
+    d.querySelectorAll('[data-lgr]').forEach(b => b.onclick = async () => { await lgStartOne(rs[+b.dataset.lgr]); if (lg && !lg.poll) lg.poll = setInterval(lgPoll, 2500); });
+    d.querySelectorAll('[data-lgx]').forEach(b => b.onclick = async () => { const r = rs[+b.dataset.lgx]; await api('POST', lgUrl(r.pc, '/api/ai-login/cancel'), { kind: r.kind }).catch(() => null); setTimeout(lgPoll, 800); });
+  }
   function jnClose() { if (jn && jn.poll) clearInterval(jn.poll); jn = null; const d = root && root.querySelector('#cmapTpl'); if (d && d.dataset.jn) d.remove(); }
   function jnOpen() {
-    tplClose();
+    lgClose(); tplClose();
     jn = { ai: new Set(['claude']), apps: new Set(['crownyStudent']), relay: new Set(), power: true };
     jnPaint();
   }
@@ -787,7 +907,7 @@
       <button class="pri" data-gwake="1"${wk.length ? '' : ' disabled'}>${E(fmt(t.grpWake, { n: wk.length }))}</button><button data-gname="1">${E(t.placeName)}</button></div>`;
     const inn = can.filter(p => p.ai && p.ai.claude + p.ai.gpt + p.ai.gemini > 0);
     h += `<div class="cm-row"><span class="lb">${E(t.aiLogin)}</span><span class="cm-hint">${E(fmt(t.grpAiSum, { n: inn.length, all: can.length }))}</span>
-      <button class="warn" data-glogout="1"${inn.length ? '' : ' disabled'}>${E(fmt(t.grpLogout, { n: inn.length }))}</button></div>`;
+      <button class="pri" data-glogin="1"${can.length ? '' : ' disabled'}>${E(fmt(LGT().grpBtn, { n: can.length }))}</button><button class="warn" data-glogout="1"${inn.length ? '' : ' disabled'}>${E(fmt(t.grpLogout, { n: inn.length }))}</button></div>`;
     const old = on.filter(behind);
     h += `<div class="cm-row"><span class="lb">${E(UT().ver)}</span><span class="cm-hint">${E(old.length ? fmt(UT().oldN, { n: old.length, v: myVer() }) : fmt(UT().allSame, { v: myVer() }))}</span>${old.length ? `<button class="pri" data-gptu="1">${E(fmt(UT().updAll, { n: old.length }))}</button>` : ''}</div>`;
     if (cant.length) h += `<div class="cm-hint">${E(fmt(t.grpCant, { n: cant.map(p => p.name).join(', ') }))}</div>`;
@@ -802,6 +922,7 @@
     bar.querySelectorAll('[data-gpw]').forEach(b => b.onclick = () => groupPower(pl, can, b.dataset.gpw, b));
     const gw = bar.querySelector('[data-gwake]'); if (gw) gw.onclick = () => groupWake(pl, wk, gw);
     const gl = bar.querySelector('[data-glogout]'); if (gl) gl.onclick = () => aiLogout(inn, pl.name, gl, pl);
+    const gi = bar.querySelector('[data-glogin]'); if (gi) gi.onclick = () => lgOpen(can.map(p => p.key));
     const gu = bar.querySelector('[data-gptu]'); if (gu) gu.onclick = () => ptUpdate(old, pl.name, gu);
     bar.querySelector('[data-gname]').onclick = () => renamePlace(pl);
     const gc = bar.querySelector('[data-gcancel]'); if (gc) gc.onclick = () => groupPower(pl, g.ids, 'cancel', gc);
@@ -887,13 +1008,14 @@
     if (pc.online) {
       const a = pc.ai, n = a ? a.claude + a.gpt + a.gemini : 0;
       h += `<div class="cm-row"><span class="lb">${E(t.aiLogin)}</span><span class="cm-hint" style="color:${a ? (n ? '#e5e7eb' : '#4ade80') : '#9ca3af'}">${E(a ? (n ? aiTxt(a) : t.aiOut) : t.aiOld)}</span>
-        ${a && n && (pc.self || pc.canPower) ? `<button class="warn" data-logout="1">${E(t.logout)}</button>` : ''}${a && n && !pc.self && !pc.canPower ? `<span class="cm-hint">${E(t.noPower)}</span>` : ''}</div>`;
+        ${pc.self || pc.canPower ? `<button class="pri" data-login="1">${E(LGT().pcBtn)}</button>` : ''}${a && n && (pc.self || pc.canPower) ? `<button class="warn" data-logout="1">${E(t.logout)}</button>` : ''}${a && n && !pc.self && !pc.canPower ? `<span class="cm-hint">${E(t.noPower)}</span>` : ''}</div>`;
     }
     if (pc.online && !pc.self) h += `<div class="cm-row"><span class="lb">${E(UT().ver)}</span><span class="cm-hint" style="color:${behind(pc) ? '#fbbf24' : '#4ade80'}">${E(!pc.ver ? UT().unk : behind(pc) ? fmt(UT().old1, { a: pc.ver, v: myVer() }) : fmt(UT().same, { a: pc.ver }))}</span>${behind(pc) ? `<button class="pri" data-ptu="1">${E(UT().upd)}</button>` : ''}</div>`;
     h += aiRow(pc);
     bar.innerHTML = h;
     const pu = bar.querySelector('[data-ptu]'); if (pu) pu.onclick = () => ptUpdate([pc], pc.name, pu);
     const lo = bar.querySelector('[data-logout]'); if (lo) lo.onclick = () => aiLogout([pc], pc.name, lo);
+    const li = bar.querySelector('[data-login]'); if (li) li.onclick = () => lgOpen([pc.key]);
     const ta = bar.querySelector('#cmapReq');
     if (ta) {
       ta.value = keep;

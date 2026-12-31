@@ -4054,6 +4054,74 @@ app.post('/api/ai-logout', (req, res) => {
     res.json({ ok: !failed.size, closed, gone: gone.size, failed: failed.size, dry: dry ? [...gone] : undefined, state: dry ? undefined : aiLoginState() });
   }, closed.length ? 3000 : 0);
 });
+/* 🔑 AI 로그인 — 메인 화면에서 이 PC 를 로그인시킨다 (2026-12-31 CEO 「ai 계정도 메인에서 연결된 pt 컴퓨터들 전체, 그룹별, 개별로 동시 로그인」).
+   로그인 파일을 복사하지 않는다 — 이 PC 가 직접 `claude auth login` / `codex login --device-auth` 를 띄우고, 나온 주소(·코드)만 넘긴다.
+   사람이 메인 PC 브라우저에서 그 주소를 열어 허용 → Claude 는 화면에 나온 코드를 붙여 넣어 이 PC 로 보내고(/code), GPT 는 기기 코드를 넣으면 끝.
+   그래서 열쇠는 PC 마다 따로(한 대가 열쇠를 바꿔도 다른 PC 가 안 풀림). 손님(다른 PC)은 「끄기·로그아웃 허용」 한 PC 만 (peers.js).
+   계정 1(평소 폴더) 만. 시험: PT_LOGIN_FAKE=1 이면 진짜 CLI 대신 흉내 프로그램(주소 출력 → 코드 받으면 끝). */
+const loginJobs = new Map();   // kind('claude'|'gpt') → { kind, st, url, code, out, at, proc, err }
+const stripTerm = s => String(s).replace(/\x1b\][^\x07\x1b]*(\x07|\x1b\\)/g, '').replace(/\x1b\[[0-9;?]*[ -\/]*[@-~]/g, '').replace(/\x1b[()][0-9A-Za-z]/g, '').replace(/\r/g, '');
+function loginView(j) { return j ? { kind: j.kind, st: j.st, url: j.url || '', code: j.code || '', err: j.err || '', at: j.at, tail: stripTerm(j.out).split('\n').map(x => x.trim()).filter(Boolean).slice(-4).join('\n').slice(-400) } : null; }
+function loginStart(kind) {
+  const old = loginJobs.get(kind); if (old && old.proc && !old.ended) { try { old.proc.kill(); } catch (e) {} }
+  const env = Object.assign({}, process.env, { BROWSER: IS_WIN ? 'echo' : 'true' });
+  for (const k of Object.keys(env)) if (/^CLAUDE_CODE_|^CLAUDECODE$/.test(k)) delete env[k];
+  let file, args;
+  if (process.env.PT_LOGIN_FAKE) {
+    const fake = kind === 'claude'
+      ? "console.log('Opening browser to sign in…\\nIf the browser didn\\'t open, visit:\\nhttps://claude.ai/oauth/authorize?fake=1');process.stdout.write('Paste code here if prompted > ');process.stdin.once('data',d=>{const c=String(d).trim();console.log(c==='good'?'\\nLogin successful.':'\\nInvalid code');process.exit(c==='good'?0:1)})"
+      : "console.log('Open this link in your browser and sign in to your account\\n https://auth.openai.com/codex/device\\nEnter this one-time code (expires in 15 minutes)\\n WSEZ-4J81B');setTimeout(()=>{console.log('Successfully logged in');process.exit(0)},+(process.env.PT_LOGIN_FAKE_MS||4000))";
+    file = process.execPath; args = ['-e', fake];
+  } else {
+    const c = kind === 'claude' ? 'claude auth login' : 'codex login --device-auth';
+    if (IS_WIN) { file = 'cmd.exe'; args = ['/d', '/c', c]; } else { file = pickShell(); args = ['-lc', c]; }
+  }
+  const j = { kind, st: 'starting', url: '', code: '', out: '', at: Date.now(), ended: false };
+  try { j.proc = pty.spawn(file, args, { name: 'xterm-256color', cols: 400, rows: 50, cwd: os.homedir(), env }); }
+  catch (e) { j.st = 'fail'; j.err = 'spawn'; loginJobs.set(kind, j); return j; }
+  j.proc.onData(d => {
+    j.out = (j.out + d).slice(-20000);
+    const t = stripTerm(j.out);
+    if (!j.url) { const m = kind === 'claude' ? t.match(/https:\/\/claude\.ai\/oauth\/authorize\?\S+/) || t.match(/https:\/\/\S*(claude\.(ai|com)|anthropic\.com)\/\S*oauth\S*/) : t.match(/https:\/\/auth\.openai\.com\/\S+/); if (m) { j.url = m[0].replace(/[)\].,'"]+$/, ''); if (j.st === 'starting') j.st = 'wait'; } }
+    if (kind === 'gpt' && !j.code) { const m = t.match(/\b[A-Z0-9]{4}-[A-Z0-9]{4,6}\b/); if (m) j.code = m[0]; }
+    if (/Login successful|Successfully logged in|Logged in/i.test(t) && j.st !== 'done') j.st = 'done';
+    if (/Invalid code|OAuth error|failed to log ?in|Login failed/i.test(t) && j.st === 'code_sent') { j.st = 'wait'; j.err = 'bad_code'; }
+  });
+  j.proc.onExit(({ exitCode }) => {
+    j.ended = true; clearTimeout(j.kill);
+    const st = aiLoginState(), have = kind === 'claude' ? st.claude : st.gpt;
+    if (exitCode === 0 && (have || process.env.PT_LOGIN_FAKE)) j.st = 'done';
+    else if (j.st !== 'done') { j.st = 'fail'; j.err = j.err || (j.timedOut ? 'timeout' : 'exit'); }
+    console.log(`  🔑 AI 로그인 (${kind}) — ${j.st === 'done' ? '됨' : '안 됨 (' + j.err + ')'}`);
+  });
+  j.kill = setTimeout(() => { j.timedOut = true; try { j.proc.kill(); } catch (e) {} }, 15 * 60e3);   // 주소는 15분이면 만료
+  loginJobs.set(kind, j);
+  return j;
+}
+const loginKind = v => (v === 'claude' || v === 'gpt') ? v : '';
+app.post('/api/ai-login/start', async (req, res) => {
+  const kind = loginKind(req.body && req.body.kind); if (!kind) return res.status(400).json({ error: 'kind' });
+  const j = loginStart(kind);
+  for (let i = 0; i < 60 && j.st === 'starting' && !j.ended; i++) await new Promise(r => setTimeout(r, 250));   // 주소가 나올 때까지 (최대 15초)
+  if (j.st === 'starting') j.err = 'no_url';
+  const who = req.ptGuest ? (req.ptGuest.name || 'PC') : 'PowerTerminal';
+  console.log(`  🔑 AI 로그인 시작 (${kind}) — ${who} 의 요청`);
+  res.json({ ok: !!j.url, job: loginView(j) });
+});
+app.post('/api/ai-login/code', (req, res) => {
+  const kind = loginKind(req.body && req.body.kind), j = loginJobs.get(kind), code = String((req.body && req.body.code) || '').trim();
+  if (!j || j.ended) return res.status(409).json({ error: 'no_job' });
+  if (!code || code.length > 600 || /[\r\n]/.test(code)) return res.status(400).json({ error: 'code' });
+  j.err = ''; j.st = 'code_sent';
+  try { j.proc.write(code + '\r'); } catch (e) { return res.status(500).json({ error: 'write' }); }
+  res.json({ ok: true, job: loginView(j) });
+});
+app.get('/api/ai-login/job', (req, res) => res.json({ job: loginView(loginJobs.get(loginKind(req.query.kind))), state: aiLoginState() }));
+app.post('/api/ai-login/cancel', (req, res) => {
+  const j = loginJobs.get(loginKind(req.body && req.body.kind));
+  if (j && !j.ended) { j.err = 'cancel'; try { j.proc.kill(); } catch (e) {} }
+  res.json({ ok: true });
+});
 /* 🗑 계정 빼기 (2026-11-30 CEO) — 목록에서 빼고 이 PC 의 로그인 정보만 지운다.
    계정 폴더의 projects·skills… 는 계정 1 폴더로 이어진 연결이라 폴더째 지우면 모두의 대화가 사라질 수 있다 → 폴더는 절대 지우지 않는다.
    계정 1 과, 저장된 세션이 쓰는 계정은 뺄 수 없다. */
