@@ -477,6 +477,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.130", "date": "2026-12-31",
+      "items": {
+        "en": ["🖐 Control map: drag a place box to move that whole place, or drag a PC's title to move just that PC — the layout is saved. Click still selects (PC) or renames (place name). New Reset layout button. Places no longer overlap the main PC when the map first opens. Only the PC you view the map on needs this update."],
+        "ko": ["🖐 관제 지도: 장소 상자를 끌면 그 장소가 통째로, PC 카드 머리를 끌면 그 PC 만 옮겨지고 자리가 저장돼요. 누르기는 그대로 고르기(PC)·이름 바꾸기(장소 이름). [배치 처음대로] 버튼도 생겼어요. 처음 열 때 장소끼리 겹치지 않게 했어요. 지도를 보는 PC 만 업데이트하면 됩니다."],
+        "ja": ["🖐 管制マップ: 場所の枠をドラッグするとその場所ごと、PC カードの見出しをドラッグするとその PC だけ移動し、配置は保存されます。クリックは今まで通り選択(PC)・名前変更(場所名)。[配置を元に戻す] ボタンも追加。最初に開いたとき場所が重ならないようにしました。マップを見る PC だけ更新すれば OK です。"],
+        "zh": ["🖐 控制地图：拖动地点框可整体移动该地点，拖动电脑卡片标题只移动那台电脑，位置会保存。点击仍是选择(电脑)或改名(地点名)。新增 [恢复布局] 按钮。首次打开时地点不再重叠。只需更新查看地图的那台电脑。"],
+        "es": ["🖐 Mapa de control: arrastra el recuadro de un lugar para moverlo entero, o el título de un PC para mover solo ese PC; la posición se guarda. Pulsar sigue seleccionando (PC) o renombrando (nombre del lugar). Nuevo botón Restablecer diseño. Los lugares ya no se solapan al abrir. Solo hace falta actualizar el PC donde ves el mapa."],
+        "de": ["🖐 Leitstandkarte: Ortsrahmen ziehen verschiebt den ganzen Ort, PC-Titel ziehen nur diesen PC – die Anordnung wird gespeichert. Klicken wählt weiter aus (PC) bzw. benennt um (Ortsname). Neuer Knopf Anordnung zurücksetzen. Orte überlappen beim Öffnen nicht mehr. Nur der PC, auf dem du die Karte ansiehst, braucht das Update."],
+        "fr": ["🖐 Carte de contrôle : faites glisser le cadre d’un lieu pour le déplacer entier, ou le titre d’un PC pour ne déplacer que lui ; la disposition est enregistrée. Un clic sélectionne toujours (PC) ou renomme (nom du lieu). Nouveau bouton Réinitialiser la disposition. Les lieux ne se chevauchent plus à l’ouverture. Seul le PC où vous regardez la carte doit être mis à jour."],
+        "pt": ["🖐 Mapa de controle: arraste a caixa de um lugar para mover o lugar inteiro, ou o título de um PC para mover só ele; a posição é salva. Tocar ainda seleciona (PC) ou renomeia (nome do lugar). Novo botão Restaurar layout. Os lugares não se sobrepõem mais ao abrir. Só o PC onde você vê o mapa precisa desta atualização."],
+        "ru": ["🖐 Карта управления: перетащите рамку места, чтобы сдвинуть его целиком, или заголовок ПК, чтобы сдвинуть только его; расположение сохраняется. Нажатие по-прежнему выбирает (ПК) или переименовывает (название места). Новая кнопка «Сбросить расположение». Места больше не перекрываются при открытии. Обновить нужно только ПК, на котором вы смотрите карту."],
+        "hi": ["🖐 कंट्रोल मैप: जगह का बॉक्स खींचें तो पूरी जगह, PC कार्ड का शीर्षक खींचें तो सिर्फ़ वह PC हिलता है; जगह सेव होती है। क्लिक पहले की तरह चुनना (PC) या नाम बदलना (जगह का नाम)। नया बटन: लेआउट रीसेट। खोलते समय जगहें अब एक-दूसरे पर नहीं चढ़तीं। सिर्फ़ उस PC को अपडेट करें जिस पर मैप देखते हैं।"]
+      }
+    },
+    {
       "v": "1.90.129", "date": "2026-12-31",
       "items": {
         "en": ["🛰 New control map (🛰 button at the top): your main PC sits in the middle, PCs at the same place around it and other places further out, each with its sessions. Work passing between sessions shows as moving lines — blue = on its way, yellow = being worked on, green = answer came back, red = failed. Click a session to send it a request, click a PC for shut down / restart / sleep / turn on, star main PCs, name places, and pick the AI (Claude / GPT / Gemini and model) per PC or for all PCs at once. The 📥 list shows every request with its answer."],

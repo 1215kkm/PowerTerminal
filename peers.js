@@ -947,6 +947,12 @@ module.exports = function peersModule(app, ctx) {
     const key = s => /^[\w:.-]{1,60}$/.test(String(s));
     if (Array.isArray(b.stars)) pr.stars = b.stars.map(String).filter(key).slice(0, 20);
     if (b.place && key(b.place.lan)) { pr.places = pr.places || {}; const n = String(b.place.name || '').trim().slice(0, 30); if (n) pr.places[b.place.lan] = n; else delete pr.places[b.place.lan]; }
+    if (b.pos && typeof b.pos === 'object') {   // 🖐 끌어다 놓은 자리 (place:<장소> · pc:<PC>)
+      pr.pos = b.pos.reset ? {} : (pr.pos || {});
+      const k = String(b.pos.k || ''), c = v => Math.max(-50000, Math.min(50000, Math.round(Number(v) || 0)));
+      if (!b.pos.reset && /^(place|pc):[\w:.?-]{1,80}$/.test(k)) { const dx = c(b.pos.dx), dy = c(b.pos.dy); if (dx || dy) pr.pos[k] = { dx, dy }; else delete pr.pos[k]; }
+      const ks = Object.keys(pr.pos); if (ks.length > 300) for (const x of ks.slice(0, ks.length - 300)) delete pr.pos[x];
+    }
     if (b.ai && key(b.ai.m)) { pr.ai = pr.ai || {}; if (b.ai.agent) pr.ai[b.ai.m] = { agent: String(b.ai.agent).slice(0, 20), model: String(b.ai.model || 'default').slice(0, 60) }; else delete pr.ai[b.ai.m]; }
     saveConfig(); res.json({ ok: true, prefs: pr });
   });

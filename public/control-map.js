@@ -21,6 +21,9 @@
     pwQ: { shutdown: '{n} 을(를) 끌까요? 15초 뒤 꺼집니다.', restart: '{n} 을(를) 다시 시작할까요? 15초 뒤 다시 시작합니다.', sleep: '{n} 을(를) 잠자기로 둘까요?' },
     pwDone: '{n}: 요청했어요', pwFail: '하지 못했어요', wakeSent: '{n} 에 깨우기 신호를 보냈어요 ({v})', more: '+{k}개 더', sessions: '세션 {k}개',
     legend: '선 색', empty: '아직 오간 요청이 없어요. 세션을 누르고 아래에서 요청을 보내 보세요.', ans: '답', req: '요청', ago: '{t} 전',
+    dragPlace: '끌어서 이 장소를 통째로 옮기기', dragPlaceT: '끌기 = 장소 통째로 옮기기 · 누르기 = 이름 바꾸기', dragPc: '끌기 = 이 PC 만 옮기기 · 누르기 = 고르기',
+    loading: 'PC·세션 정보를 불러오는 중… (연결된 PC 가 많으면 몇 초 걸려요)', loadFail: '아직 못 불러왔어요 — 2.5초마다 다시 시도합니다',
+    reset: '배치 처음대로', resetT: '끌어서 옮긴 자리를 모두 처음 자리로', resetQ: '끌어서 옮긴 장소·PC 자리를 모두 처음대로 돌릴까요?',
     busy: '일하는 중', idle: '쉬는 중', dead: '꺼짐', ask: '선택 기다림', btn: '관제 지도 — 여러 PC 의 AI 가 주고받는 일을 한눈에 보고 조종',
   };
   const EN = {
@@ -38,6 +41,9 @@
     pwQ: { shutdown: 'Shut down {n}? It turns off in 15 seconds.', restart: 'Restart {n}? It restarts in 15 seconds.', sleep: 'Put {n} to sleep?' },
     pwDone: '{n}: requested', pwFail: 'Could not do it', wakeSent: 'Sent the wake-up signal to {n} ({v})', more: '+{k} more', sessions: '{k} sessions',
     legend: 'Lines', empty: 'No requests yet. Click a session and send one below.', ans: 'Answer', req: 'Request', ago: '{t} ago',
+    dragPlace: 'Drag to move this whole place', dragPlaceT: 'Drag = move the whole place · click = rename', dragPc: 'Drag = move just this PC · click = select',
+    loading: 'Loading PCs and sessions… (a few seconds with many linked PCs)', loadFail: 'Not loaded yet — retrying every 2.5 seconds',
+    reset: 'Reset layout', resetT: 'Put every moved place and PC back', resetQ: 'Put every place and PC you moved back where it started?',
     busy: 'working', idle: 'idle', dead: 'off', ask: 'waiting for a choice', btn: 'Control map — see and steer the work AIs pass between your PCs',
   };
   const L = () => ((typeof LANG !== 'undefined' && LANG === 'ko') ? KO : EN);
@@ -110,8 +116,10 @@
 #cmap .pc .row.sel rect{fill:#3b0764}
 #cmap .pc .row.hi rect{fill:#1e3a8a}
 #cmap .pc .row text{font-size:12px}
-#cmap .place{fill:rgba(124,58,237,.05);stroke:#4c1d95;stroke-dasharray:8 6;stroke-width:1.5}
-#cmap .place-t{fill:#a78bfa;font-size:13px;font-weight:700}
+#cmap .place{fill:rgba(124,58,237,.05);stroke:#4c1d95;stroke-dasharray:8 6;stroke-width:1.5;cursor:move}
+#cmap .place:hover{stroke:#a78bfa;fill:rgba(124,58,237,.09)}
+#cmap .place-t{fill:#a78bfa;font-size:13px;font-weight:700;cursor:move}
+#cmap .place-t:hover{fill:#ddd6fe;text-decoration:underline}
 #cmap .spoke{stroke:#1f2a44;stroke-width:2}
 #cmap .edge{fill:none;stroke-width:2.6}
 #cmap .edge.run{stroke-dasharray:9 7;animation:cmflow 1.1s linear infinite}
@@ -146,8 +154,8 @@
     root.innerHTML = `<div class="cm-top"><b>${E(t.title)}</b>
         <span class="cm-leg"><span><i style="border-color:${COLOR.sent}"></i>${E(t.st.sent)}</span><span><i style="border-color:${COLOR.work}"></i>${E(t.st.work)}</span>
         <span><i style="border-color:${COLOR.done};border-top-style:solid"></i>${E(t.st.done)}</span><span><i style="border-color:${COLOR.fail};border-top-style:solid"></i>${E(t.st.fail)}</span></span>
-        <span class="cm-sp"></span><button id="cmapFit">${E(t.fit)}</button><button class="cm-x" id="cmapClose" title="${E(t.close)}">✕</button></div>
-      <div class="cm-stage" id="cmapStage"><svg id="cmapSvg"><defs></defs><g id="cmapVp"></g></svg></div>
+        <span class="cm-sp"></span><button id="cmapReset" title="${E(t.resetT)}">${E(t.reset)}</button><button id="cmapFit">${E(t.fit)}</button><button class="cm-x" id="cmapClose" title="${E(t.close)}">✕</button></div>
+      <div class="cm-stage" id="cmapStage"><div id="cmapLoad" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:14px;pointer-events:none">${E(t.loading)}</div><svg id="cmapSvg"><defs></defs><g id="cmapVp"></g></svg></div>
       <div class="cm-side"><h3>${E(t.inbox)} <small id="cmapCnt" style="color:#9ca3af;font-weight:400"></small></h3>
         <div class="cm-tabs"><button data-ib="active">${E(t.active)}</button><button data-ib="all">${E(t.all)}</button></div>
         <div class="cm-list" id="cmapList"></div></div>
@@ -162,6 +170,12 @@
     }
     root.querySelector('#cmapClose').onclick = close;
     root.querySelector('#cmapFit').onclick = () => { fitted = false; draw(); };
+    root.querySelector('#cmapReset').onclick = async () => {
+      if (!confirm(L().resetQ)) return;
+      const r = await api('POST', '/api/map/prefs', { pos: { reset: true } }); if (r && r.prefs) data.prefs = r.prefs;
+      for (const k of Object.keys(localOff)) delete localOff[k];
+      fitted = false; draw();
+    };
     root.querySelectorAll('[data-ib]').forEach(b => b.onclick = () => { inboxMode = b.dataset.ib; paintInbox(); });
     document.addEventListener('keydown', onKey);
     bindPanZoom();
@@ -182,7 +196,9 @@
     if (!root) return;
     if (m && m.me) data = m;
     if (Array.isArray(s)) sessList = s.filter(x => x && x.id && !x.autoClose && !x.routineRun);
-    if (!data) return;
+    const ld = root.querySelector('#cmapLoad');
+    if (!data) { if (ld && m && m.error) ld.textContent = L().loadFail; return; }
+    if (ld) ld.remove();
     draw(); paintInbox(); paintBar(true);
   }
 
@@ -241,7 +257,49 @@
       const cx = Math.cos(a) * r2 * 1.15, cy = Math.sin(a) * r2 * 0.75;
       others.forEach((p, i) => pos.set(p.key, { x: cx + ((i % cols) - (cols - 1) / 2) * (CARD_W + 36), y: cy + (Math.floor(i / cols) - (Math.ceil(n / cols) - 1) / 2) * 210 }));
     });
+    // 겹치지 않게 — 다른 장소 덩어리를 메인 쪽에서 바깥으로 밀어낸다 (큰 장소가 메인 상자를 덮던 문제)
+    const bb = pl => { const xs = [], ys = []; for (const p of pl.pcs) { const q = pos.get(p.key); if (!q) continue; xs.push(q.x - CARD_W / 2, q.x + CARD_W / 2); ys.push(q.y - cardH(p) / 2, q.y + cardH(p) / 2); } return xs.length ? { x0: Math.min(...xs) - 50, x1: Math.max(...xs) + 50, y0: Math.min(...ys) - 60, y1: Math.max(...ys) + 40 } : null; };
+    const hit = (a, b) => a && b && a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+    const done = [bb(M.myPlace)];
+    for (const pl of far) {
+      let b = bb(pl); if (!b) continue;
+      let ux = (b.x0 + b.x1) / 2, uy = (b.y0 + b.y1) / 2; const len = Math.hypot(ux, uy) || 1; ux = len > 1 ? ux / len : -1; uy = len > 1 ? uy / len : 0;
+      for (let i = 0; i < 80 && done.some(d => hit(d, b)); i++) { for (const p of pl.pcs) { const q = pos.get(p.key); if (q && !p.hub) { q.x += ux * 60; q.y += uy * 60; } } b = bb(pl); }
+      done.push(b);
+    }
+    // 🖐 사람이 끌어다 놓은 자리 (장소 통째 · PC 하나) — 메인 PC 에 저장된 만큼 옮긴다
+    for (const pl of M.places) { const o = offOf('place:' + pl.lan); for (const p of pl.pcs) { const q = pos.get(p.key), o2 = offOf('pc:' + p.key); if (q) { q.x += o.dx + o2.dx; q.y += o.dy + o2.dy; } } }
     return pos;
+  }
+  // ── 끌어서 옮기기: 장소 상자 = 그 장소 PC 전부, PC 카드 머리 = 그 PC 하나. 손을 떼면 메인 PC 에 저장
+  const localOff = {};
+  let itemDrag = null, dragRaf = 0;
+  function offOf(k) { return localOff[k] || (((data && data.prefs) || {}).pos || {})[k] || { dx: 0, dy: 0 }; }
+  function startItem(e, k, onClick) {
+    if (e.button !== 0) return;
+    e.stopPropagation(); e.preventDefault();
+    const b = offOf(k);
+    itemDrag = { k, x: e.clientX, y: e.clientY, base: { dx: b.dx, dy: b.dy }, moved: false, onClick };
+    window.addEventListener('pointermove', itemMove);
+    window.addEventListener('pointerup', itemUp, { once: true });
+  }
+  function itemMove(e) {
+    if (!itemDrag) return;
+    const dx = e.clientX - itemDrag.x, dy = e.clientY - itemDrag.y;
+    if (!itemDrag.moved && Math.abs(dx) + Math.abs(dy) < 5) return;
+    itemDrag.moved = true; root && root.querySelector('#cmapStage').classList.add('drag');
+    localOff[itemDrag.k] = { dx: Math.round(itemDrag.base.dx + dx / view.k), dy: Math.round(itemDrag.base.dy + dy / view.k) };
+    if (!dragRaf) dragRaf = requestAnimationFrame(() => { dragRaf = 0; draw(); });
+  }
+  async function itemUp() {
+    window.removeEventListener('pointermove', itemMove);
+    const d = itemDrag; itemDrag = null;
+    if (root) root.querySelector('#cmapStage').classList.remove('drag');
+    if (!d) return;
+    if (!d.moved) { if (d.onClick) d.onClick(); return; }
+    const o = localOff[d.k];
+    const r = await api('POST', '/api/map/prefs', { pos: { k: d.k, dx: o.dx, dy: o.dy } });
+    if (r && r.prefs) { data.prefs = r.prefs; delete localOff[d.k]; }
   }
 
   /* ── 그리기 ─────────────────────────────────────────────── */
@@ -257,9 +315,12 @@
     for (const pl of M.places) {
       const bs = pl.pcs.map(box); if (!bs.length) continue;
       const x0 = Math.min(...bs.map(b => b.x)) - 26, y0 = Math.min(...bs.map(b => b.y)) - 40, x1 = Math.max(...bs.map(b => b.x + b.w)) + 26, y1 = Math.max(...bs.map(b => b.y + b.h)) + 22;
-      el('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, rx: 22, class: 'place' }, gPlace);
-      const tt = el('text', { x: x0 + 16, y: y0 + 24, class: 'place-t', style: 'cursor:pointer' }, gPlace); tt.textContent = '📍 ' + pl.name;
-      tt.onclick = e => { e.stopPropagation(); renamePlace(pl); };
+      const pr = el('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, rx: 22, class: 'place' }, gPlace);
+      el('title', {}, pr).textContent = t.dragPlace;
+      pr.addEventListener('pointerdown', e => startItem(e, 'place:' + pl.lan, () => { sel = { pc: null, sids: [] }; hi = null; draw(); paintBar(); }));
+      const tt = el('text', { x: x0 + 16, y: y0 + 24, class: 'place-t' }, gPlace); tt.textContent = '📍 ' + pl.name;
+      el('title', {}, tt).textContent = t.dragPlaceT;
+      tt.addEventListener('pointerdown', e => startItem(e, 'place:' + pl.lan, () => renamePlace(pl)));
     }
     // 메인에서 퍼지는 바큇살
     const hubs = M.pcs.filter(p => p.hub);
@@ -274,8 +335,9 @@
       const sub = el('text', { x: 32, y: 41, class: 'sub' }, g);
       const ai = ((data.prefs || {}).ai || {})[p.m];
       sub.textContent = (p.self ? t.thisPc + ' · ' : '') + (p.online ? t.on : t.off) + ' · ' + fmt(t.sessions, { k: p.sess.filter(s => !s.ghost).length }) + (ai ? ' · 🤖 ' + agentLabel(ai.agent) : '');
-      const head = el('rect', { width: b.w, height: HEAD_H, fill: 'transparent', style: 'cursor:pointer' }, g);
-      head.onclick = e => { e.stopPropagation(); selectPc(p.key); };
+      const head = el('rect', { width: b.w, height: HEAD_H, fill: 'transparent', style: 'cursor:move' }, g);
+      el('title', {}, head).textContent = t.dragPc;
+      head.addEventListener('pointerdown', e => startItem(e, 'pc:' + p.key, () => selectPc(p.key)));
       p.sess.slice(0, MAX_ROWS).forEach((s, i) => {
         const r = el('g', { class: 'row' + (sel.sids.includes(s.key) ? ' sel' : '') + (hi && (hi.from === s.key || hi.to === s.key) ? ' hi' : ''), transform: `translate(0,${HEAD_H + i * ROW_H})`, style: s.ghost ? 'opacity:.45' : 'cursor:pointer' }, g);
         el('rect', { x: 6, y: 1, width: b.w - 12, height: ROW_H - 2, rx: 6 }, r);
@@ -334,7 +396,7 @@
       view.x = mx - (mx - view.x) * (k2 / view.k); view.y = my - (my - view.y) * (k2 / view.k); view.k = k2; applyView();
     }, { passive: false });
     st.addEventListener('pointerdown', e => {
-      if (e.button !== 0 || (e.target.closest && e.target.closest('.pc, .edge, .place-t'))) return;   // 카드·선을 누른 건 고르기 (판 끌기 아님)
+      if (e.button !== 0 || itemDrag || (e.target.closest && e.target.closest('.pc, .edge, .place-t, .place'))) return;   // 카드·선을 누른 건 고르기 (판 끌기 아님)
       drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false };
       st.setPointerCapture(e.pointerId);
     });
