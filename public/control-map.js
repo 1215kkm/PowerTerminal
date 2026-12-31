@@ -46,7 +46,7 @@
     tplErr: { no_pc: '연결된 PC 가 아니에요', offline: 'PC 가 꺼져 있어요 — 지도에서 ⚡ 켜기 후 다시', not_git: '프로젝트 폴더가 git 이 아니라 다른 PC 로 복사 못 해요 — 「저장된 폴더 그대로」로 하거나 그 폴더를 git 으로', no_folder: '폴더가 없어요', share: '그 PC 가 이 PC 에게 「전부」를 주지 않아 세션을 못 만들어요 — 그 PC 의 ⚙ 설정 → 다른 PC → 전부', not_ready: '세션은 만들었지만 3분 안에 AI 가 준비되지 않아 첫 지시는 못 보냈어요', send: '세션은 만들었지만 첫 지시 보내기 실패', create: '세션을 못 만들었어요', running: '이 템플릿은 이미 적용하는 중이에요' },
     loading: 'PC·세션 정보를 불러오는 중… (연결된 PC 가 많으면 몇 초 걸려요)', loadFail: '아직 못 불러왔어요 — 2.5초마다 다시 시도합니다',
     reset: '배치 처음대로', resetT: '끌어서 옮긴 자리를 모두 처음 자리로', resetQ: '끌어서 옮긴 장소·PC 자리를 모두 처음대로 돌릴까요?',
-    busy: '일하는 중', idle: '쉬는 중', dead: '꺼짐', ask: '선택 기다림', btn: '관제 지도 — 여러 PC 의 AI 가 주고받는 일을 한눈에 보고 조종',
+    busy: '일하는 중', idle: '쉬는 중', dead: '꺼짐', ask: '선택 기다림', btn: '관제 지도 — 여러 PC 의 AI 가 주고받는 일을 한눈에 보고 조종', btnTx: '관제',
   };
   const EN = {
     title: '🛰 Control map', fit: 'Fit', close: 'Close', inbox: '📥 Requests', active: 'Active', all: 'All',
@@ -88,7 +88,7 @@
     tplErr: { no_pc: 'Not a linked PC', offline: 'PC is off — turn it on (⚡) on the map and retry', not_git: 'Project folder is not git, so it cannot be copied to other PCs — use "Saved folders" or make it a git folder', no_folder: 'Folder not found', share: 'That PC does not give this PC "All", so no session can be created — on that PC: ⚙ Settings → Other PCs → All', not_ready: 'Session created, but the AI was not ready within 3 minutes, so the first instruction was not sent', send: 'Session created, but sending the first instruction failed', create: 'Could not create the session', running: 'This layout is already being applied' },
     loading: 'Loading PCs and sessions… (a few seconds with many linked PCs)', loadFail: 'Not loaded yet — retrying every 2.5 seconds',
     reset: 'Reset layout', resetT: 'Put every moved place and PC back', resetQ: 'Put every place and PC you moved back where it started?',
-    busy: 'working', idle: 'idle', dead: 'off', ask: 'waiting for a choice', btn: 'Control map — see and steer the work AIs pass between your PCs',
+    busy: 'working', idle: 'idle', dead: 'off', ask: 'waiting for a choice', btn: 'Control map — see and steer the work AIs pass between your PCs', btnTx: 'Control',
   };
   const L = () => ((typeof LANG !== 'undefined' && LANG === 'ko') ? KO : EN);
   const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (_, k) => o[k] != null ? o[k] : '');
@@ -105,8 +105,6 @@
     if (document.getElementById('cmapCss')) return;
     const st = document.createElement('style'); st.id = 'cmapCss';
     st.textContent = `
-#cmapBtn{flex:0 0 auto;font-size:13px;padding:4px 9px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
-#cmapBtn:hover{background:#1f2937}
 #cmap{position:fixed;inset:0;z-index:900;background:#0b1020;color:#e5e7eb;display:grid;grid-template-columns:1fr 340px;grid-template-rows:48px 1fr auto;font-size:13px}
 #cmap .cm-top{grid-column:1/3;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid #1f2937;background:#111827}
 #cmap .cm-top b{font-size:15px;white-space:nowrap}
@@ -169,6 +167,8 @@
 #cmapTpl .rl .fp{grid-column:1/6;color:#6b7280;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #cmapTpl .rl select,#cmapTpl .rl input{width:100%;min-width:0}
 #cmapTpl .jrow{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:8px}
+#cmapTpl .jgrp{border:1px solid #1f2937;border-radius:12px;padding:8px 12px;margin-top:8px;background:#0f172a}
+#cmapTpl .jgrp .jrow{margin-top:2px}
 #cmapTpl .jck{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;min-height:32px}
 #cmapTpl .jck input{width:18px;height:18px}
 #cmapTpl .jurl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -221,10 +221,12 @@
   }
   function ensureBtn() {
     if (document.getElementById('cmapBtn')) return;
-    const chip = document.getElementById('pcChip'); if (!chip) return;
-    const b = document.createElement('button'); b.id = 'cmapBtn'; b.type = 'button'; b.textContent = '🛰';
+    // 2026-12-31 CEO 「관제 버튼은 우측 상단 루틴 버튼 자리에, 다른 아이콘으로 루틴 버튼 크기로」 — ＋ 세션 바로 왼쪽(루틴 · 자동 실행은 한 칸 왼쪽으로)
+    const add = document.getElementById('btnAdd'); if (!add) return;
+    const b = document.createElement('button'); b.id = 'cmapBtn'; b.type = 'button';
+    b.innerHTML = '<svg width="16" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4M12 11.5 6.6 17M12 11.5l5.4 5.5"/></svg> <span class="cmapBtnTx">' + E(L().btnTx) + '</span>';
     b.title = L().btn; b.onclick = () => open();
-    chip.parentNode.insertBefore(b, chip);
+    add.parentNode.insertBefore(b, add);
   }
 
   function open() {
@@ -306,7 +308,8 @@
      이 PC(와 고른 PC)에 자동 연결 · 전부 주기 · 끄기 허용 · PC 켜면 PT 자동 시작 */
   const JNS = {
     ko: { btn: 'PC 추가', btnT: '아직 PT 가 없는 PC 에 설치 링크로 설치 — git·Node·PT·AI 자동 설치, 이 PC 에 자동 연결', title: '＋ PC 추가 (설치 링크)',
-      ai: '깔 AI', apps: '같이 깔 프로그램', appN: { crownyStudent: 'CrownyClass 학생앱' }, relay: '이 PC 말고도 같이 이을 PC', relayHint: '그 PC 가 이 PC 에게 「전부」를 줬어야 대신 이어요', relayNone: '(이을 수 있는 켜진 PC 가 없어요)',
+      ai: '깔 AI', apps: '같이 깔 프로그램', appN: { crownyStudent: 'CrownyClass 학생앱' }, relay: '새 PC 를 어느 PC 에 더 이을까요? (선택)', relayHint: '새 PC 는 이 PC 에 늘 이어져요. 아래는 이미 연결된 PC 들 — 고르면 새 PC 가 그 PC 에도 이어져요(예: 학원 강사 PC). 그 PC 가 이 PC 에게 「전부」를 줬어야 돼요', relayNone: '(지금 켜진 연결 PC 가 없어요)', relayAll: '이 장소 모두',
+      notListed: '같은 네트워크의 PT 없는 PC 는 여기에 안 나와요 — 이 링크로 설치하면 그때 지도에 생겨요.',
       power: '이은 PC 가 이 새 PC 를 끄기·다시 시작·잠자기·AI 로그아웃 하도록 허용', make: '링크 만들기', again: '새 링크',
       what: '설치되면 자동으로: 이 PC 와 연결 · 「그 PC 에게 줄 세션: 전부」 · 끄기 허용 · PC 켜면 PT 자동 시작. 링크는 30분 동안, 정한 대수만큼 쓸 수 있어요.',
       max: '이 링크로 설치할 PC 수', maxT: '학생 PC 11대면 11 — 다 쓰면 링크가 닫혀요', pcs: '설치 중인 PC', used: '{n} / {m}대',
@@ -319,7 +322,8 @@
       err: { share: '그 PC 가 이 PC 에게 「전부」를 줘야 대신 이어요', offline: '꺼져 있음', no_pc: '연결 목록에 없음', unreachable: '새 PC 에 못 닿음', send: '보내기 실패' },
       res: '연결 결과', ok: '이어짐', bad: '안 이어짐' },
     en: { btn: 'Add PC', btnT: 'Install PT on a PC that has none, with a setup link — git · Node · PT · AI install and it links to this PC', title: '＋ Add PC (setup link)',
-      ai: 'AI to install', apps: 'Also install', appN: { crownyStudent: 'CrownyClass student app' }, relay: 'Also link it to', relayHint: 'That PC must give this PC "All"', relayNone: '(no linked PC is on)',
+      ai: 'AI to install', apps: 'Also install', appN: { crownyStudent: 'CrownyClass student app' }, relay: 'Also link the new PC to (optional)', relayHint: 'The new PC always links to this PC. These are PCs already linked — pick any to link the new PC to them too (e.g. the instructor PC). That PC must give this PC "All"', relayNone: '(no linked PC is on)', relayAll: 'All here',
+      notListed: 'PCs without PT on the same network are not listed — they appear on the map once installed with this link.',
       power: 'Let linked PCs shut down / restart / sleep / log out AI on the new PC', make: 'Make link', again: 'New link',
       what: 'After setup, automatically: linked to this PC · "sessions to give: All" · power allowed · PT starts with the PC. The link works for 30 min, for as many PCs as you set.',
       max: 'PCs to install with this link', maxT: 'e.g. 11 for 11 student PCs — the link closes when used up', pcs: 'PCs being set up', used: '{n} / {m} PCs',
@@ -353,17 +357,21 @@
     const t = JT();
     if (jn.r) return jnPaintLink();
     const others = allPcs().filter(p => !p.self && p.online && p.id);
+    const gm = new Map(); for (const p of others) { const n = (p.place && p.place.name) || '?'; if (!gm.has(n)) gm.set(n, []); gm.get(n).push(p); }
+    const groups = [...gm.entries()];
     const ck = (on, attr, label) => `<label class="jck"><input type="checkbox" ${attr}${on ? ' checked' : ''}> ${E(label)}</label>`;
     const body = `<div class="cm-hint" style="font-size:13px;line-height:1.6">${E(t.what)}</div>
       <div><b>${E(t.ai)}</b><div class="jrow">${[['claude', 'Claude'], ['codex', 'GPT (codex)'], ['gemini', 'Gemini']].map(([k, n]) => ck(jn.ai.has(k), `data-ai="${k}"`, n)).join('')}</div></div>
       <div><b>${E(t.apps)}</b><div class="jrow">${Object.entries(t.appN).map(([k, n]) => ck(jn.apps.has(k), `data-app="${k}"`, n)).join('')}</div></div>
-      <div><b>${E(t.relay)}</b> <small class="cm-hint">${E(t.relayHint)}</small><div class="jrow">${others.length ? others.map(p => ck(jn.relay.has(p.id), `data-rl="${E(p.id)}"`, p.name)).join('') : `<span class="cm-hint">${E(t.relayNone)}</span>`}</div></div>
+      <div><b>${E(t.relay)}</b><div class="cm-hint" style="font-size:12px;line-height:1.5;margin-top:4px">${E(t.relayHint)}</div>${others.length ? groups.map(([pn, ps]) => `<div class="jgrp"><label class="jck jgh"><input type="checkbox" data-rlg="${E(pn)}"${ps.every(p => jn.relay.has(p.id)) ? ' checked' : ''}> <b>📍 ${E(pn)}</b> <small class="cm-hint">${E(t.relayAll)}</small></label><div class="jrow">${ps.map(p => ck(jn.relay.has(p.id), `data-rl="${E(p.id)}"`, p.name)).join('')}</div></div>`).join('') : `<div class="jrow"><span class="cm-hint">${E(t.relayNone)}</span></div>`}
+        <div class="cm-hint" style="font-size:12px;margin-top:6px">${E(t.notListed)}</div></div>
       <div>${ck(jn.power, 'id="cmapJnPw"', t.power)}</div>
       <label class="jck"><b>${E(t.max)}</b> <input id="cmapJnMax" type="number" min="1" max="60" value="${jn.max || 1}" style="width:80px"> <small class="cm-hint">${E(t.maxT)}</small></label>`;
     const d = jnShell(body, `<button id="cmapJnC">${E(t.close)}</button><button class="pri" id="cmapJnMk">${E(t.make)}</button>`);
     d.querySelectorAll('[data-ai]').forEach(b => b.onchange = () => { b.checked ? jn.ai.add(b.dataset.ai) : jn.ai.delete(b.dataset.ai); });
     d.querySelectorAll('[data-app]').forEach(b => b.onchange = () => { b.checked ? jn.apps.add(b.dataset.app) : jn.apps.delete(b.dataset.app); });
-    d.querySelectorAll('[data-rl]').forEach(b => b.onchange = () => { b.checked ? jn.relay.add(b.dataset.rl) : jn.relay.delete(b.dataset.rl); });
+    d.querySelectorAll('[data-rl]').forEach(b => b.onchange = () => { b.checked ? jn.relay.add(b.dataset.rl) : jn.relay.delete(b.dataset.rl); jnPaint(); });
+    d.querySelectorAll('[data-rlg]').forEach(b => b.onchange = () => { const ps = gm.get(b.dataset.rlg) || []; ps.forEach(p => b.checked ? jn.relay.add(p.id) : jn.relay.delete(p.id)); jnPaint(); });
     d.querySelector('#cmapJnPw').onchange = e => { jn.power = e.target.checked; };
     d.querySelector('#cmapJnMax').oninput = e => { jn.max = Math.min(60, Math.max(1, parseInt(e.target.value, 10) || 1)); };
     d.querySelector('#cmapJnC').onclick = jnClose;

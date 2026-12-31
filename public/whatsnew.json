@@ -501,6 +501,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.133", "date": "2026-12-31",
+      "items": {
+        "en": ["🛰 The control map button now sits at the top right next to ＋ Session, the same size as the other buttons. In ＋ Add PC, \"Also link the new PC to\" lists linked PCs by place with an \"All here\" box, and explains that PCs without PT are not listed."],
+        "ko": ["🛰 관제 지도 단추가 오른쪽 위 ＋ 세션 바로 옆, 다른 단추와 같은 크기로 옮겨졌어요. ＋ PC 추가의 「새 PC 를 어느 PC 에 더 이을까요?」는 장소별로 묶이고 「이 장소 모두」 체크가 생겼어요. PT 없는 PC 는 목록에 안 나온다는 안내도 붙였어요."],
+        "ja": ["🛰 管制マップのボタンを右上の ＋ セッションの隣に、他のボタンと同じ大きさで移しました。＋ PC 追加の「新しい PC を他の PC にもつなぐ」は場所ごとにまとまり、「この場所すべて」チェックが付きました。"],
+        "zh": ["🛰 控制地图按钮移到右上角 ＋ 会话旁边，与其他按钮同样大小。＋ 添加电脑中“新电脑还要连接到”按地点分组，并有“此地点全部”勾选。"],
+        "es": ["🛰 El botón del mapa de control está ahora arriba a la derecha junto a ＋ Sesión, del mismo tamaño. En ＋ Añadir PC, la lista de PC a vincular se agrupa por lugar con una casilla \"Todos aquí\"."],
+        "de": ["🛰 Die Leitstandkarten-Schaltfläche sitzt jetzt oben rechts neben ＋ Sitzung, gleich groß wie die anderen. In ＋ PC hinzufügen sind die zu verbindenden PCs nach Ort gruppiert, mit „Alle hier“."],
+        "fr": ["🛰 Le bouton de la carte de contrôle est maintenant en haut à droite à côté de ＋ Session, de même taille. Dans ＋ Ajouter un PC, les PC à lier sont groupés par lieu avec une case « Tous ici »."],
+        "pt": ["🛰 O botão do mapa de controle agora fica no canto superior direito ao lado de ＋ Sessão, do mesmo tamanho. Em ＋ Adicionar PC, os PCs a ligar são agrupados por lugar com a opção \"Todos aqui\"."],
+        "ru": ["🛰 Кнопка карты управления теперь справа вверху рядом с ＋ Сессия, того же размера. В ＋ Добавить ПК список ПК для подключения сгруппирован по местам с флажком «Все здесь»."],
+        "hi": ["🛰 कंट्रोल मैप बटन अब ऊपर दाईं ओर ＋ सेशन के पास, बाकी बटनों जितना बड़ा है। ＋ PC जोड़ें में जोड़ने वाले PC जगह के हिसाब से समूहित हैं और \"यहाँ के सभी\" विकल्प है।"]
+      }
+    },
+    {
       "v": "1.90.132", "date": "2026-12-31",
       "items": {
         "en": ["🛰 Control map ＋ Add PC: make a setup link (works for as many PCs as you set, 30 min). Open it on a PC without PT and run one file — git, Node.js, PT, the AI you picked (and the CrownyClass student app) install, the PC links to this PC (and other PCs you pick), gives them all sessions, allows power control and starts PT with Windows. Progress for each PC shows in the window. Works from the main PC opened remotely, too."],

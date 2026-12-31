@@ -1,6 +1,6 @@
 {
   "name": "powerterminal",
-  "version": "1.90.132",
+  "version": "1.90.133",
   "description": "Run Claude Code (or any CLI AI) in your browser — multi-session, mobile, QR, usage bars",
   "main": "index.js",
   "scripts": {
