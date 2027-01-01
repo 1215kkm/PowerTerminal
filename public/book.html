@@ -205,6 +205,15 @@
   .sysm .sm-r.warm .sm-t i { background:#f59e0b; } .sysm .sm-r.hot .sm-t i { background:#ef4444; }
   .sysm .sm-r.warm b { color:#fbbf24; } .sysm .sm-r.hot b { color:#f87171; }
   .sysm b { font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  /* 👤 이 세션이 쓰는 AI 계정 — 보고 바로 바꾸기 (2027-01-01 CEO) */
+  .accb { display:flex; flex-direction:column; gap:5px; padding:8px; margin:0 0 4px; border-radius:9px; background:rgba(255,255,255,.05); border:1px solid #33363e; font:13px var(--ui); color:#e5e7eb; }
+  .accb[hidden] { display:none; }
+  .accb .ac-h { font-weight:700; } .accb .ac-e { color:#aeb4c0; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .accb .ac-e.no { color:#fbbf24; }
+  .accb .ac-l { display:flex; flex-wrap:wrap; gap:4px; }
+  .accb .ac-l button { font:700 13px var(--ui); min-width:34px; padding:6px 9px; border-radius:7px; border:1px solid #4b5060; background:#23262d; color:#e5e7eb; cursor:pointer; }
+  .accb .ac-l button:hover:not(:disabled) { background:#343843; border-color:#8a90a0; } .accb .ac-l button:active:not(:disabled) { transform:scale(.95); }
+  .accb .ac-l button.on { background:#166534; border-color:#4ade80; color:#fff; cursor:default; } .accb .ac-l button:disabled:not(.on) { opacity:.5; }
+  .accb .ac-l button.nolog:not(.on) { border-style:dashed; }
   .navcol { flex:0 0 auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; }
   .nav { width:44px; height:64px; border-radius:10px; border:none; background:rgba(255,255,255,.06); color:#cfd2db; font-size:34px; line-height:1; }
   .nav:hover { background:rgba(255,255,255,.14); } .nav:disabled { opacity:.25; cursor:default; }
@@ -264,6 +273,7 @@
     .side-h, .side-note { display:none; } .sbtn { width:auto; flex:0 0 auto; white-space:nowrap; padding:6px 10px; font-size:12px; }
     .sysm { flex:0 0 auto; flex-direction:column; justify-content:center; gap:3px; margin:0; padding:4px 8px; min-width:118px; font-size:10.5px; }
     .sysm .sm-l { min-width:24px; } .sysm .sm-t { width:34px; height:5px; } .sysm .sm-r b .sm-free { display:none; }
+    .accb { flex:0 0 auto; margin:0; padding:4px 8px; gap:3px; max-width:220px; } .accb .ac-e { display:none; } .accb .ac-h { font-size:12px; } .accb .ac-l { flex-wrap:nowrap; } .accb .ac-l button { padding:3px 8px; min-width:30px; }
     .stage > .center { order:1; } .stage > .shelf { order:-2; }
   }
 
@@ -477,7 +487,7 @@
 
   /* ⬇ 내보내기: 가운데 창. 왼쪽 = 내보낼 요청 고르기(최신이 위), 오른쪽 = 형식(PDF · 그림 · Word · 원고 · 크라모북)과 실행 */
   /* 👀 보기 전용 — 손님 화면은 읽기 도구만 남긴다 */
-  body.viewonly #ask, body.viewonly #qcard, body.viewonly #shelf, body.viewonly #back, body.viewonly #exp, body.viewonly #sysm,
+  body.viewonly #ask, body.viewonly #qcard, body.viewonly #shelf, body.viewonly #back, body.viewonly #exp, body.viewonly #sysm, body.viewonly #accBox,
   body.viewonly #findBtn, body.viewonly #viewLk, body.viewonly #sideNote { display: none !important; }
   body.viewonly .topmid .sub { color: #fbbf24; font-weight: 700; }
   /* 👀 보기 전용 링크 창 (주인) */
@@ -603,6 +613,7 @@
   <aside class="side" id="side">
     <div class="side-h"><span style="font-size:20px">📖</span><b id="sideTtl">Book</b></div>
     <div class="sysm" id="sysm" hidden><div class="sm-r" id="smCpu"><span class="sm-l">CPU</span><span class="sm-t"><i></i></span><b></b></div><div class="sm-r" id="smGpu" hidden><span class="sm-l">GPU</span><span class="sm-t"><i></i></span><b></b></div><div class="sm-r" id="smRam"><span class="sm-l"></span><span class="sm-t"><i></i></span><b></b></div></div>
+    <div class="accb" id="accBox" hidden><div class="ac-h" id="accWho"></div><div class="ac-e" id="accMail"></div><div class="ac-l" id="accList"></div></div>
     <a class="sbtn primary" id="back" href="/"></a>
     <button type="button" class="sbtn" id="darkTg"></button>
     <button class="sbtn" id="toEnd"></button>
@@ -1740,7 +1751,7 @@ async function openBook(id) {
   cur = { id, title: s.title, path: s.path, agent: s.agent || 'claude' }; turns = []; total = 0; start = 0; page = 0; pages = 1; sentAt = 0;
   try { localStorage.setItem('pt_book_last', id); } catch (e) {}
   history.replaceState(null, '', '?s=' + id + (QS.get('token') ? '&token=' + TOKEN : ''));
-  drawShelf(); render(true); connect();
+  drawShelf(); render(true); connect(); accPaint();
   const done = loader(id);
   const r = await api('GET', '/api/sessions/' + id + '/book?last=30');
   if (cur && cur.id === id) done();
@@ -1792,6 +1803,38 @@ async function sysPaint() {
   }
 }
 setInterval(sysPaint, 10000); setTimeout(sysPaint, 1200);   // 🙋 선택 기다림 표시가 늦지 않게 (예전 7초)
+/* 👤 이 세션이 쓰는 AI 계정 (2027-01-01 CEO 「노트모드 우측에 사용 중인 계정 정보 표시 · 바꿀 수도 있게」)
+   본 화면 👤 단추와 같은 길 — PATCH /api/sessions/:id {account | gptAccount}. 서버가 그 계정으로 다시 띄우고 Claude 는 대화가 이어진다(GPT 는 새 대화).
+   다른 PC 세션(<PC>~<id>)은 그 PC 의 계정 목록을 본다. */
+const AC = KO ? { acc:'계정 {n}', no:'로그인 안 됨 — 바꾸면 그 계정 로그인 화면이 떠요', q:'{t} — 계정 {n}(으)로 바꿀까요?\n\n· AI 를 그 계정으로 다시 띄워요 (몇 초).', qBusy:'\n· 지금 일하는 중이라 그 작업은 끊겨요.', qGpt:'\n· GPT 는 계정마다 대화가 따로라 새 대화로 시작해요.', done:'👤 계정 {n}(으)로 다시 띄워요', fail:'못 바꿨어요', tip:'이 세션이 쓰는 계정 — 눌러서 바꾸기', nolog:'로그인 안 된 계정' }
+  : { acc:'Account {n}', no:'Not logged in — switching shows that account\'s login', q:'{t} — switch to account {n}?\n\n· The AI restarts on that account (a few seconds).', qBusy:'\n· It is working now; that work will be cut off.', qGpt:'\n· GPT keeps conversations per account, so it starts a new one.', done:'👤 Restarting on account {n}', fail:'Could not switch', tip:'Account this session uses — click to switch', nolog:'not logged in' };
+const accCache = {};
+async function accPaint() {
+  const box = $('accBox'); if (!box || VIEW || !cur) { if (box) box.hidden = true; return; }
+  const s = sessions.find(x => x.id === cur.id), ag = s && (s.agent || 'claude');
+  if (!s || (ag !== 'claude' && ag !== 'codex')) { box.hidden = true; return; }
+  const kind = ag === 'codex' ? 'gpt' : 'claude', key = kind === 'gpt' ? 'gptAccount' : 'account', n = s[key] || 1;
+  const pc = s.peer || (String(s.id).includes('~') ? String(s.id).split('~')[0] : ''), ck = pc + ':' + kind;
+  let list = accCache[ck];
+  if (!list || Date.now() - list.at > 30000) { const r = await api('GET', (pc ? '/peer/' + pc : '') + '/api/accounts?kind=' + kind); if (Array.isArray(r)) list = accCache[ck] = { at: Date.now(), v: r }; }
+  const L2 = (list && list.v) || [{ n: 1 }], me = L2.find(a => a.n === n) || { n };
+  const sig = JSON.stringify([s.id, kind, n, L2, !!s.busy]); if (box.dataset.sig === sig && !box.hidden) return; box.dataset.sig = sig;
+  box.hidden = false; box.title = AC.tip;
+  $('accWho').textContent = '👤 ' + (kind === 'gpt' ? 'GPT' : 'Claude') + ' · ' + AC.acc.replace('{n}', n) + (s.peerName ? ' · ' + s.peerName : '');
+  const mail = $('accMail'); mail.textContent = me.email || (me.loggedIn === false ? AC.no : ''); mail.className = 'ac-e' + (!me.email && me.loggedIn === false ? ' no' : ''); mail.title = me.email || '';
+  $('accList').innerHTML = L2.map(a => '<button type="button" data-n="' + a.n + '" class="' + (a.n === n ? 'on' : '') + (a.loggedIn === false ? ' nolog' : '') + '" title="' + esc((a.email || (a.loggedIn === false ? AC.nolog : '')) || AC.acc.replace('{n}', a.n)) + '">' + a.n + '</button>').join('');
+  $('accList').querySelectorAll('button').forEach(b => b.onclick = async () => {
+    const to = +b.dataset.n; if (to === n) return;
+    if (!confirm(AC.q.replace('{t}', s.title || '').replace('{n}', to) + (s.busy ? AC.qBusy : '') + (kind === 'gpt' ? AC.qGpt : ''))) return;
+    $('accList').querySelectorAll('button').forEach(x => { x.disabled = true; });
+    const r = await api('PATCH', '/api/sessions/' + s.id, { [key]: to });
+    const okk = r && !r.error; if (okk) s[key] = to > 1 ? to : undefined;
+    box.dataset.sig = ''; await accPaint();
+    const m = $('accMail'); m.textContent = okk ? AC.done.replace('{n}', to) : AC.fail; m.className = 'ac-e' + (okk ? '' : ' no'); m.style.display = 'block';   // 누른 결과는 그 자리에 (폰에서도 보이게)
+    setTimeout(() => { m.style.display = ''; box.dataset.sig = ''; accPaint(); }, 4000);
+  });
+}
+setInterval(accPaint, 4000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { loadSessions(); poll(); } });
 
 // ── sending a request: same route as the main screen's quick input (recorded in the request log, then typed into the terminal)

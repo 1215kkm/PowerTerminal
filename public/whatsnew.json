@@ -513,6 +513,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.139", "date": "2027-01-01",
+      "items": {
+        "en": ["📖 Note mode: the right side shows which AI account this session uses (account number and email) — click another number to switch (Claude carries on the conversation, GPT starts a new one)."],
+        "ko": ["📖 노트 모드: 오른쪽에 이 세션이 쓰는 AI 계정(번호 · 이메일)이 보여요 — 다른 번호를 누르면 그 계정으로 바꿔요 (Claude 는 대화가 이어지고, GPT 는 새 대화로 시작)."],
+        "ja": ["📖 ノートモード: 右側にこのセッションが使う AI アカウント(番号・メール)を表示 — 別の番号を押すとそのアカウントに切り替え(Claude は会話が続き、GPT は新しい会話)。"],
+        "zh": ["📖 笔记模式：右侧显示此会话使用的 AI 账号(编号和邮箱)——点另一个编号即可切换(Claude 对话继续，GPT 开始新对话)。"],
+        "es": ["📖 Modo nota: a la derecha se ve qué cuenta de IA usa esta sesión (número y correo) — pulsa otro número para cambiar (Claude sigue la conversación, GPT empieza una nueva)."],
+        "de": ["📖 Notizmodus: rechts steht, welches KI-Konto diese Sitzung nutzt (Nummer und E-Mail) — eine andere Nummer anklicken wechselt (Claude setzt das Gespräch fort, GPT beginnt neu)."],
+        "fr": ["📖 Mode note : à droite, le compte d’IA utilisé par cette session (numéro et e-mail) — cliquez un autre numéro pour changer (Claude poursuit la conversation, GPT en commence une nouvelle)."],
+        "pt": ["📖 Modo nota: à direita aparece a conta de IA que esta sessão usa (número e e-mail) — clique em outro número para trocar (Claude continua a conversa, GPT começa uma nova)."],
+        "ru": ["📖 Режим заметок: справа видно, какой аккаунт ИИ использует сессия (номер и почта) — нажмите другой номер, чтобы сменить (Claude продолжает разговор, GPT начинает новый)."],
+        "hi": ["📖 नोट मोड: दाईं ओर दिखता है कि यह सेशन कौन-सा AI खाता (नंबर और ईमेल) इस्तेमाल करता है — दूसरा नंबर दबाकर बदलें (Claude बातचीत जारी रखता है, GPT नई शुरू करता है)।"]
+      }
+    },
+    {
       "v": "1.90.138", "date": "2027-01-01",
       "items": {
         "en": ["⏰ Control map schedules: at a set time, log AI out and/or shut down, restart or sleep the PCs you pick — all, one place, or one PC; every day, weekdays, chosen days or once. It can wait until the AI there finishes its work (up to 60 min). The main PC must be on at that time.","🕊 \"Update when idle\": the PT update button now asks how — each PC restarts onto the new version only once all its AI has been idle, so running work is not cut off (or update right now).","⚠ PCs to check: cards mark PCs not logged into AI, missing the AI programs or git, waiting for a choice, or whose screen has not changed for 20 min; the ⚠ button lists them (linked PCs report this after updating)."],
