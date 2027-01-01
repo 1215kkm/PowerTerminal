@@ -2107,7 +2107,7 @@ app.post('/api/pair-code/new', (req, res) => {
 // 🧭 도우미 — 단계 안내(guide.js). 토큰 검사 뒤라 원격(폰)에서도 카드로 체크할 수 있다.
 // 🖥 다른 PC 의 PT 연결 (peers.js) — 토큰 검사 뒤, 세션 API 보다 앞에 둔다("<PC>~<세션>" 요청을 그 PC 로 보낸다)
 peersApi = require('./peers')(app, { dataFile, readJson, config, saveConfig, PORT, getTunnelUrl: () => global.__tunnelUrl || '',
-  git, gitMainRoot, claudeProjectDir, getSessions: () => sessions, addSessionRecord, saveSessions, getHandoffs: () => handoffs, getSignal: id => scheduler.signal(id), aiLogin: () => aiLoginState() });
+  git, gitMainRoot, claudeProjectDir, getSessions: () => sessions, addSessionRecord, saveSessions, getHandoffs: () => handoffs, getSignal: id => scheduler.signal(id), aiLogin: () => aiLoginState(), tools: () => toolState() });
 joinApi.ownerRoutes(app);
 guideApi = require('./guide')(app, { DATA_DIR, ROOT, PORT, IS_WIN, isLocal, getSessions: () => sessions, ptys,
   browserMode, sessProfile, browserProfile, ensureBrowser, spawn, getToken: () => config.token, sendPrompt: (s, p, t) => sendPrompt(s, p, t, { guide: true }) });
@@ -2405,6 +2405,7 @@ app.get('/api/sessions', async (req, res) => {
     const p = ptys.get(s.id);
     return { ...s, alive: !!(p && !p.dead), done: p ? p.done : false, busy: p ? p.busy : false, bg: !!(p && p.bg), doneSince: p ? (p.doneSince || 0) : 0,
              ask: askOf(p) || undefined,   // 🙋 선택 기다림 (질문 글)
+             quiet: p && p.busy && !p.dead ? Date.now() - (p.lastOut || Date.now()) : undefined,   // ⏸ 일하는 중인데 화면이 몇 ms 째 그대로인지 (관제 「멈춘 듯」)
              usedBy: peersApi && !req.ptGuest ? peersApi.usedBy(s.id) : undefined };   // 👥 다른 PC 가 지금 쓰는 중
   });
   if (req.ptView) { const s = mine.find(x => x.id === req.ptView.sid);   // 👀 보기 전용: 그 세션 하나, 꼭 필요한 칸만
@@ -2929,6 +2930,22 @@ if (config.ptVersion !== VERSION) {
   config.ptVersion = VERSION; saveConfig();
 }
 
+/* 🩺 이 PC 에 깔린 것 (관제 지도의 「📦 없음」 표시) — 10분마다 뒤에서 다시 본다. null = 아직 모름 */
+let toolCache = null, toolAt = 0;
+function toolState() {
+  if (Date.now() - toolAt > 600000) {
+    toolAt = Date.now();
+    const names = ['claude', 'codex', 'git'], out = {};
+    let left = names.length;
+    for (const n of names) {
+      const done = ok => { out[n] = ok; if (--left === 0) toolCache = out; };
+      if (IS_WIN) execFile('where', [n], { timeout: 8000, windowsHide: true }, e => done(!e));
+      else execFile('/bin/sh', ['-lc', 'command -v ' + n], { timeout: 8000 }, e => done(!e));
+    }
+  }
+  return toolCache;
+}
+setTimeout(toolState, 5000);
 app.get('/api/info', (req, res) => {
   const ips = [];
   for (const addrs of Object.values(os.networkInterfaces()))
@@ -2938,7 +2955,7 @@ app.get('/api/info', (req, res) => {
   // platform·home: 브라우저는 서버가 윈도우인지 맥인지 알 수 없다. 이걸 안 내려줘서 화면이 winget 같은
   // 윈도우 전용 명령을 맥에서도 그대로 실행해버렸다(zsh: command not found: winget).
   if (req.ptGuest) return res.json({ port: PORT, ips, tunnelUrl: global.__tunnelUrl || '', version: VERSION, machineId: config.machineId || '', host: (() => { try { return os.hostname(); } catch (e) { return ''; } })(),
-                                    pcName: peersApi.myName(), platform: process.platform, guestShare: req.ptGuest.share });   // 손님에게는 전권 열쇠·코드를 안 준다
+                                    pcName: peersApi.myName(), platform: process.platform, guestShare: req.ptGuest.share, tools: toolState() });   // 손님에게는 전권 열쇠·코드를 안 준다
   res.json({ port: PORT, ips, tunnelUrl: global.__tunnelUrl || '', version: VERSION, whatsNew: config.whatsNew || null, token: config.token, pairCode: PAIR_CODE, dataDir: DATA_DIR, userName, pcName: peersApi ? peersApi.myName() : '',
              host: (() => { try { return os.hostname(); } catch (e) { return ''; } })(), machineId: config.machineId || '',
              platform: process.platform, home: (() => { try { return os.homedir(); } catch (e) { return ''; } })(),

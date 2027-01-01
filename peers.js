@@ -940,7 +940,7 @@ module.exports = function peersModule(app, ctx) {
   const verCache = new Map();
   function peerVer(p, b) {
     const c = verCache.get(p.id);
-    const ask = () => jget(b, '/api/info', p.token, 2500).catch(() => null).then(v => { const ver = v && v.version || (c && c.v) || ''; verCache.set(p.id, { at: Date.now(), v: ver }); return ver; });
+    const ask = () => jget(b, '/api/info', p.token, 2500).catch(() => null).then(v => { const ver = v && v.version || (c && c.v) || ''; verCache.set(p.id, { at: Date.now(), v: ver, tools: v ? (v.tools || null) : (c && c.tools) || null }); return ver; });
     if (!c) { verCache.set(p.id, { at: Date.now(), v: '' }); return Promise.race([ask(), new Promise(r => setTimeout(() => r(''), 600))]); }
     if (Date.now() - c.at > 20000) { c.at = Date.now(); ask(); }
     return c.v;
@@ -962,7 +962,7 @@ module.exports = function peersModule(app, ctx) {
       const ev = b ? await peerHandoffs(p, b) : ((hfCache.get(p.id) || {}).list || []);
       const ai = b ? await peerAi(p, b) : null;
       const ver = b ? await peerVer(p, b) : ((verCache.get(p.id) || {}).v || '');
-      return { id: p.id, m: p.machineId || '', name: p.name, online: !!b || (!p.denied && recentlyOk(p)), canPower: !!p.canPower, wake: !!(p.wake && (p.wake.macs || []).length), lan: p.lan || '', ai, ver, ev };
+      return { id: p.id, m: p.machineId || '', name: p.name, online: !!b || (!p.denied && recentlyOk(p)), canPower: !!p.canPower, wake: !!(p.wake && (p.wake.macs || []).length), lan: p.lan || '', ai, ver, tools: (verCache.get(p.id) || {}).tools || null, ev };
     }));
     const seen = new Set(), events = [];
     for (const h of [].concat(ctx.getHandoffs ? ctx.getHandoffs() : [], ...pcs.map(x => x.ev))) {
@@ -970,7 +970,7 @@ module.exports = function peersModule(app, ctx) {
       if (Date.now() - h.at < 6 * 3600e3 || Date.now() - (h.end || 0) < 6 * 3600e3) events.push(h);
     }
     events.sort((a, b) => a.at - b.at);
-    res.json({ me: { m: config.machineId, name: myName(), lan: powerApi ? await powerApi.lanId().catch(() => '') : '', ai: ctx.aiLogin ? ctx.aiLogin() : null, ver: MY_VER },
+    res.json({ me: { m: config.machineId, name: myName(), lan: powerApi ? await powerApi.lanId().catch(() => '') : '', ai: ctx.aiLogin ? ctx.aiLogin() : null, ver: MY_VER, tools: ctx.tools ? ctx.tools() : null },
       pcs: pcs.map(({ ev, ...x }) => x), events: events.slice(-300), prefs: config.mapPrefs || {} });
   });
   // 지도 설정: ⭐ 메인 PC · 📍 장소 이름 · 🤖 PC 마다 쓸 AI
@@ -1094,6 +1094,7 @@ module.exports = function peersModule(app, ctx) {
      옛 PT 도 그 PC 가 이 PC 에게 「전부」를 줬으면 된다(손님 규칙). 아니면 403 → share. */
   app.post('/api/map/pt-update', async (q, res) => {
     const ids = [].concat((q.body && q.body.ids) || []).map(String).slice(0, 60);
+    if (q.body && q.body.whenIdle) return res.json({ ok: true, queued: true, results: queueIdle(ids), ver: MY_VER });   // 🕊 일 끝나면
     const out = await Promise.all(ids.map(async id => {
       const p = byId(id); if (!p) return { id, ok: false, err: 'no_pc' };
       const b = await baseOf(p).catch(() => null); if (!b) return { id, name: p.name, ok: false, err: 'offline' };
@@ -1106,6 +1107,201 @@ module.exports = function peersModule(app, ctx) {
     res.json({ ok: true, results: out, ver: MY_VER });
   });
   app.post('/api/map/ai-forget', (q, res) => { for (const id of [].concat((q.body && q.body.ids) || [])) forgetAi(String(id)); res.json({ ok: true }); });
+  /* ⏰ 예약 (AI 로그아웃 · 끄기 · 다시 시작 · 잠자기) + 🕊 일 끝나면 PT 업데이트 (2027-01-01 CEO 「ai 로그아웃 및 컴퓨터 종료 예약기능」)
+     이 PC(메인) 가 시각을 재고, 그 시각에 고른 PC 들에게 지금 있는 단추와 같은 요청(/api/ai-logout · /api/power)을 보낸다.
+     → 받는 PC 는 옛 PT 여도 되지만, 이 PC 가 그 시각에 켜져 있어야 한다. 대상 키 = 'self'(이 PC) 또는 연결된 PC id.
+     「일하는 중이면 기다림」: 그 PC 의 세션이 모두 쉬는 중(일·선택 기다림 없음)으로 45초 이어지면 실행. 예약은 최대 60분 기다린 뒤 그래도 실행,
+     업데이트는 12시간 안에 쉬는 순간이 안 오면 안 한다. 둘 다 map-mj.json 에 적어 두어 이 PC 가 다시 켜져도 이어 간다. */
+  const JOB_FILE = dataFile('map-jobs.json');
+  const mj = (() => { try { const j = readJson(JOB_FILE); return j && typeof j === 'object' ? j : {}; } catch (e) { return {}; } })();
+  for (const k of ['sched', 'idle', 'runs']) if (!Array.isArray(mj[k])) mj[k] = [];
+  const saveJobs = () => { try { fs.writeFileSync(JOB_FILE, JSON.stringify(mj, null, 1)); } catch (e) {} };
+  const selfCall = async (method, u, body, ms) => {
+    const r = await fetch('http://127.0.0.1:' + PORT + u, { method, headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(ms || 15000) });
+    return { r: { status: r.status }, j: await r.json().catch(() => null) };
+  };
+  const keyName = k => k === 'self' ? myName() : ((byId(k) || {}).name || k);
+  // 그 PC 에 일하는 세션이 있나 → { busy, ask } · { off } · null(모름)
+  async function busyOf(k) {
+    let list = null;
+    try {
+      if (k === 'self') list = (await selfCall('GET', '/api/sessions', null, 8000)).j;
+      else { const p = byId(k); if (!p) return null; const b = await baseOf(p).catch(() => null); if (!b) return { off: true }; list = await jget(b, '/api/sessions', p.token, 8000); }
+    } catch (e) { return null; }
+    if (!Array.isArray(list)) return null;
+    const live = list.filter(s => s && s.alive !== false && !s.autoClose);
+    return { busy: live.filter(s => s.busy).length, ask: live.filter(s => s.ask).length };
+  }
+  // 그 PC 에 요청 하나 → 'ok' 또는 오류 낱말
+  async function callPc(k, u, body, ms) {
+    try {
+      if (k === 'self') { const { r, j } = await selfCall('POST', u, body, ms); return r.status === 200 && (!j || j.ok !== false) ? 'ok' : (j && j.error) || 'send'; }
+      const p = byId(k); if (!p) return 'no_pc';
+      const b = await baseOf(p).catch(() => null); if (!b) return 'offline';
+      const { r, j } = await jpost(b, u, p.token, body, ms || 15000).catch(() => ({ r: { status: 0 }, j: null }));
+      if (r.status === 403) return 'share';
+      return r.status === 200 && (!j || j.ok !== false) ? 'ok' : (j && j.error) || 'send';
+    } catch (e) { return 'send'; }
+  }
+  const IDLE_HOLD = Number(process.env.PT_IDLE_HOLD_MS) || 45000;
+  // 쉬는 중이 IDLE_HOLD 동안 이어질 때까지 (limit ms 안에) — true = 쉬는 중 · false = 시간 다 됨 · 'off' = 꺼짐
+  async function waitIdle(k, limit, st) {
+    let since = 0;
+    for (const t0 = Date.now(); Date.now() - t0 < limit;) {
+      const b = await busyOf(k);
+      if (b && b.off) return 'off';
+      if (b && !b.busy && !b.ask) { if (!since) since = Date.now(); if (Date.now() - since >= IDLE_HOLD) return true; if (st) st.st = 'idle'; }
+      else { since = 0; if (st) st.st = 'busy'; }
+      await sleep(Math.min(15000, Math.max(2000, IDLE_HOLD / 3)));
+    }
+    return false;
+  }
+
+  // ── 🕊 일 끝나면 업데이트: { id, k, name, at, st:'wait'|'sent'|'fail'|'expired'|'cancel', note, end }
+  let idleBusy = false;
+  async function idleTick() {
+    if (idleBusy) return; idleBusy = true;
+    try {
+      let dirty = false;
+      for (const e of mj.idle) {
+        if (e.st !== 'wait') continue;
+        if (Date.now() - e.at > 12 * 3600e3) { e.st = 'expired'; e.end = Date.now(); dirty = true; continue; }
+        if (e.k === 'self' && mj.idle.some(x => x !== e && x.k !== 'self' && x.st === 'wait' && Date.now() - x.at < 3600e3)) { e.note = 'others'; continue; }   // 메인은 다른 PC 들 먼저 (1시간까지)
+        const b = await busyOf(e.k);
+        if (!b || b.off) { e.since = 0; e.note = b && b.off ? 'off' : 'unk'; continue; }
+        if (b.busy || b.ask) { e.since = 0; e.note = b.ask ? 'ask' : 'busy'; continue; }
+        if (!e.since) { e.since = Date.now(); e.note = 'idle'; continue; }
+        if (Date.now() - e.since < IDLE_HOLD) continue;
+        e.st = 'sending'; saveJobs();
+        const r = await callPc(e.k, '/api/reboot', {}, 10000);
+        e.st = r === 'ok' ? 'sent' : 'fail'; e.err = r === 'ok' ? undefined : r; e.end = Date.now(); dirty = true;
+        if (r === 'ok' && e.k !== 'self') { verCache.delete(e.k); working.delete(e.k); }
+        saveJobs();
+        if (r === 'ok' && e.k === 'self') break;   // 이 PC 가 곧 다시 켜진다
+      }
+      const old = mj.idle.length;
+      mj.idle = mj.idle.filter(e => e.st === 'wait' || e.st === 'sending' || Date.now() - (e.end || e.at) < 24 * 3600e3).slice(-200);
+      if (dirty || old !== mj.idle.length) saveJobs();
+    } finally { idleBusy = false; }
+  }
+  function queueIdle(ids) {
+    const out = [];
+    for (const k of ids) {
+      if (k !== 'self' && !byId(k)) { out.push({ id: k, ok: false, err: 'no_pc' }); continue; }
+      mj.idle = mj.idle.filter(e => !(e.k === k && e.st === 'wait'));
+      mj.idle.push({ id: crypto.randomBytes(4).toString('hex'), k, name: keyName(k), at: Date.now(), st: 'wait' });
+      out.push({ id: k, name: keyName(k), ok: true, queued: true });
+    }
+    saveJobs(); setTimeout(() => idleTick().catch(() => {}), 500);
+    return out;
+  }
+  app.post('/api/map/idle-update/cancel', (q, res) => {
+    const ids = new Set([].concat((q.body && q.body.ids) || []).map(String));
+    for (const e of mj.idle) if (e.st === 'wait' && (!ids.size || ids.has(e.k))) { e.st = 'cancel'; e.end = Date.now(); }
+    saveJobs(); res.json({ ok: true, idle: mj.idle });
+  });
+
+  // ── ⏰ 예약: { id, on, time:'HH:MM', days:[0..6] (비면 한 번 · date), date:'YYYY-MM-DD', keys:[], logout, power:''|'shutdown'|'restart'|'sleep', wait, at, slot }
+  const POWERS = ['', 'shutdown', 'restart', 'sleep'];
+  const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const slotOf = (s, d) => { const [h, m] = s.time.split(':').map(Number); const x = new Date(d); x.setHours(h, m, 0, 0); return x; };
+  function nextRun(s, from) {
+    if (!s.on) return 0;
+    const now = from || new Date();
+    for (let i = 0; i < 8; i++) {
+      const d = new Date(now); d.setDate(d.getDate() + i);
+      const x = slotOf(s, d);
+      if (x.getTime() < now.getTime() - 15 * 60000) continue;
+      if (s.days.length ? s.days.includes(x.getDay()) : ymd(x) === s.date) { if (ymd(x) + ' ' + s.time !== s.slot) return x.getTime(); }
+    }
+    return 0;
+  }
+  const schedView = () => mj.sched.map(s => Object.assign({}, s, { next: nextRun(s), names: s.keys.map(keyName) }));
+  app.get('/api/map/jobs', (q, res) => res.json({ sched: schedView(), runs: mj.runs.slice(-20), idle: mj.idle, now: Date.now(), tz: -new Date().getTimezoneOffset() }));
+  app.post('/api/map/sched', (q, res) => {
+    const b = q.body || {};
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(b.time || ''))) return res.status(400).json({ error: 'time' });
+    const keys = [...new Set([].concat(b.keys || []).map(String).filter(k => k === 'self' || byId(k)))].slice(0, 80);
+    if (!keys.length) return res.status(400).json({ error: 'keys' });
+    const power = POWERS.includes(b.power) ? b.power : '';
+    if (!power && !b.logout) return res.status(400).json({ error: 'what' });
+    const days = [...new Set([].concat(b.days || []).map(Number).filter(n => n >= 0 && n <= 6))].sort();
+    let s = b.id ? mj.sched.find(x => x.id === b.id) : null;
+    if (!s) { s = { id: crypto.randomBytes(4).toString('hex'), at: Date.now() }; mj.sched.push(s); }
+    Object.assign(s, { on: b.on !== false, time: b.time, days, keys, logout: !!b.logout, power, wait: b.wait !== false, slot: s.slot || '' });
+    if (!days.length) {   // 한 번: 오늘 그 시각이 아직이면 오늘, 지났으면 내일
+      const now = new Date(), x = slotOf(s, now); if (x.getTime() <= now.getTime()) x.setDate(x.getDate() + 1); s.date = ymd(x);
+    } else delete s.date;
+    mj.sched = mj.sched.slice(-50); saveJobs();
+    res.json({ ok: true, sched: schedView() });
+  });
+  app.post('/api/map/sched/:id/toggle', (q, res) => {
+    const s = mj.sched.find(x => x.id === q.params.id); if (!s) return res.status(404).json({ error: 'none' });
+    s.on = !!(q.body && q.body.on);
+    if (s.on && !s.days.length) { const now = new Date(), x = slotOf(s, now); if (x.getTime() <= now.getTime()) x.setDate(x.getDate() + 1); s.date = ymd(x); }
+    saveJobs(); res.json({ ok: true, sched: schedView() });
+  });
+  app.delete('/api/map/sched/:id', (q, res) => { mj.sched = mj.sched.filter(x => x.id !== q.params.id); saveJobs(); res.json({ ok: true, sched: schedView() }); });
+  // 지금 바로 한 번 (시험 · 「지금 실행」)
+  app.post('/api/map/sched/:id/run', (q, res) => {
+    const s = mj.sched.find(x => x.id === q.params.id); if (!s) return res.status(404).json({ error: 'none' });
+    const run = startRun(s, 'now'); res.json({ ok: true, run });
+  });
+  app.post('/api/map/runs/:id/cancel', (q, res) => { const r = mj.runs.find(x => x.id === q.params.id); if (r && !r.done) { r.cancel = true; saveJobs(); } res.json({ ok: true }); });
+  function startRun(s, why) {
+    const run = { id: crypto.randomBytes(4).toString('hex'), sid: s.id, at: Date.now(), why, time: s.time, logout: s.logout, power: s.power, wait: s.wait, done: false,
+      steps: s.keys.map(k => ({ k, name: keyName(k), st: 'wait' })) };
+    mj.runs.push(run); mj.runs = mj.runs.slice(-30); saveJobs();
+    const t = L => console.log('  ⏰ 예약 ' + L);
+    t(`${s.time} 실행 — ${run.steps.length}대 · ${[s.logout ? 'AI 로그아웃' : '', s.power].filter(Boolean).join(' → ')}`);
+    (async () => {
+      const one = async st => {
+        try {
+          if (s.wait) {
+            st.st = 'busy';
+            const w = await waitIdle(st.k, Number(process.env.PT_SCHED_WAIT_MS) || 3600e3, st);
+            if (w === 'off') { st.st = 'skip'; st.err = 'offline'; return; }
+            st.waited = w !== true;   // true 가 아니면 60분 다 기다리고 그대로 한다
+          }
+          if (run.cancel) { st.st = 'cancel'; return; }
+          if (s.logout) {
+            st.st = 'logout';
+            const r = await callPc(st.k, '/api/ai-logout', { kinds: ['claude', 'gpt', 'gemini'] }, 25000);
+            if (r !== 'ok') { st.st = 'fail'; st.err = r; if (!s.power || r === 'offline') return; }
+            else { st.out = true; forgetAi(st.k); }
+          }
+          if (s.power) {
+            if (run.cancel) { st.st = 'cancel'; return; }
+            st.st = 'power';
+            const r = await callPc(st.k, '/api/power', { action: s.power }, 15000);
+            if (r !== 'ok') { st.st = 'fail'; st.err = r; return; }
+          }
+          st.st = 'ok';
+        } catch (e) { st.st = 'fail'; st.err = 'send'; }
+        finally { st.end = Date.now(); saveJobs(); }
+      };
+      // 이 PC(메인) 를 끄거나 다시 켜는 건 다른 PC 들을 다 보낸 뒤에
+      await Promise.all(run.steps.filter(x => x.k !== 'self').map(one));
+      const me = run.steps.find(x => x.k === 'self'); if (me) await one(me);
+      run.done = true; run.end = Date.now(); saveJobs();
+      t(`${s.time} 끝 — ✅ ${run.steps.filter(x => x.st === 'ok').length} · ❌ ${run.steps.filter(x => x.st !== 'ok').length}`);
+    })().catch(() => {});
+    return run;
+  }
+  function schedTick() {
+    const now = new Date();
+    for (const s of mj.sched) {
+      if (!s.on) continue;
+      const x = slotOf(s, now), key = ymd(x) + ' ' + s.time;
+      if (s.slot === key || now < x || now - x > 15 * 60000) continue;   // 이 PC 가 꺼져 있다 15분 안에 켜지면 늦게라도
+      if (s.days.length ? !s.days.includes(x.getDay()) : s.date !== ymd(x)) continue;
+      s.slot = key; if (!s.days.length) s.on = false;
+      saveJobs(); startRun(s, 'time');
+    }
+  }
+  // 이 PC 가 다시 켜졌을 때 끝나지 않은 실행은 「끊김」으로
+  for (const r of mj.runs) if (!r.done) { r.done = true; r.end = Date.now(); for (const st of r.steps) if (!/^(ok|fail|skip|cancel)$/.test(st.st)) { st.st = 'fail'; st.err = 'restart'; } }
+  setInterval(() => { try { schedTick(); } catch (e) {} idleTick().catch(() => {}); }, Number(process.env.PT_JOB_TICK_MS) || 20000);
   // ＋ 설치 링크 (join.js): 다른 PC 에게 「그 새 PC 도 이어 줘」
   async function relayJoin(pid, body) {
     const p = byId(pid); if (!p) return { ok: false, error: 'no_pc' };

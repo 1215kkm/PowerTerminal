@@ -239,6 +239,7 @@
   #cmap .cm-bar{grid-row:3;max-height:40vh}
   #cmap .cm-leg{display:none}
   #cmap .cm-top button .tx{display:none}#cmap .cm-top button .ic{margin:0;font-size:15px}
+  #cmap .cm-top{gap:4px;padding:0 8px}#cmap .cm-top button{padding:6px 7px;min-width:32px}#cmap #cmapReset{display:none}   /* 폰: 위 줄이 한 화면에 (배치 되돌리기는 PC 에서) */
 }`;
     document.head.appendChild(st);
   }
@@ -260,7 +261,7 @@
     root.innerHTML = `<div class="cm-top"><b>${E(t.title)}</b>
         <span class="cm-leg"><span><i style="border-color:${COLOR.sent}"></i>${E(t.st.sent)}</span><span><i style="border-color:${COLOR.work}"></i>${E(t.st.work)}</span>
         <span><i style="border-color:${COLOR.done};border-top-style:solid"></i>${E(t.st.done)}</span><span><i style="border-color:${COLOR.fail};border-top-style:solid"></i>${E(t.st.fail)}</span></span>
-        <span class="cm-sp"></span><button id="cmapUpdAll" hidden></button><button id="cmapLgBtn" title="${E(LGT().btnT)}" aria-label="${E(LGT().btn)}"><span class="ic">🔑</span><span class="tx">${E(LGT().btn)}</span></button><button id="cmapJoinBtn" title="${E(JT().btnT)}" aria-label="${E(JT().btn)}"><span class="ic">＋</span><span class="tx">${E(JT().btn)}</span></button><button id="cmapTplBtn" title="${E(t.tplT)}" aria-label="${E(t.tpl)}"><span class="ic">📐</span><span class="tx">${E(t.tpl.replace('📐 ', ''))}</span></button><button id="cmapReset" title="${E(t.resetT)}" aria-label="${E(t.reset)}"><span class="ic">↺</span><span class="tx">${E(t.reset)}</span></button><button id="cmapFit" aria-label="${E(t.fit)}"><span class="ic">⤢</span><span class="tx">${E(t.fit)}</span></button><button class="cm-x" id="cmapClose" title="${E(t.close)}">✕</button></div>
+        <span class="cm-sp"></span><button id="cmapUpdAll" hidden></button><button id="cmapIssBtn" hidden class="warn" title="${E(SCT().issT)}" aria-label="${E(SCT().iss)}"><span class="ic">⚠</span><span class="tx"></span></button><button id="cmapSchBtn" title="${E(SCT().btnT)}" aria-label="${E(SCT().btn)}"><span class="ic">⏰</span><span class="tx">${E(SCT().btn)}</span></button><button id="cmapLgBtn" title="${E(LGT().btnT)}" aria-label="${E(LGT().btn)}"><span class="ic">🔑</span><span class="tx">${E(LGT().btn)}</span></button><button id="cmapJoinBtn" title="${E(JT().btnT)}" aria-label="${E(JT().btn)}"><span class="ic">＋</span><span class="tx">${E(JT().btn)}</span></button><button id="cmapTplBtn" title="${E(t.tplT)}" aria-label="${E(t.tpl)}"><span class="ic">📐</span><span class="tx">${E(t.tpl.replace('📐 ', ''))}</span></button><button id="cmapReset" title="${E(t.resetT)}" aria-label="${E(t.reset)}"><span class="ic">↺</span><span class="tx">${E(t.reset)}</span></button><button id="cmapFit" aria-label="${E(t.fit)}"><span class="ic">⤢</span><span class="tx">${E(t.fit)}</span></button><button class="cm-x" id="cmapClose" title="${E(t.close)}">✕</button></div>
       <div class="cm-stage" id="cmapStage"><div id="cmapLoad" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:14px;pointer-events:none">${E(t.loading)}</div><svg id="cmapSvg"><defs></defs><g id="cmapVp"></g></svg></div>
       <div class="cm-side" id="cmapSide"><div class="cm-rs" id="cmapRs" title="${E(AT().rsT)}"></div>
         <div class="cm-ibw" id="cmapIb"><h3>${E(t.inbox)} <small id="cmapCnt" style="color:#9ca3af;font-weight:400"></small><span class="cm-sp"></span><button class="cm-fs" data-fs="-1" title="${E(AT().fsDn)}">A−</button><button class="cm-fs" data-fs="1" title="${E(AT().fsUp)}">A+</button></h3>
@@ -278,10 +279,12 @@
     }
     root.querySelector('#cmapClose').onclick = close;
     root.querySelector('#cmapFit').onclick = () => { fitted = false; draw(); };
-    root.querySelector('#cmapTplBtn').onclick = () => { jnClose(); lgClose(); tplOpen(); };
+    root.querySelector('#cmapTplBtn').onclick = () => { jnClose(); lgClose(); scClose(); tplOpen(); };
     root.querySelector('#cmapJoinBtn').onclick = () => jnOpen();
     root.querySelector('#cmapLgBtn').onclick = () => lgOpen(null);
-    root.querySelector('#cmapUpdAll').onclick = e => { const l = layout ? layout.M.pcs.filter(p => p.online && behind(p)) : []; if (l.length) ptUpdate(l, UT().everyone, e.currentTarget); };
+    root.querySelector('#cmapSchBtn').onclick = () => scOpen('list');
+    root.querySelector('#cmapIssBtn').onclick = () => scOpen('iss');
+    root.querySelector('#cmapUpdAll').onclick = e => { if (e.currentTarget.dataset.w) return scOpen('list'); const l = layout ? layout.M.pcs.filter(p => p.online && behind(p) && !idleOf(p)) : []; if (l.length) ptUpdate(l, UT().everyone, e.currentTarget); };
     root.querySelector('#cmapReset').onclick = async () => {
       if (!confirm(L().resetQ)) return;
       const r = await api('POST', '/api/map/prefs', { pos: { reset: true } }); if (r && r.prefs) data.prefs = r.prefs;
@@ -298,7 +301,7 @@
     timer = setInterval(refresh, 2500);
   }
   function close() {
-    clearInterval(timer); timer = null; lgClose(); tplClose(); askStop();
+    clearInterval(timer); timer = null; lgClose(); tplClose(); scClose(); askStop();
     document.removeEventListener('keydown', onKey);
     if (root) root.remove(); root = null; layout = null;
   }
@@ -307,6 +310,7 @@
     e.preventDefault();
     if (jn) return jnClose();
     if (lg) return lgClose();
+    if (sc) return scBack();
     if (tpl) return tplBack();   // 📐 창이 열려 있으면 한 단계 뒤로 (맨 처음 창에서만 닫힘)
     close();
   }
@@ -319,7 +323,8 @@
     const ld = root.querySelector('#cmapLoad');
     if (!data) { if (ld && m && m.error) ld.textContent = L().loadFail; return; }
     if (ld) ld.remove();
-    draw(); paintInbox(); paintBar(true);
+    draw(); paintInbox(); paintBar(true); paintJobs();
+    jobsLoad().then(ok => { if (ok && root) { draw(); paintBar(true); paintJobs(); } });
   }
 
   /* ── 📐 배치 템플릿 창 — 목록 › 고치기 / 적용 (✕·Esc 는 한 단계 뒤로) ─────────── */
@@ -389,7 +394,7 @@
   let lg = null;
   const lgUrl = (pc, u) => (pc.self ? '' : '/peer/' + pc.id) + u;
   function lgOpen(keys) {
-    tplClose(); jnClose();
+    tplClose(); jnClose(); scClose();
     const cand = allPcs().filter(p => p.online && (p.self || p.canPower));
     lg = { kind: 'claude', sel: new Set(keys ? keys.filter(k => cand.some(p => p.key === k)) : cand.map(p => p.key)), rows: null };
     lgPaint();
@@ -487,7 +492,7 @@
   }
   function jnClose() { if (jn && jn.poll) clearInterval(jn.poll); jn = null; const d = root && root.querySelector('#cmapTpl'); if (d && d.dataset.jn) d.remove(); }
   function jnOpen() {
-    lgClose(); tplClose();
+    lgClose(); tplClose(); scClose();
     jn = { ai: new Set(['claude']), apps: new Set(['crownyStudent']), relay: new Set(), power: true };
     jnPaint();
   }
@@ -689,8 +694,8 @@
   /* ── 지도 모양 만들기: 장소 › PC › 세션 ─────────────────────────── */
   function model() {
     const me = data.me, prefs = data.prefs || {}, stars = new Set(prefs.stars || []);
-    const pcs = [{ key: me.m, id: '', m: me.m, name: me.name, online: true, self: true, lan: me.lan, canPower: true, wake: false, ai: me.ai, ver: me.ver || '' }]
-      .concat((data.pcs || []).map(p => ({ key: p.m || p.id, id: p.id, m: p.m, name: p.name, online: p.online, lan: p.lan, canPower: p.canPower, wake: p.wake, ai: p.ai, ver: p.ver || '' })));
+    const pcs = [{ key: me.m, id: '', m: me.m, name: me.name, online: true, self: true, lan: me.lan, canPower: true, wake: false, ai: me.ai, ver: me.ver || '', tools: me.tools || null }]
+      .concat((data.pcs || []).map(p => ({ key: p.m || p.id, id: p.id, m: p.m, name: p.name, online: p.online, lan: p.lan, canPower: p.canPower, wake: p.wake, ai: p.ai, ver: p.ver || '', tools: p.tools || null })));
     const byKey = new Map(pcs.map(p => [p.key, p]));
     for (const p of pcs) { p.sess = []; p.hub = p.self || stars.has(p.m); }
     const peerOf = id => (data.pcs || []).find(p => p.id === id);
@@ -700,7 +705,7 @@
       if (!pc) continue;
       const sid = s.peer ? s.id.slice(s.peer.length + 1) : s.id;
       pc.sess.push({ key: pc.m + ':' + sid, id: s.id, sid, title: s.title || sid, agent: s.agent || 'claude', model: s.model || 'default', path: s.path || '',
-        busy: !!s.busy, alive: s.alive !== false && s.peerOnline !== false, ask: !!s.ask, pc });
+        busy: !!s.busy, alive: s.alive !== false && s.peerOnline !== false, ask: !!s.ask, quiet: s.quiet || 0, pc });
     }
     // 기록에만 나오는 세션(이 PC 에 안 준 세션끼리 주고받은 것) — 흐리게 자리만
     for (const h of data.events || []) for (const end of [h.from, h.to]) {
@@ -819,10 +824,16 @@
       const b = box(p), g = el('g', { class: 'pc' + (p.hub ? ' hub' : '') + (p.online ? '' : ' off') + (sel.pc === p.key && !sel.sids.length ? ' sel' : ''), transform: `translate(${b.x},${b.y})` }, gCard);
       el('rect', { width: b.w, height: b.h, rx: 14, class: 'card' }, g);
       el('circle', { cx: 18, cy: 20, r: 6, fill: p.online ? '#22c55e' : '#6b7280' }, g);
-      const nm = el('text', { x: 32, y: 25, style: 'font-weight:700;font-size:14px' }, g); nm.textContent = (p.hub ? '⭐ ' : '') + clip(p.name, 20);
+      const is = issues(p), hasSch = schedsOf(p).some(x => x.on);
+      const nm = el('text', { x: 32, y: 25, style: 'font-weight:700;font-size:14px' }, g); nm.textContent = (p.hub ? '⭐ ' : '') + clip(p.name, is.length || hasSch ? 20 - Math.min(8, is.length * 2 + (hasSch ? 2 : 0)) : 20);
+      if (is.length || hasSch) {   // ⚠ 살펴볼 것 · ⏰ 예약 — 카드 오른쪽 위 아이콘 (말풍선에 글)
+        const bd = el('text', { x: b.w - 12, y: 25, 'text-anchor': 'end', style: 'font-size:14px;font-weight:700' }, g);
+        bd.textContent = (hasSch ? '⏰' : '') + is.map(x => x.ic).join('');
+        el('title', {}, bd).textContent = is.map(x => x.ic + ' ' + x.tx).concat(schedsOf(p).filter(x => x.on).map(x => '⏰ ' + schedTxt(x))).join('\n');
+      }
       const sub = el('text', { x: 32, y: 41, class: 'sub' }, g);
       const ai = ((data.prefs || {}).ai || {})[p.m];
-      sub.textContent = (p.self ? t.thisPc + ' · ' : '') + (p.ver ? (behind(p) ? '⬆ ' : '') + 'v' + p.ver + ' · ' : '') + (p.online ? t.on : ptuGone(p) || t.off) + ' · ' + fmt(t.sessions, { k: p.sess.filter(s => !s.ghost).length }) + (ai ? ' · 🤖 ' + agentLabel(ai.agent) : '');
+      sub.textContent = (p.self ? t.thisPc + ' · ' : '') + (p.ver ? (behind(p) ? '⬆ ' : '') + 'v' + p.ver + ' · ' : '') + (p.online ? (idleOf(p) ? SCT().uWait : t.on) : ptuGone(p) || t.off) + ' · ' + fmt(t.sessions, { k: p.sess.filter(s => !s.ghost).length }) + (ai ? ' · 🤖 ' + agentLabel(ai.agent) : '');
       const head = el('rect', { width: b.w, height: HEAD_H, fill: 'transparent', style: 'cursor:move' }, g);
       el('title', {}, head).textContent = t.dragPc;
       head.addEventListener('pointerdown', e => startItem(e, 'pc:' + p.key, () => selectPc(p.key)));
@@ -912,7 +923,10 @@
     const inn = can.filter(p => p.ai && p.ai.claude + p.ai.gpt + p.ai.gemini > 0);
     h += `<div class="cm-row"><span class="lb">${E(t.aiLogin)}</span><span class="cm-hint">${E(fmt(t.grpAiSum, { n: inn.length, all: can.length }))}</span>
       <button class="pri" data-glogin="1"${can.length ? '' : ' disabled'}>${E(fmt(LGT().grpBtn, { n: can.length }))}</button><button class="warn" data-glogout="1"${inn.length ? '' : ' disabled'}>${E(fmt(t.grpLogout, { n: inn.length }))}</button></div>`;
-    const old = on.filter(behind);
+    const old = on.filter(p => behind(p) && !idleOf(p)), T = SCT(), sIn = jobsData ? jobsData.sched.filter(x => pl.pcs.some(p => x.keys.includes(jkey(p)))) : [];
+    const issP = pl.pcs.filter(p => issues(p).length);
+    if (issP.length) h += `<div class="cm-row"><span class="lb">${E(T.issRow)}</span><span class="cm-hint" style="color:#fdba74;font-size:13px">${issP.map(p => E(p.name + ' ' + issues(p).map(x => x.ic).join(''))).join(' · ')}</span><button data-giss="1">${E(T.iss)}</button></div>`;
+    h += `<div class="cm-row"><span class="lb">${E(T.pcRow)}</span><span class="cm-hint" style="font-size:13px">${E(sIn.length ? sIn.map(x => (x.on ? '' : '(' + T.off + ') ') + schedTxt(x)).join(' · ') : T.pcNone)}</span><button data-gsch="1"${pl.pcs.some(canSched) ? '' : ' disabled'}>${E(T.grpMake)}</button></div>`;
     h += `<div class="cm-row"><span class="lb">${E(UT().ver)}</span><span class="cm-hint">${E(old.length ? fmt(UT().oldN, { n: old.length, v: myVer() }) : fmt(UT().allSame, { v: myVer() }))}</span>${old.length ? `<button class="pri" data-gptu="1">${E(fmt(UT().updAll, { n: old.length }))}</button>` : ''}</div>`;
     if (cant.length) h += `<div class="cm-hint">${E(fmt(t.grpCant, { n: cant.map(p => p.name).join(', ') }))}</div>`;
     if (off.length && wk.length < off.length) h += `<div class="cm-hint">${E(fmt(t.grpNoMac, { n: off.filter(p => !p.wake).map(p => p.name).join(', ') }))}</div>`;
@@ -928,6 +942,8 @@
     const gl = bar.querySelector('[data-glogout]'); if (gl) gl.onclick = () => aiLogout(inn, pl.name, gl, pl);
     const gi = bar.querySelector('[data-glogin]'); if (gi) gi.onclick = () => lgOpen(can.map(p => p.key));
     const gu = bar.querySelector('[data-gptu]'); if (gu) gu.onclick = () => ptUpdate(old, pl.name, gu);
+    const gs = bar.querySelector('[data-gsch]'); if (gs) gs.onclick = () => scOpen('edit', { keys: pl.pcs.filter(canSched).map(p => p.key), direct: true });
+    const gis = bar.querySelector('[data-giss]'); if (gis) gis.onclick = () => scOpen('iss');
     bar.querySelector('[data-gname]').onclick = () => renamePlace(pl);
     const gc = bar.querySelector('[data-gcancel]'); if (gc) gc.onclick = () => groupPower(pl, g.ids, 'cancel', gc);
     if (g && left > 0 && !groupTick) groupTick = setTimeout(() => { groupTick = null; barSig = ''; paintBar(); }, 1000);
@@ -988,8 +1004,8 @@
     const t = L(), M = layout && layout.M;
     const pc = M && sel.pc ? M.byKey.get(sel.pc) : null;
     const ss = sel.sids.map(sessByKey).filter(Boolean);
-    const sig = JSON.stringify([sel, pc && [pc.online, pc.canPower, pc.wake, pc.hub, pc.sess.length, pc.ai, pc.ver], ptuRes && ptuRes.at, ss.map(s => [s.busy, s.alive]), (data && data.prefs) || {}, aiScope,
-      sel.place && M ? (M.places.find(x => x.lan === sel.place) || { pcs: [] }).pcs.map(p => [p.m, p.online, p.canPower, p.wake, p.ai, p.ver]) : 0]);
+    const sig = JSON.stringify([sel, pc && [pc.online, pc.canPower, pc.wake, pc.hub, pc.sess.length, pc.ai, pc.ver, issues(pc).map(x => x.tx)], ptuRes && ptuRes.at, jobsData && [jobsData.sched, (jobsData.idle || []).map(e => [e.k, e.st, e.note])], ss.map(s => [s.busy, s.alive]), (data && data.prefs) || {}, aiScope,
+      sel.place && M ? (M.places.find(x => x.lan === sel.place) || { pcs: [] }).pcs.map(p => [p.m, p.online, p.canPower, p.wake, p.ai, p.ver, issues(p).length]) : 0]);
     if (soft && sig === barSig) return;
     // 쓰던 요청 글은 다시 그려도 남긴다
     const keep = (bar.querySelector('#cmapReq') || {}).value || '';
@@ -1014,10 +1030,18 @@
       h += `<div class="cm-row"><span class="lb">${E(t.aiLogin)}</span><span class="cm-hint" style="color:${a ? (n ? '#e5e7eb' : '#4ade80') : '#9ca3af'}">${E(a ? (n ? aiTxt(a) : t.aiOut) : t.aiOld)}</span>
         ${pc.self || pc.canPower ? `<button class="pri" data-login="1">${E(LGT().pcBtn)}</button>` : ''}${a && n && (pc.self || pc.canPower) ? `<button class="warn" data-logout="1">${E(t.logout)}</button>` : ''}${a && n && !pc.self && !pc.canPower ? `<span class="cm-hint">${E(t.noPower)}</span>` : ''}</div>`;
     }
-    if (pc.online && !pc.self) h += `<div class="cm-row"><span class="lb">${E(UT().ver)}</span><span class="cm-hint" style="color:${behind(pc) ? '#fbbf24' : '#4ade80'}">${E(!pc.ver ? UT().unk : behind(pc) ? fmt(UT().old1, { a: pc.ver, v: myVer() }) : fmt(UT().same, { a: pc.ver }))}</span>${behind(pc) ? `<button class="pri" data-ptu="1">${E(UT().upd)}</button>` : ''}</div>`;
+    {   // ⚠ 상태 · ⏰ 예약 · 🕊 업데이트 대기
+      const T = SCT(), is = issues(pc), sc0 = schedsOf(pc), iw = idleOf(pc);
+      if (pc.online) h += `<div class="cm-row"><span class="lb">${E(T.issRow)}</span><span class="cm-hint" style="color:${is.length ? '#fdba74' : '#4ade80'};font-size:13px">${E(is.length ? is.map(x => x.ic + ' ' + x.tx).join(' · ') : T.issNone)}</span></div>`;
+      if (iw) h += `<div class="cm-row"><span class="lb">${E(UT().ver)}</span><span class="cm-hint" style="color:#fbbf24;font-size:13px">${E(T.uWait + ' — ' + (T.uNote[iw.note] || T.uSt[iw.st] || ''))}</span><button data-ican1="1">${E(T.uCancel)}</button></div>`;
+      if (canSched(pc)) h += `<div class="cm-row"><span class="lb">${E(T.pcRow)}</span><span class="cm-hint" style="font-size:13px">${E(sc0.length ? sc0.map(x => (x.on ? '' : '(' + T.off + ') ') + schedTxt(x)).join(' · ') : T.pcNone)}</span><button data-sch1="1">${E(T.pcMake)}</button></div>`;
+    }
+    if (pc.online && !pc.self && !idleOf(pc)) h += `<div class="cm-row"><span class="lb">${E(UT().ver)}</span><span class="cm-hint" style="color:${behind(pc) ? '#fbbf24' : '#4ade80'}">${E(!pc.ver ? UT().unk : behind(pc) ? fmt(UT().old1, { a: pc.ver, v: myVer() }) : fmt(UT().same, { a: pc.ver }))}</span>${behind(pc) ? `<button class="pri" data-ptu="1">${E(UT().upd)}</button>` : ''}</div>`;
     h += aiRow(pc);
     bar.innerHTML = h;
     const pu = bar.querySelector('[data-ptu]'); if (pu) pu.onclick = () => ptUpdate([pc], pc.name, pu);
+    const s1 = bar.querySelector('[data-sch1]'); if (s1) s1.onclick = () => scOpen('edit', { keys: [pc.key], direct: true });
+    const c1 = bar.querySelector('[data-ican1]'); if (c1) c1.onclick = async () => { c1.disabled = true; const r = await api('POST', '/api/map/idle-update/cancel', { ids: [jkey(pc)] }); if (r && r.idle) jobsData.idle = r.idle; barSig = ''; paintBar(); draw(); };
     const lo = bar.querySelector('[data-logout]'); if (lo) lo.onclick = () => aiLogout([pc], pc.name, lo);
     const li = bar.querySelector('[data-login]'); if (li) li.onclick = () => lgOpen([pc.key]);
     const ta = bar.querySelector('#cmapReq');
@@ -1237,6 +1261,242 @@
     box.querySelectorAll('[data-rs]').forEach(b => b.onclick = () => { const q = cleanReq(turns[+b.dataset.rs].req); if (confirm(t.resendQ + '\n\n' + q.slice(0, 300))) askSend(q); });
     const mo = box.querySelector('#cmapAskMore'); if (mo) mo.onclick = () => { ask.last = Math.min(200, ask.last + 15); ask.listSig = ''; box.dataset.done = ''; askLoad(); };
   }
+  /* ⏰ 예약 · 🕊 일 끝나면 업데이트 · ⚠ 살펴볼 PC (2027-01-01 CEO 「ai 로그아웃 및 컴퓨터 종료 예약기능」 · 「로그인 안 된 컴퓨터, 뭐가 없는 컴퓨터, 진행이 막힌 컴퓨터」)
+     서버: peers.js /api/map/jobs · /api/map/sched · /api/map/pt-update {whenIdle} — 이 PC(메인) 가 시각을 재고 지금 있는 단추와 같은 요청을 보낸다. */
+  const SCS = {
+    ko: { btn: '예약', btnT: 'AI 로그아웃 · 끄기 · 다시 시작을 정한 시각에 — 전체 · 장소 · 한 대씩', title: '⏰ 예약', newB: '＋ 새 예약', edit: '고치기', del: '🗑 지우기', delQ: '이 예약을 지울까요?\n\n{s}', runNow: '▶ 지금 실행', runQ: '지금 바로 실행할까요?\n\n{s}',
+      none: '아직 예약이 없어요. 「＋ 새 예약」 으로 만드세요.', on: '켬', off: '끔', next: '다음: {t}', noNext: '다음 실행 없음', last: '지난 실행', runs: '최근 실행', save: '저장', back: '← 목록', close: '닫기',
+      what: '할 일', when: '시각', rep: '반복', pcs: 'PC', wait: '일하는 중이면 끝날 때까지 기다림 (최대 60분 — 그 뒤엔 그대로 실행)',
+      acts: [['lo-off', '🔒 AI 로그아웃 → 끄기'], ['off', '⏻ 끄기만'], ['lo', '🔒 AI 로그아웃만'], ['restart', '↻ 다시 시작'], ['sleep', '🌙 잠자기']],
+      reps: [['once', '한 번'], ['all', '매일'], ['wk', '평일'], ['we', '주말']], days: ['일', '월', '화', '수', '목', '금', '토'],
+      onceAt: '한 번 · {d}', every: '매일', wkd: '평일', wke: '주말', all: '모두', place: '이 장소 모두', me: '이 PC',
+      cant: '「끄기·로그아웃 허용」 을 안 준 PC 는 고를 수 없어요: {n}', mainOn: '이 PC(메인) 가 그 시각에 켜져 있어야 실행돼요. 꺼진 PC 는 건너뛰어요.', selfOff: '이 PC 도 고르면 다른 PC 를 다 보낸 뒤 마지막에 이 PC 를 꺼요.',
+      loNote: 'AI 로그아웃을 하면 다음에 켤 때 🔑 AI 로그인을 다시 해야 해요. 학생이 쓰는 PC 에 권해요.',
+      err: { time: '시각을 정해 주세요', keys: 'PC 를 하나 이상 골라 주세요', what: '할 일을 골라 주세요' },
+      st: { wait: '차례 기다림', busy: '⏳ 일 끝나길 기다리는 중', idle: '⏳ 쉬는 중 확인', logout: '🔒 로그아웃 중', power: '⏻ 보내는 중', ok: '✅', fail: '❌', skip: '⚫ 꺼져 있어 건너뜀', cancel: '취소함' },
+      errs: { offline: '꺼져 있어요', share: '그 PC 가 허용을 안 했어요', send: '못 보냈어요', no_pc: '연결 목록에 없어요', restart: '이 PC 가 다시 켜져 끊겼어요', windows_only: '윈도우만 돼요', too_fast: '너무 빨라요' },
+      waited: '60분 기다려도 일하는 중이라 그대로 했어요', cancelRun: '남은 것 취소', today: '오늘', tomorrow: '내일', saved: '⏰ 예약을 저장했어요', started: '▶ 실행을 시작했어요',
+      pcRow: '예약', pcNone: '이 PC 가 든 예약 없음', pcMake: '⏰ 이 PC 예약', grpMake: '⏰ 이 장소 예약', grpN: '예약 {n}개',
+      // 🕊 일 끝나면 업데이트
+      uTitle: '⬆ PT 업데이트 — {who}', uHow: '어떻게 올릴까요?', uIdle: '🕊 일 끝나면 업데이트 (추천)', uNow: '⬆ 지금 바로',
+      uIdleD: '그 PC 의 AI 가 모두 쉬는 중이 45초 이어지는 순간에 다시 켜요. 일하는 PC 는 기다려요 (12시간 안에 안 쉬면 안 해요).',
+      uNowD: '지금 바로 다시 켜요. 일하던 AI 는 1~2분 끊겨요.', uAfter: '다시 켜지면 세션이 다시 열려요 — Claude 는 하던 일을 이어서 하고, GPT 는 다시 시켜야 해요. 그 PC 가 이 PC 에게 「전부」를 줬어야 돼요.',
+      uBusy: '일하는 중 {n}', uAsk: '선택 기다림 {n}', uFree: '쉬는 중', uQueued: '🕊 {n}대 — 일이 끝나면 하나씩 업데이트해요', uWait: '🕊 업데이트 대기', uWaitT: '일이 끝나면 업데이트할 PC — 눌러서 보기 · 취소',
+      uNote: { busy: '일하는 중이라 기다려요', ask: '선택 기다림이라 기다려요', off: '꺼져 있어요', idle: '쉬는 중 — 곧 업데이트', unk: '확인 중', others: '다른 PC 먼저' },
+      uSt: { wait: '기다리는 중', sending: '보내는 중', sent: '✅ 업데이트 보냄', fail: '❌ 못 보냄', expired: '⌛ 12시간 안에 안 쉬어 안 함', cancel: '취소함' },
+      uCancel: '취소', uCancelAll: '기다리는 것 모두 취소', uList: '🕊 일 끝나면 업데이트',
+      // ⚠ 살펴볼 PC
+      iss: '살펴볼 PC', issT: '로그인 안 됨 · AI 프로그램 없음 · 선택 기다림 · 멈춘 듯한 PC', issN: '⚠ {n}', issTitle: '⚠ 살펴볼 PC', issNone: '✅ 문제 없음', issRow: '상태',
+      noAi: 'AI 프로그램(Claude · GPT) 없음', noGit: 'git 없음', noLogin: 'AI 로그인 안 됨', ask: '선택 기다림 {n}', stuck: '{m}분째 화면 그대로 {n}', go: '보기' },
+    en: { btn: 'Schedule', btnT: 'AI logout · shut down · restart at a set time — all, by place, or one', title: '⏰ Schedules', newB: '＋ New schedule', edit: 'Edit', del: '🗑 Delete', delQ: 'Delete this schedule?\n\n{s}', runNow: '▶ Run now', runQ: 'Run it right now?\n\n{s}',
+      none: 'No schedules yet. Make one with "＋ New schedule".', on: 'On', off: 'Off', next: 'Next: {t}', noNext: 'No next run', last: 'Last run', runs: 'Recent runs', save: 'Save', back: '← List', close: 'Close',
+      what: 'What', when: 'Time', rep: 'Repeat', pcs: 'PCs', wait: 'If AI is working, wait until it finishes (up to 60 min — then run anyway)',
+      acts: [['lo-off', '🔒 AI logout → shut down'], ['off', '⏻ Shut down only'], ['lo', '🔒 AI logout only'], ['restart', '↻ Restart'], ['sleep', '🌙 Sleep']],
+      reps: [['once', 'Once'], ['all', 'Every day'], ['wk', 'Weekdays'], ['we', 'Weekends']], days: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
+      onceAt: 'Once · {d}', every: 'Every day', wkd: 'Weekdays', wke: 'Weekends', all: 'All', place: 'Whole place', me: 'This PC',
+      cant: 'PCs that have not allowed "shutdown & logout" cannot be chosen: {n}', mainOn: 'This (main) PC must be on at that time. PCs that are off are skipped.', selfOff: 'If this PC is chosen, it goes last, after all the others.',
+      loNote: 'After an AI logout you need 🔑 AI login again next time. Good for PCs students use.',
+      err: { time: 'Set a time', keys: 'Choose at least one PC', what: 'Choose what to do' },
+      st: { wait: 'queued', busy: '⏳ waiting for work to finish', idle: '⏳ checking it stays idle', logout: '🔒 logging out', power: '⏻ sending', ok: '✅', fail: '❌', skip: '⚫ off — skipped', cancel: 'cancelled' },
+      errs: { offline: 'off', share: 'that PC has not allowed it', send: 'could not send', no_pc: 'not linked', restart: 'this PC restarted', windows_only: 'Windows only', too_fast: 'too fast' },
+      waited: 'Still working after 60 min — ran anyway', cancelRun: 'Cancel the rest', today: 'today', tomorrow: 'tomorrow', saved: '⏰ Schedule saved', started: '▶ Started',
+      pcRow: 'Schedule', pcNone: 'No schedule includes this PC', pcMake: '⏰ Schedule this PC', grpMake: '⏰ Schedule this place', grpN: '{n} schedules',
+      uTitle: '⬆ Update PT — {who}', uHow: 'How?', uIdle: '🕊 Update when idle (recommended)', uNow: '⬆ Right now',
+      uIdleD: 'Restarts each PC the moment all its AI has been idle for 45 s. Busy PCs wait (skipped if not idle within 12 h).',
+      uNowD: 'Restarts now. Working AI pauses for 1–2 min.', uAfter: 'Sessions reopen after the restart — Claude carries on, GPT needs asking again. That PC must give this PC "All".',
+      uBusy: 'working {n}', uAsk: 'waiting for a choice {n}', uFree: 'idle', uQueued: '🕊 {n} — each updates when its work is done', uWait: '🕊 Update waiting', uWaitT: 'PCs that update when idle — click to see or cancel',
+      uNote: { busy: 'working — waiting', ask: 'waiting for a choice — waiting', off: 'off', idle: 'idle — updating soon', unk: 'checking', others: 'other PCs first' },
+      uSt: { wait: 'waiting', sending: 'sending', sent: '✅ update sent', fail: '❌ not sent', expired: '⌛ not idle within 12 h', cancel: 'cancelled' },
+      uCancel: 'Cancel', uCancelAll: 'Cancel all waiting', uList: '🕊 Update when idle',
+      iss: 'PCs to check', issT: 'Not logged in · no AI program · waiting for a choice · looks stuck', issN: '⚠ {n}', issTitle: '⚠ PCs to check', issNone: '✅ No problems', issRow: 'Status',
+      noAi: 'No AI program (Claude · GPT)', noGit: 'No git', noLogin: 'Not logged into AI', ask: 'Waiting for a choice {n}', stuck: 'Screen unchanged {m} min {n}', go: 'Show' },
+  };
+  const SCT = () => (L() === KO ? SCS.ko : SCS.en);
+  const jkey = p => p.self ? 'self' : p.id;
+  let jobsData = null, jobsAt = 0;
+  async function jobsLoad(force) {
+    if (!force && Date.now() - jobsAt < 5000) return false;
+    jobsAt = Date.now();
+    const j = await api('GET', '/api/map/jobs', null, 8000);
+    if (j && Array.isArray(j.sched)) { jobsData = j; return true; }
+    return false;
+  }
+  const idleOf = p => jobsData && (jobsData.idle || []).find(e => e.k === jkey(p) && (e.st === 'wait' || e.st === 'sending'));
+  const schedsOf = p => jobsData ? (jobsData.sched || []).filter(s => s.keys.includes(jkey(p))) : [];
+  // ⚠ 살펴볼 것 — 켜진 PC 만. 옛 PT 는 모르는 칸(null)을 건너뛴다
+  const STUCK_MIN = 20;
+  function issues(p) {
+    if (!p.online) return [];
+    const t = SCT(), out = [], tl = p.tools;
+    if (tl && tl.claude === false && tl.codex === false) out.push({ ic: '📦', tx: t.noAi });
+    else if (tl && tl.git === false) out.push({ ic: '📦', tx: t.noGit });
+    if (p.ai && p.ai.claude + p.ai.gpt + p.ai.gemini === 0) out.push({ ic: '🔑', tx: t.noLogin });
+    const live = p.sess.filter(s => !s.ghost && s.alive);
+    const ask = live.filter(s => s.ask).length; if (ask) out.push({ ic: '✋', tx: fmt(t.ask, { n: ask }) });
+    const stuck = live.filter(s => s.busy && (s.quiet || 0) > STUCK_MIN * 60000).length; if (stuck) out.push({ ic: '⏸', tx: fmt(t.stuck, { n: stuck, m: STUCK_MIN }) });
+    return out;
+  }
+  const schedTxt = s => { const t = SCT(), a = t.acts.find(x => x[0] === actOf(s)); return s.time + ' · ' + daysTxt(s) + ' · ' + (a ? a[1] : ''); };
+  const actOf = s => s.logout ? (s.power === 'shutdown' ? 'lo-off' : 'lo') : s.power === 'shutdown' ? 'off' : s.power;
+  function daysTxt(s) {
+    const t = SCT(), d = s.days || [];
+    if (!d.length) { const m = /^(\d+)-(\d+)-(\d+)$/.exec(s.date || ''); return fmt(t.onceAt, { d: m ? (L() === KO ? (+m[2]) + '월 ' + (+m[3]) + '일' : m[2] + '/' + m[3]) : '' }); }
+    const k = d.join(''); if (k === '0123456') return t.every; if (k === '12345') return t.wkd; if (k === '06') return t.wke;
+    return d.map(i => t.days[i]).join('·');
+  }
+  function whenTxt(ts) {
+    if (!ts) return SCT().noNext;
+    const d = new Date(ts), n = new Date(), t = SCT(), hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    const same = (a, b) => a.toDateString() === b.toDateString(), tm = new Date(n); tm.setDate(tm.getDate() + 1);
+    const day = same(d, n) ? t.today : same(d, tm) ? t.tomorrow : (L() === KO ? (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + t.days[d.getDay()] + ')' : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + t.days[d.getDay()]);
+    return day + ' ' + hm;
+  }
+
+  /* ── 창 (#cmapTpl 을 같이 쓴다 · data-sc) — ✕ · Esc 는 한 단계 뒤로 (고치기 → 목록 → 닫힘) */
+  let sc = null;   // { view:'list'|'edit'|'upd'|'iss', f: 고치는 값, up: { list, who } }
+  function scShell(title, body, foot) {
+    let d = root.querySelector('#cmapTpl');
+    if (d && !d.dataset.sc) d.remove(), d = null;
+    if (!d) { d = document.createElement('div'); d.id = 'cmapTpl'; d.dataset.sc = '1'; root.appendChild(d); d.addEventListener('click', e => { if (e.target === d) scBack(); }); }
+    const sc0 = d.querySelector('.db') ? d.querySelector('.db').scrollTop : 0;
+    d.innerHTML = `<div class="dl" style="width:min(760px,100%)"><div class="dh"><b>${E(title)}</b><button class="cm-x" id="cmapScX" title="${E(SCT().close)}">✕</button></div>
+      <div class="db">${body}</div><div class="df">${foot}</div></div>`;
+    d.querySelector('.db').scrollTop = sc0;
+    d.querySelector('#cmapScX').onclick = scBack;
+    return d;
+  }
+  function scClose() { if (sc && sc.poll) clearInterval(sc.poll); sc = null; const d = root && root.querySelector('#cmapTpl'); if (d && d.dataset.sc) d.remove(); }
+  function scBack() { if (!sc) return; if (sc.view === 'edit' && !sc.direct) { sc.view = 'list'; return scPaint(); } scClose(); }
+  async function scOpen(view, opt) {
+    lgClose(); jnClose(); if (tpl) tplClose();
+    if (sc && sc.poll) clearInterval(sc.poll);
+    sc = Object.assign({ view: view || 'list' }, opt || {});
+    sc.poll = setInterval(async () => { if (sc && (sc.view === 'list' || sc.view === 'iss') && await jobsLoad(true)) scPaint(); }, 3000);
+    await jobsLoad(true);
+    if (sc && sc.view === 'list' && !(jobsData && jobsData.sched.length) && !(jobsData && jobsData.idle.some(e => e.st === 'wait'))) { sc.view = 'edit'; sc.direct = true; }
+    if (sc && sc.view === 'edit' && !sc.f) sc.f = newForm(opt && opt.keys);
+    scPaint();
+  }
+  const canSched = p => p.self || p.canPower;
+  function newForm(keys, s) {
+    const cand = allPcs().filter(canSched);
+    if (s) return { id: s.id, act: actOf(s), time: s.time, days: (s.days || []).slice(), once: !(s.days || []).length, sel: new Set(s.keys.filter(k => cand.some(p => jkey(p) === k))), wait: s.wait !== false, on: s.on };
+    return { act: 'lo-off', time: '22:00', days: [0, 1, 2, 3, 4, 5, 6], once: false, sel: new Set((keys || []).map(k => { const p = allPcs().find(x => x.key === k); return p && canSched(p) ? jkey(p) : ''; }).filter(Boolean)), wait: true };
+  }
+  function scPaint() {
+    if (!sc || !root) return;
+    if (sc.view === 'edit') return scPaintEdit();
+    if (sc.view === 'upd') return upPaint();
+    if (sc.view === 'iss') return issPaint();
+    const t = SCT(), J = jobsData || { sched: [], runs: [], idle: [] };
+    const rows = J.sched.slice().sort((a, b) => (b.on - a.on) || ((a.next || 9e15) - (b.next || 9e15))).map(s => {
+      const last = J.runs.filter(r => r.sid === s.id).slice(-1)[0];
+      return `<div class="tl" style="flex-wrap:wrap"><div class="nm"><div style="font-size:15px;font-weight:700">${E(schedTxt(s))}</div>
+        <div class="cm-hint" style="font-size:13px">${E(s.names.length > 5 ? s.names.slice(0, 5).join(', ') + ' +' + (s.names.length - 5) : s.names.join(', '))} · ${E(s.on ? fmt(t.next, { t: whenTxt(s.next) }) : t.off)}${s.wait ? ' · ⏳' : ''}</div>
+        ${last ? `<div class="cm-hint" style="font-size:13px">${E(t.last)}: ${E(whenTxt(last.at))} — ${E(runSum(last))}</div>` : ''}</div>
+        <span class="tg"><button data-son="${E(s.id)}" class="${s.on ? 'on' : ''}">${E(t.on)}</button><button data-soff="${E(s.id)}" class="${s.on ? '' : 'on'}" style="${s.on ? '' : 'background:#374151;border-color:#9ca3af'}">${E(t.off)}</button></span>
+        <button data-srun="${E(s.id)}">${E(t.runNow)}</button><button data-sed="${E(s.id)}">${E(t.edit)}</button><button class="warn" data-sdel="${E(s.id)}">${E(t.del)}</button></div>`;
+    }).join('');
+    const runs = J.runs.slice(-6).reverse().map(r => `<div class="tl" style="flex-direction:column;align-items:stretch;gap:4px"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1">${E(whenTxt(r.at))} · ${E(schedTxt(r))}</b>${!r.done ? `<button data-rcan="${E(r.id)}">${E(t.cancelRun)}</button>` : ''}</div>
+      <div class="cm-hint" style="font-size:13px;line-height:1.7">${r.steps.map(x => E(x.name) + ' ' + E(stepTxt(x))).join(' · ')}</div></div>`).join('');
+    const iw = J.idle.filter(e => e.st === 'wait' || e.st === 'sending'), idone = J.idle.filter(e => !(e.st === 'wait' || e.st === 'sending')).slice(-8).reverse();
+    const idle = iw.length || idone.length ? `<div class="cm-row" style="margin-top:6px"><b style="font-size:15px">${E(t.uList)}</b><span class="cm-sp" style="flex:1"></span>${iw.length ? `<button data-icanall="1">${E(t.uCancelAll)}</button>` : ''}</div>
+      ${iw.map(e => `<div class="tl"><div class="nm"><b>${E(e.name)}</b> <span class="cm-hint" style="font-size:13px">— ${E(t.uSt[e.st] || e.st)}${e.note ? ' · ' + E(t.uNote[e.note] || e.note) : ''} · ${E(whenTxt(e.at))}</span></div><button data-ican="${E(e.k)}">${E(t.uCancel)}</button></div>`).join('')}
+      ${idone.map(e => `<div class="cm-hint" style="font-size:13px">${E(e.name)} — ${E(t.uSt[e.st] || e.st)}${e.err ? ' (' + E(t.errs[e.err] || e.err) + ')' : ''} · ${E(whenTxt(e.end || e.at))}</div>`).join('')}` : '';
+    const d = scShell(t.title, (rows || `<div class="cm-hint" style="font-size:14px">${E(t.none)}</div>`) + (runs ? `<b style="font-size:15px;margin-top:6px">${E(t.runs)}</b>` + runs : '') + idle + `<div class="cm-hint">${E(t.mainOn)}</div>`,
+      `<button id="cmapScC">${E(t.close)}</button><button class="pri" id="cmapScN">${E(t.newB)}</button>`);
+    d.querySelector('#cmapScC').onclick = scClose;
+    d.querySelector('#cmapScN').onclick = () => { sc.f = newForm(null); sc.view = 'edit'; sc.direct = false; scPaint(); };
+    const S = id => J.sched.find(x => x.id === id);
+    d.querySelectorAll('[data-son],[data-soff]').forEach(b => b.onclick = async () => { const id = b.dataset.son || b.dataset.soff; const r = await api('POST', '/api/map/sched/' + id + '/toggle', { on: !!b.dataset.son }); if (r && r.sched) jobsData.sched = r.sched; scPaint(); paintJobs(); });
+    d.querySelectorAll('[data-sed]').forEach(b => b.onclick = () => { sc.f = newForm(null, S(b.dataset.sed)); sc.view = 'edit'; sc.direct = false; scPaint(); });
+    d.querySelectorAll('[data-sdel]').forEach(b => b.onclick = async () => { const s = S(b.dataset.sdel); if (!s || !confirm(fmt(t.delQ, { s: schedTxt(s) }))) return; const r = await api('DELETE', '/api/map/sched/' + s.id); if (r && r.sched) jobsData.sched = r.sched; scPaint(); paintJobs(); });
+    d.querySelectorAll('[data-srun]').forEach(b => b.onclick = async () => { const s = S(b.dataset.srun); if (!s || !confirm(fmt(t.runQ, { s: schedTxt(s) + '\n' + s.names.join(', ') }))) return; b.disabled = true; const r = await api('POST', '/api/map/sched/' + s.id + '/run', {}); flashToast(r && r.ok ? t.started : t.errs.send); await jobsLoad(true); scPaint(); });
+    d.querySelectorAll('[data-rcan]').forEach(b => b.onclick = async () => { b.disabled = true; await api('POST', '/api/map/runs/' + b.dataset.rcan + '/cancel', {}); await jobsLoad(true); scPaint(); });
+    d.querySelectorAll('[data-ican]').forEach(b => b.onclick = async () => { b.disabled = true; const r = await api('POST', '/api/map/idle-update/cancel', { ids: [b.dataset.ican] }); if (r && r.idle) jobsData.idle = r.idle; scPaint(); paintJobs(); });
+    const ia = d.querySelector('[data-icanall]'); if (ia) ia.onclick = async () => { ia.disabled = true; const r = await api('POST', '/api/map/idle-update/cancel', {}); if (r && r.idle) jobsData.idle = r.idle; scPaint(); paintJobs(); };
+  }
+  const stepTxt = x => { const t = SCT(); return (t.st[x.st] || x.st) + (x.err ? ' ' + (t.errs[x.err] || x.err) : '') + (x.waited ? ' (' + t.waited + ')' : ''); };
+  const runSum = r => { const ok = r.steps.filter(x => x.st === 'ok').length, bad = r.steps.filter(x => /^(fail|skip)$/.test(x.st)).length; return '✅ ' + ok + (bad ? ' · ❌ ' + bad : '') + (r.done ? '' : ' · ⏳'); };
+  function scPaintEdit() {
+    const t = SCT(), f = sc.f, all = allPcs(), cand = all.filter(canSched), cant = all.filter(p => !canSched(p));
+    const gm = new Map(); for (const p of cand) { const n = (p.place && p.place.name) || '?'; if (!gm.has(n)) gm.set(n, []); gm.get(n).push(p); }
+    const ck = (on, attr, label) => `<label class="jck"><input type="checkbox" ${attr}${on ? ' checked' : ''}> ${E(label)}</label>`;
+    const repK = f.once ? 'once' : (k => k === '0123456' ? 'all' : k === '12345' ? 'wk' : k === '06' ? 'we' : '')(f.days.join(''));
+    const selfOn = f.sel.has('self') && /off|restart|sleep/.test(f.act) && f.act !== 'lo';
+    const body = `<div class="cm-row"><span class="lb">${E(t.what)}</span><span class="tg" style="flex-wrap:wrap">${t.acts.map(([k, n]) => `<button data-act="${k}" class="${f.act === k ? 'on' : ''}">${E(n)}</button>`).join('')}</span></div>
+      ${/lo/.test(f.act) ? `<div class="cm-hint" style="padding-left:90px">${E(t.loNote)}</div>` : ''}
+      <div class="cm-row"><span class="lb">${E(t.when)}</span><input type="time" id="cmapScTime" value="${E(f.time)}" style="font-size:16px;padding:8px 10px;border-radius:8px;border:1px solid #374151;background:#111827;color:#f3f4f6;width:auto"></div>
+      <div class="cm-row"><span class="lb">${E(t.rep)}</span><span class="tg">${t.reps.map(([k, n]) => `<button data-rep="${k}" class="${repK === k ? 'on' : ''}">${E(n)}</button>`).join('')}</span>
+        ${f.once ? '' : `<span class="tg">${t.days.map((n, i) => `<button data-day="${i}" class="${f.days.includes(i) ? 'on' : ''}" style="min-width:40px">${E(n)}</button>`).join('')}</span>`}</div>
+      <div class="cm-row"><span class="lb">${E(t.pcs)}</span>${ck(cand.length && cand.every(p => f.sel.has(jkey(p))), 'data-sca="1"', t.all)}</div>
+      ${[...gm.entries()].map(([n, l]) => `<div class="jgrp"><div class="cm-row">${ck(l.every(p => f.sel.has(jkey(p))), `data-scg="${E(n)}"`, '📍 ' + n + ' — ' + t.place)}</div>
+        <div class="cm-row" style="padding-left:18px">${l.map(p => ck(f.sel.has(jkey(p)), `data-scp="${E(jkey(p))}"`, p.name + (p.self ? ' ★ ' + t.me : '') + (p.online ? '' : ' ⚫'))).join('')}</div></div>`).join('')}
+      ${cant.length ? `<div class="cm-hint">${E(fmt(t.cant, { n: cant.map(p => p.name).join(', ') }))}</div>` : ''}
+      <label class="jck"><input type="checkbox" id="cmapScWait"${f.wait ? ' checked' : ''}> ${E(t.wait)}</label>
+      <div class="cm-hint">${E(t.mainOn)}${selfOn ? ' ' + E(t.selfOff) : ''}</div><div class="cm-hint" id="cmapScErr" style="color:#f87171"></div>`;
+    const d = scShell(t.title, body, `<button id="cmapScB">${E(sc.direct ? t.close : t.back)}</button><button class="pri" id="cmapScS"${f.sel.size ? '' : ' disabled'}>${E(t.save)} (${f.sel.size})</button>`);
+    const tm = d.querySelector('#cmapScTime'); tm.oninput = () => { f.time = tm.value; };
+    d.querySelector('#cmapScWait').onchange = e => { f.wait = e.target.checked; };
+    d.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { f.act = b.dataset.act; scPaint(); });
+    d.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { const k = b.dataset.rep; f.once = k === 'once'; if (!f.once) f.days = k === 'all' ? [0, 1, 2, 3, 4, 5, 6] : k === 'wk' ? [1, 2, 3, 4, 5] : [0, 6]; scPaint(); });
+    d.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { const i = +b.dataset.day; f.days = f.days.includes(i) ? f.days.filter(x => x !== i) : f.days.concat(i).sort(); if (!f.days.length) f.once = true; scPaint(); });
+    const a = d.querySelector('[data-sca]'); if (a) a.onchange = () => { cand.forEach(p => a.checked ? f.sel.add(jkey(p)) : f.sel.delete(jkey(p))); scPaint(); };
+    d.querySelectorAll('[data-scg]').forEach(i => i.onchange = () => { (gm.get(i.dataset.scg) || []).forEach(p => i.checked ? f.sel.add(jkey(p)) : f.sel.delete(jkey(p))); scPaint(); });
+    d.querySelectorAll('[data-scp]').forEach(i => i.onchange = () => { i.checked ? f.sel.add(i.dataset.scp) : f.sel.delete(i.dataset.scp); scPaint(); });
+    d.querySelector('#cmapScB').onclick = scBack;
+    d.querySelector('#cmapScS').onclick = async e => {
+      const btn = e.currentTarget; btn.disabled = true;
+      const lo = /lo/.test(f.act), power = { 'lo-off': 'shutdown', off: 'shutdown', lo: '', restart: 'restart', sleep: 'sleep' }[f.act];
+      const r = await api('POST', '/api/map/sched', { id: f.id, time: f.time, days: f.once ? [] : f.days, keys: [...f.sel], logout: lo, power, wait: f.wait, on: f.on !== false });
+      if (!r || !r.ok) { btn.disabled = false; d.querySelector('#cmapScErr').textContent = (r && t.err[r.error]) || t.errs.send; return; }
+      jobsData.sched = r.sched; flashToast(t.saved); paintJobs();
+      if (sc.direct) { sc.direct = false; } sc.view = 'list'; sc.f = null; scPaint();
+    };
+  }
+
+  // ⬆ 업데이트 방법 고르기 (🕊 일 끝나면 · ⬆ 지금 바로)
+  function upOpen(list, who) { scOpen('upd', { up: { list, who } }); }
+  function upPaint() {
+    const t = SCT(), { list, who } = sc.up;
+    const rows = list.map(p => { const b = p.sess.filter(s => !s.ghost && s.alive && s.busy).length, a = p.sess.filter(s => !s.ghost && s.alive && s.ask).length;
+      return `<div class="cm-hint" style="font-size:14px;color:#e5e7eb">${E(p.name)} <span style="color:#9ca3af">v${E(p.ver || '?')} → ${E(myVer())}</span> · <span style="color:${b || a ? '#fbbf24' : '#4ade80'}">${E(b ? fmt(t.uBusy, { n: b }) : a ? fmt(t.uAsk, { n: a }) : t.uFree)}</span></div>`; }).join('');
+    const body = `${rows}<b style="font-size:15px;margin-top:6px">${E(t.uHow)}</b>
+      <div class="tl" style="flex-direction:column;align-items:stretch;gap:6px"><b style="font-size:15px">① ${E(t.uIdle)}</b><div class="cm-hint" style="font-size:13px">${E(t.uIdleD)}</div></div>
+      <div class="tl" style="flex-direction:column;align-items:stretch;gap:6px"><b style="font-size:15px">② ${E(t.uNow)}</b><div class="cm-hint" style="font-size:13px">${E(t.uNowD)}</div></div>
+      <div class="cm-hint">${E(t.uAfter)}</div>`;
+    const d = scShell(fmt(t.uTitle, { who }), body, `<button id="cmapUpC">${E(t.close)}</button><button class="warn" id="cmapUpN">${E(t.uNow)}</button><button class="pri" id="cmapUpI">${E(t.uIdle)}</button>`);
+    d.querySelector('#cmapUpC').onclick = scClose;
+    const go = async (whenIdle, btn) => {
+      d.querySelectorAll('.df button').forEach(b => { b.disabled = true; });
+      const r = await api('POST', '/api/map/pt-update', { ids: list.map(p => jkey(p)), whenIdle }, 30000);
+      const rs = (r && r.results) || [], bad = rs.filter(x => !x.ok);
+      if (whenIdle) { flashToast(fmt(t.uQueued, { n: rs.length - bad.length }) + (bad.length ? '\n' + bad.map(x => '❌ ' + (x.name || x.id)).join('\n') : '')); await jobsLoad(true); scClose(); barSig = ''; paintBar(); draw(); return; }
+      ptuRes = { at: Date.now(), rs };
+      const u = UT(); flashToast(fmt(u.done, { ok: rs.length - bad.length, bad: bad.length }) + (bad.length ? '\n' + bad.map(x => '❌ ' + (x.name || x.id) + ' — ' + (u.err[x.err] || x.err)).join('\n') : ''));
+      scClose(); barSig = ''; paintBar(); setTimeout(refresh, 3000);
+    };
+    d.querySelector('#cmapUpN').onclick = e => go(false, e.currentTarget);
+    d.querySelector('#cmapUpI').onclick = e => go(true, e.currentTarget);
+  }
+
+  // ⚠ 살펴볼 PC 목록
+  function issPaint() {
+    const t = SCT(), list = allPcs().map(p => [p, issues(p)]).filter(x => x[1].length);
+    const body = list.length ? list.map(([p, is]) => `<div class="tl"><div class="nm"><b>${E(p.name)}</b> <span class="cm-hint">${E((p.place && p.place.name) || '')}</span>
+        <div style="font-size:14px;color:#fdba74;margin-top:2px">${is.map(x => E(x.ic + ' ' + x.tx)).join(' · ')}</div></div><button data-isgo="${E(p.key)}">${E(t.go)}</button></div>`).join('')
+      : `<div class="cm-hint" style="font-size:14px">${E(t.issNone)}</div>`;
+    const d = scShell(t.issTitle, body, `<button id="cmapIsC">${E(t.close)}</button>`);
+    d.querySelector('#cmapIsC').onclick = scClose;
+    d.querySelectorAll('[data-isgo]').forEach(b => b.onclick = () => { const k = b.dataset.isgo; scClose(); selectPc(k); });
+  }
+  // 위 줄: ⏰ 예약 n · ⚠ n · 🕊 대기
+  function paintJobs() {
+    if (!root) return;
+    const t = SCT(), b = root.querySelector('#cmapSchBtn'), ib = root.querySelector('#cmapIssBtn');
+    if (b) { const n = jobsData ? jobsData.sched.filter(s => s.on).length : 0; b.className = n ? 'on' : ''; b.querySelector('.tx').textContent = t.btn + (n ? ' ' + n : ''); }
+    if (ib && layout) { const n = allPcs().filter(p => issues(p).length).length; ib.hidden = !n; if (n) ib.querySelector('.tx').textContent = fmt(t.issN, { n }).replace('⚠ ', ''); }
+  }
   /* ⬆ 옛 PT 를 메인과 같은 버전으로 (peers.js /api/map/pt-update → 그 PC 의 /api/reboot → start.bat 이 최신을 받아 다시 켬) */
   const US = {
     ko: { ver: 'PT 버전', same: '{a} — 메인과 같아요', old1: '{a} → 메인 {v}', unk: '확인 중…', upd: '⬆ PT 업데이트', updAll: '⬆ 모두 PT 업데이트 ({n})', oldN: '옛 버전 {n}대 (메인 {v})', allSame: '모두 메인과 같아요 ({v})',
@@ -1258,12 +1518,14 @@
   const ptuGone = p => { const r = ptuRes && ptuRes.rs.find(x => x.ok && x.id === p.id); if (!r) return ''; const m = (Date.now() - ptuRes.at) / 60000; return m < 3 ? UT().coming : m < 60 ? UT().gone : ''; };
   function paintUpdAll() {
     const b = root && root.querySelector('#cmapUpdAll'); if (!b || !layout) return;
-    const n = layout.M.pcs.filter(p => p.online && behind(p)).length;
-    b.hidden = !n; if (n) { b.className = 'warn'; b.title = UT().topT; b.innerHTML = `<span class="ic">⬆</span><span class="tx">${E(fmt(UT().top, { n }).replace('⬆ ', ''))}</span>`; }
+    const n = layout.M.pcs.filter(p => p.online && behind(p) && !idleOf(p)).length, w = jobsData ? (jobsData.idle || []).filter(e => e.st === 'wait' || e.st === 'sending').length : 0;
+    b.hidden = !n && !w;
+    if (n) { b.className = 'warn'; b.title = UT().topT; b.dataset.w = ''; b.innerHTML = `<span class="ic">⬆</span><span class="tx">${E(fmt(UT().top, { n }).replace('⬆ ', ''))}</span>`; }
+    else if (w) { b.className = ''; b.title = SCT().uWaitT; b.dataset.w = '1'; b.innerHTML = `<span class="ic">🕊</span><span class="tx">${E(SCT().uWait.replace('🕊 ', '') + ' ' + w)}</span>`; }
   }
   async function ptUpdate(list, who, btn) {
     const t = UT(); if (!list.length) return;
-    if (!confirm(fmt(t.q, { who, v: myVer(), n: list.map(p => p.name + ' (' + (p.ver || '?') + ')').join(', ') }))) return;
+    return upOpen(list, who);   // 🕊 일 끝나면 · ⬆ 지금 바로 고르기 (아래는 옛 길 — 안 씀)
     if (btn) btn.disabled = true;
     const r = await api('POST', '/api/map/pt-update', { ids: list.map(p => p.id) }, 30000);
     if (btn) btn.disabled = false;
