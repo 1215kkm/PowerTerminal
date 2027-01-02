@@ -2926,9 +2926,10 @@ const VERSION = (() => { try { return readJson(path.join(ROOT, 'package.json')).
 /* 🆕 업데이트 안내 — 다른 버전으로 켜지면 「어느 버전에서 올라왔는지」를 적어 둔다. 화면이 public/whatsnew.json 에서
    그 사이 버전들의 설명을 접속한 나라 말로 골라 창으로 보여 준다. 새로 설치한 PC 에는 띄우지 않는다. */
 if (config.ptVersion !== VERSION) {
-  if (!cfgFresh) config.whatsNew = { from: config.ptVersion || '', to: VERSION, at: Date.now() };
+  if (!cfgFresh) config.whatsNew = { from: config.ptVersion || '', to: VERSION, at: Date.now(), quiet: !!config.quietNext || undefined };
   config.ptVersion = VERSION; saveConfig();
 }
+if (config.quietNext) { delete config.quietNext; saveConfig(); }
 
 /* 🩺 이 PC 에 깔린 것 (관제 지도의 「📦 없음」 표시) — 10분마다 뒤에서 다시 본다. null = 아직 모름 */
 let toolCache = null, toolAt = 0;
@@ -5858,6 +5859,7 @@ app.post('/api/reboot', (req, res) => {
   console.log('\n  🔄 재시작 요청 — 최신 버전을 받아 서버를 다시 시작합니다. (세션은 저장됨, 다음 실행 때 복원)');
   killAllDev();
   global.__ptCleanExit = true;               // 🔌 끊김 기록: 스스로 다시 켠 것
+  if (req.ptGuest || (req.body && req.body.quiet)) { config.quietNext = true; saveConfig(); }   // 관제에서 보낸 업데이트: 다시 켜진 뒤 「업데이트 내용」 창을 띄우지 않는다 (2027-01-02 CEO)
   setTimeout(() => process.exit(75), 300);   // 75 = "재시작" 신호 (런처가 감지해 루프)
 });
 

@@ -105,6 +105,7 @@
     if (document.getElementById('cmapCss')) return;
     const st = document.createElement('style'); st.id = 'cmapCss';
     st.textContent = `
+body.cmap-on #grid{visibility:hidden}   /* 관제가 덮는 동안 뒤 터미널 수십 개를 안 그린다 — 크기는 그대로라 터미널 줄 수 안 바뀜 (2027-01-02 「관제 열어 두니 점점 렉」: 브라우저 91% → 33%) */
 #cmap{position:fixed;inset:0;z-index:900;background:#0b1020;color:#e5e7eb;display:grid;grid-template-columns:1fr 400px;grid-template-rows:48px 1fr auto;font-size:13px}
 #cmap .cm-top{grid-column:1/3;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid #1f2937;background:#111827}
 #cmap .cm-top b{font-size:15px;white-space:nowrap}
@@ -223,13 +224,13 @@
 #cmap .place-t:hover{fill:#ddd6fe;text-decoration:underline}
 #cmap .spoke{stroke:#1f2a44;stroke-width:2}
 #cmap .edge{fill:none;stroke-width:2.6}
-#cmap .edge.run{stroke-dasharray:9 7;animation:cmflow 1.1s linear infinite}
-#cmap .edge.work{stroke-dasharray:5 5;animation:cmflow .55s linear infinite}
+#cmap .edge.run{stroke-dasharray:9 7;animation:cmflow 1.1s steps(6) infinite}   /* 흐름 선은 초당 6번만 움직인다 — 60번이면 큰 그림 전체를 계속 다시 칠해 렉 (2027-01-02) */
+#cmap .edge.work{stroke-dasharray:5 5;animation:cmflow .55s steps(3) infinite}
 #cmap .edge.old{opacity:.28}
 #cmap .edge.hi{stroke-width:5;opacity:1}
 #cmap .edge.dim{opacity:.1}
 @keyframes cmflow{to{stroke-dashoffset:-32}}
-#cmap .dot-busy{animation:cmblink 1s ease-in-out infinite}
+body.cmap-on #grid *{animation-play-state:paused!important}
 @keyframes cmblink{50%{opacity:.25}}
 @media (max-width:760px){
   #cmap{grid-template-columns:1fr;grid-template-rows:48px 1fr auto auto}
@@ -269,7 +270,7 @@
         <div class="cm-list" id="cmapList"></div></div>
         <div class="cm-ask" id="cmapAsk" hidden></div></div>
       <div class="cm-bar" id="cmapBar"></div>`;
-    document.body.appendChild(root);
+    document.body.appendChild(root); document.body.classList.add('cmap-on');
     const defs = root.querySelector('defs');
     for (const [k, c] of Object.entries(COLOR)) {
       const m = document.createElementNS(NS, 'marker');
@@ -303,7 +304,7 @@
   function close() {
     clearInterval(timer); timer = null; lgClose(); tplClose(); scClose(); askStop();
     document.removeEventListener('keydown', onKey);
-    if (root) root.remove(); root = null; layout = null;
+    if (root) root.remove(); root = null; layout = null; document.body.classList.remove('cmap-on');
   }
   function onKey(e) {
     if (e.key !== 'Escape' || !root || document.querySelector('dialog[open]')) return;
@@ -315,6 +316,27 @@
     close();
   }
 
+  /* 2.5초마다 그림 전체를 새로 그리면 PC 가 많을 때 브라우저가 쉬지 못했다 (2027-01-02 「관제 열어 두니 점점 렉」)
+     → 보이는 것이 바뀐 때만 다시 그린다. 끌기 · 고르기는 draw() 를 바로 부른다. 30초마다 한 번은 시간 글자(「다시 켜지는 중」 등) 때문에 그린다. */
+  let drawSig = '';
+  function drawIfChanged() {
+    const sig = JSON.stringify([data, sessList.map(x => [x.id, x.title, x.alive, x.peerOnline, x.agent, x.model, !!x.ask, (x.quiet || 0) > 20 * 60000]).sort((p, q) => p[0] < q[0] ? -1 : 1),   // 서버는 PC 가 답한 순서로 준다 — 순서만 바뀐 건 변화 아님
+      jobsData && [jobsData.sched.map(x => [x.id, x.on, x.time, x.keys]), (jobsData.idle || []).map(e => [e.k, e.st])], sel, hi && hi.id, Math.floor(Date.now() / 30000)]);
+    if (sig === drawSig && root.querySelector('#cmapVp').childNodes.length) return paintDots();
+    drawSig = sig; draw();
+  }
+  // 일하는 중 ↔ 쉬는 중은 자주 바뀐다 — 그림은 그대로 두고 점 색 · 말풍선만
+  function paintDots() {
+    const t = L(), by = new Map(sessList.map(x => [x.id, x]));
+    if (layout) for (const p of layout.M.pcs) for (const x of p.sess) { const n = x.id && by.get(x.id); if (n) { x.busy = !!n.busy; x.ask = !!n.ask; } }   // 판 · 고르기 창이 보는 값도 새로
+    root.querySelectorAll('#cmapVp circle[data-sid]').forEach(c => {
+      const s = by.get(c.dataset.sid); if (!s) return;
+      const alive = s.alive !== false && s.peerOnline !== false, col = !alive ? '#4b5563' : s.ask ? '#f472b6' : s.busy ? '#fbbf24' : '#22c55e';
+      if (c.getAttribute('fill') !== col) c.setAttribute('fill', col);
+      const tip = c.parentNode.querySelector('title[data-tip]');
+      if (tip) { const st = s.ask ? t.ask : !alive ? t.dead : s.busy ? t.busy : t.idle; tip.textContent = tip.textContent.replace(/ — [^·]+ · /, ' — ' + st + ' · '); }
+    });
+  }
   async function refresh() {
     const [m, s] = await Promise.all([api('GET', '/api/map', null, 8000), api('GET', '/api/sessions', null, 8000)]);
     if (!root) return;
@@ -323,8 +345,8 @@
     const ld = root.querySelector('#cmapLoad');
     if (!data) { if (ld && m && m.error) ld.textContent = L().loadFail; return; }
     if (ld) ld.remove();
-    draw(); paintInbox(); paintBar(true); paintJobs();
-    jobsLoad().then(ok => { if (ok && root) { draw(); paintBar(true); paintJobs(); } });
+    drawIfChanged(); paintInbox(); paintBar(true); paintJobs();
+    jobsLoad().then(ok => { if (ok && root) { drawIfChanged(); paintBar(true); paintJobs(); } });
   }
 
   /* ── 📐 배치 템플릿 창 — 목록 › 고치기 / 적용 (✕·Esc 는 한 단계 뒤로) ─────────── */
@@ -841,10 +863,10 @@
         const r = el('g', { class: 'row' + (sel.sids.includes(s.key) ? ' sel' : '') + (hi && (hi.from === s.key || hi.to === s.key) ? ' hi' : ''), transform: `translate(0,${HEAD_H + i * ROW_H})`, style: s.ghost ? 'opacity:.45' : 'cursor:pointer' }, g);
         el('rect', { x: 6, y: 1, width: b.w - 12, height: ROW_H - 2, rx: 6 }, r);
         const c = s.ghost ? '#4b5563' : !s.alive ? '#4b5563' : s.ask ? '#f472b6' : s.busy ? '#fbbf24' : '#22c55e';
-        el('circle', { cx: 18, cy: ROW_H / 2, r: 4.5, fill: c, class: s.busy ? 'dot-busy' : '' }, r);
+        el('circle', { cx: 18, cy: ROW_H / 2, r: 4.5, fill: c, 'data-sid': s.ghost ? '' : s.id }, r);   // 일하는 중 = 색만 (깜빡임 없음 — UI 규칙 5 · 렉)
         const tx = el('text', { x: 30, y: ROW_H / 2 + 4 }, r); tx.textContent = clip(s.title, 22);
         if (!s.ghost) { const ag = el('text', { x: b.w - 12, y: ROW_H / 2 + 4, class: 'sub', 'text-anchor': 'end' }, r); ag.textContent = agentIcon(s.agent); }
-        const tip = el('title', {}, r); tip.textContent = s.title + (s.ghost ? '' : ' — ' + (s.ask ? t.ask : !s.alive ? t.dead : s.busy ? t.busy : t.idle) + ' · ' + agentLabel(s.agent) + (s.model && s.model !== 'default' ? ' ' + s.model : ''));
+        const tip = el('title', { 'data-tip': s.ghost ? '' : s.id }, r); tip.textContent = s.title + (s.ghost ? '' : ' — ' + (s.ask ? t.ask : !s.alive ? t.dead : s.busy ? t.busy : t.idle) + ' · ' + agentLabel(s.agent) + (s.model && s.model !== 'default' ? ' ' + s.model : ''));
         if (!s.ghost) r.onclick = e => { e.stopPropagation(); selectSess(s.key, e.ctrlKey || e.metaKey || e.shiftKey); };
       });
       if (p.sess.length > MAX_ROWS) { const mm = el('text', { x: 30, y: HEAD_H + MAX_ROWS * ROW_H + 17, class: 'sub' }, g); mm.textContent = fmt(t.more, { k: p.sess.length - MAX_ROWS }); }

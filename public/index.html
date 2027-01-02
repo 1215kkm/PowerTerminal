@@ -10492,6 +10492,7 @@ function initWhatsNew(inf) {
   }
   const w = inf.whatsNew;
   if (!IS_MAIN || !w || w.to !== inf.version || !(Date.now() - (w.at || 0) < 14 * 864e5)) return;
+  if (w.quiet) return;   // 관제(다른 PC)에서 보낸 업데이트 — 창 없이 PT 화면 그대로, 바뀐 내용은 버전 글자를 누르면 (2027-01-02 CEO)
   let seen = ''; try { seen = localStorage.getItem('pt_wnSeen') || ''; } catch (e) {}
   if (seen === inf.version) return;
   // 이 브라우저가 마지막으로 본 버전이 더 오래됐으면 거기서부터 (중간 업데이트 설명을 놓치지 않게)

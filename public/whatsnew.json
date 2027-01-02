@@ -513,6 +513,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.140", "date": "2027-01-02",
+      "items": {
+        "en": ["🛰 Control map runs much lighter: the terminals behind it are not drawn while it is open, it redraws only when something changes (busy dots just change colour), and the flow lines move in a few steps instead of 60 times a second.","⬆ A PC updated from the control map comes back straight to the PT screen — no \"What's new\" popup (click the version to see it)."],
+        "ko": ["🛰 관제 지도가 훨씬 가벼워졌어요: 열려 있는 동안 뒤 터미널을 그리지 않고, 바뀐 게 있을 때만 다시 그려요(일하는 중 표시는 색만 바뀜). 흐름 선은 초당 60번이 아니라 몇 번만 움직여요.","⬆ 관제에서 업데이트한 PC 는 다시 켜지면 「업데이트 내용」 창 없이 바로 PT 화면이 나와요 (버전 글자를 누르면 볼 수 있어요)."],
+        "ja": ["🛰 管制マップが大幅に軽く: 開いている間は背後のターミナルを描かず、変化があった時だけ再描画(作業中表示は色だけ変更)。流れ線は毎秒 60 回ではなく数回だけ動きます。","⬆ 管制マップから更新した PC は再起動後「更新内容」ウィンドウなしで PT 画面に戻ります(バージョンをクリックで表示)。"],
+        "zh": ["🛰 控制地图轻快多了：打开时不再绘制后面的终端，只有变化时才重绘(工作中标记只改颜色)，流动线每秒只动几次而不是 60 次。","⬆ 从控制地图更新的电脑重启后直接显示 PT 画面，不再弹出“更新内容”窗口(点版本号可查看)。"],
+        "es": ["🛰 El mapa de control va mucho más ligero: no dibuja las terminales de detrás mientras está abierto, solo redibuja cuando algo cambia (los puntos de trabajo solo cambian de color) y las líneas de flujo se mueven unas pocas veces por segundo en vez de 60.","⬆ Un PC actualizado desde el mapa vuelve directamente a la pantalla de PT, sin la ventana de novedades (pulsa la versión para verla)."],
+        "de": ["🛰 Die Leitstandkarte läuft viel leichter: Die Terminals dahinter werden nicht gezeichnet, solange sie offen ist, neu gezeichnet wird nur bei Änderungen (Arbeitspunkte wechseln nur die Farbe), und Flusslinien bewegen sich wenige Male pro Sekunde statt 60-mal.","⬆ Ein über die Karte aktualisierter PC kommt direkt zum PT-Bildschirm zurück — ohne „Neuigkeiten“-Fenster (Version anklicken zum Ansehen)."],
+        "fr": ["🛰 La carte de contrôle est bien plus légère : les terminaux derrière ne sont pas dessinés tant qu’elle est ouverte, elle ne se redessine que si quelque chose change (les points d’activité changent juste de couleur) et les lignes de flux bougent quelques fois par seconde au lieu de 60.","⬆ Un PC mis à jour depuis la carte revient directement à l’écran PT, sans fenêtre « Nouveautés » (cliquez la version pour la voir)."],
+        "pt": ["🛰 O mapa de controle ficou bem mais leve: não desenha os terminais atrás enquanto está aberto, só redesenha quando algo muda (os pontos de trabalho só mudam de cor) e as linhas de fluxo se movem poucas vezes por segundo em vez de 60.","⬆ Um PC atualizado pelo mapa volta direto à tela do PT, sem a janela de novidades (clique na versão para ver)."],
+        "ru": ["🛰 Карта управления стала гораздо легче: пока она открыта, терминалы за ней не рисуются, перерисовка только при изменениях (точки работы просто меняют цвет), а линии потока двигаются несколько раз в секунду вместо 60.","⬆ ПК, обновлённый с карты, возвращается сразу к экрану PT без окна «Что нового» (нажмите на версию, чтобы посмотреть)."],
+        "hi": ["🛰 कंट्रोल मैप अब बहुत हल्का: खुले रहने पर पीछे के टर्मिनल नहीं बनते, कुछ बदलने पर ही दोबारा बनता है (काम वाले बिंदु सिर्फ़ रंग बदलते हैं), और बहाव रेखाएँ सेकंड में 60 नहीं बल्कि कुछ ही बार चलती हैं।","⬆ कंट्रोल मैप से अपडेट हुआ PC सीधे PT स्क्रीन पर लौटता है — \"क्या नया है\" विंडो नहीं (वर्शन दबाकर देखें)।"]
+      }
+    },
+    {
       "v": "1.90.139", "date": "2027-01-01",
       "items": {
         "en": ["📖 Note mode: the right side shows which AI account this session uses (account number and email) — click another number to switch (Claude carries on the conversation, GPT starts a new one)."],
