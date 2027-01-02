@@ -135,6 +135,21 @@ body.cmap-on #grid{visibility:hidden}   /* 관제가 덮는 동안 뒤 터미널
 #cmap .cm-x{width:34px;height:34px;padding:0;font-size:18px;background:#374151;border:1px solid #6b7280;color:#fff}
 #cmap .cm-stage{position:relative;overflow:hidden;cursor:grab;background:radial-gradient(circle at 50% 50%,#111a33 0,#0b1020 70%)}
 #cmap .cm-stage.drag{cursor:grabbing}
+#cmap .cm-stage{touch-action:none}   /* 폰: 손가락 끌기 · 두 손가락 확대를 브라우저가 가로채지 않게 (2027-01-02 CEO 「모바일에서 지도가 안 움직이고 확대도 안 돼」) */
+#cmap .cm-zm{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px;z-index:3}
+#cmap .cm-zm button{width:42px;height:42px;padding:0;font-size:20px;font-weight:700;border-radius:10px;background:#1f2937cc}
+#cmapTpl .plq{width:100%;font-size:16px!important}
+#cmapTpl .plg{font-size:13px;color:#cbd5e1;margin:6px 2px 0;display:flex;gap:8px;align-items:center}
+#cmapTpl .plr{display:flex;gap:10px;align-items:center;border:1px solid #1f2937;border-radius:12px;padding:10px 12px;background:#0f172a;cursor:pointer;width:100%;text-align:left;font-size:14px;color:#f3f4f6}
+#cmapTpl .plr:hover{border-color:#6366f1;background:#1e1b4b}
+#cmapTpl .plr .dt{width:10px;height:10px;border-radius:50%;flex:0 0 10px}
+#cmapTpl .plr .nm{flex:1;min-width:0}
+#cmapTpl .plr .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cmapTpl .plr .nm small{display:block;color:#9ca3af;font-size:12px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cmapTpl .plr .bd{white-space:nowrap;font-size:13px}
+#cmapTpl .plr.off{opacity:.55}
+#cmapTpl .plr.sel{border-color:#a78bfa}
+#cmapTpl .plf{display:flex;gap:6px;flex-wrap:wrap}
 #cmap svg{width:100%;height:100%;display:block;user-select:none}
 #cmap{grid-template-columns:1fr var(--cmsw,400px)}
 #cmap .cm-side{grid-row:2/4;grid-column:2;border-left:1px solid #1f2937;background:#0f172a;display:flex;flex-direction:column;min-height:0;position:relative}
@@ -245,11 +260,11 @@ body.cmap-on #grid{visibility:hidden}   /* 관제가 덮는 동안 뒤 터미널
 body.cmap-on #grid *{animation-play-state:paused!important}
 @keyframes cmblink{50%{opacity:.25}}
 @media (max-width:760px){
-  #cmap{grid-template-columns:1fr;grid-template-rows:48px 1fr auto auto}
-  #cmap .cm-side{grid-row:4;grid-column:1;max-height:32vh;border-left:0;border-top:1px solid #1f2937}
-  #cmap .cm-side.asking{max-height:50vh;height:50vh}
+  #cmap{grid-template-columns:1fr;grid-template-rows:48px minmax(38vh,1fr) auto auto}   /* 폰: PC 를 골라 아래 판 · 요청 칸이 열려도 지도가 38% 는 남게 (2027-01-02 — 전엔 지도가 36px 로 찌그러짐) */
+  #cmap .cm-side{grid-row:4;grid-column:1;max-height:28vh;border-left:0;border-top:1px solid #1f2937}
+  #cmap .cm-side.asking{max-height:28vh;height:28vh}
   #cmap .cm-rs{display:none}
-  #cmap .cm-bar{grid-row:3;max-height:40vh}
+  #cmap .cm-bar{grid-row:3;max-height:26vh;overflow:auto}
   #cmap .cm-leg{display:none}
   #cmap .cm-top button .tx{display:none}#cmap .cm-top button .ic{margin:0;font-size:15px}
   #cmap .cm-top{gap:4px;padding:0 8px}#cmap .cm-top button{padding:6px 7px;min-width:32px}#cmap #cmapReset,#cmap #cmapTplBtn{display:none}   /* 폰: 위 줄이 한 화면에 (배치 되돌리기 · 템플릿은 PC 에서) */
@@ -274,8 +289,8 @@ body.cmap-on #grid *{animation-play-state:paused!important}
     root.innerHTML = `<div class="cm-top"><b>${E(t.title)}</b>
         <span class="cm-leg"><span><i style="border-color:${COLOR.sent}"></i>${E(t.st.sent)}</span><span><i style="border-color:${COLOR.work}"></i>${E(t.st.work)}</span>
         <span><i style="border-color:${COLOR.done};border-top-style:solid"></i>${E(t.st.done)}</span><span><i style="border-color:${COLOR.fail};border-top-style:solid"></i>${E(t.st.fail)}</span></span>
-        <span class="cm-sp"></span><button id="cmapUpdAll" hidden></button><button id="cmapIssBtn" hidden class="warn" title="${E(SCT().issT)}" aria-label="${E(SCT().iss)}"><span class="ic">⚠</span><span class="tx"></span></button><button id="cmapScrBtn" class="${scrShow ? 'on' : ''}" title="${E(SST().btnT)}" aria-label="${E(SST().btn)}" aria-pressed="${scrShow}"><span class="ic">🖥</span><span class="tx">${E(SST().btn)}</span></button><button id="cmapSchBtn" title="${E(SCT().btnT)}" aria-label="${E(SCT().btn)}"><span class="ic">⏰</span><span class="tx">${E(SCT().btn)}</span></button><button id="cmapLgBtn" title="${E(LGT().btnT)}" aria-label="${E(LGT().btn)}"><span class="ic">🔑</span><span class="tx">${E(LGT().btn)}</span></button><button id="cmapJoinBtn" title="${E(JT().btnT)}" aria-label="${E(JT().btn)}"><span class="ic">＋</span><span class="tx">${E(JT().btn)}</span></button><button id="cmapTplBtn" title="${E(t.tplT)}" aria-label="${E(t.tpl)}"><span class="ic">📐</span><span class="tx">${E(t.tpl.replace('📐 ', ''))}</span></button><button id="cmapReset" title="${E(t.resetT)}" aria-label="${E(t.reset)}"><span class="ic">↺</span><span class="tx">${E(t.reset)}</span></button><button id="cmapFit" aria-label="${E(t.fit)}"><span class="ic">⤢</span><span class="tx">${E(t.fit)}</span></button><button class="cm-x" id="cmapClose" title="${E(t.close)}">✕</button></div>
-      <div class="cm-stage" id="cmapStage"><div id="cmapLoad" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:14px;pointer-events:none">${E(t.loading)}</div><svg id="cmapSvg"><defs></defs><g id="cmapVp"></g></svg></div>
+        <span class="cm-sp"></span><button id="cmapUpdAll" hidden></button><button id="cmapIssBtn" hidden class="warn" title="${E(SCT().issT)}" aria-label="${E(SCT().iss)}"><span class="ic">⚠</span><span class="tx"></span></button><button id="cmapPlBtn" title="${E(PLT().btnT)}" aria-label="${E(PLT().btn)}"><span class="ic">📋</span><span class="tx">${E(PLT().btn)}</span></button><button id="cmapScrBtn" class="${scrShow ? 'on' : ''}" title="${E(SST().btnT)}" aria-label="${E(SST().btn)}" aria-pressed="${scrShow}"><span class="ic">🖥</span><span class="tx">${E(SST().btn)}</span></button><button id="cmapSchBtn" title="${E(SCT().btnT)}" aria-label="${E(SCT().btn)}"><span class="ic">⏰</span><span class="tx">${E(SCT().btn)}</span></button><button id="cmapLgBtn" title="${E(LGT().btnT)}" aria-label="${E(LGT().btn)}"><span class="ic">🔑</span><span class="tx">${E(LGT().btn)}</span></button><button id="cmapJoinBtn" title="${E(JT().btnT)}" aria-label="${E(JT().btn)}"><span class="ic">＋</span><span class="tx">${E(JT().btn)}</span></button><button id="cmapTplBtn" title="${E(t.tplT)}" aria-label="${E(t.tpl)}"><span class="ic">📐</span><span class="tx">${E(t.tpl.replace('📐 ', ''))}</span></button><button id="cmapReset" title="${E(t.resetT)}" aria-label="${E(t.reset)}"><span class="ic">↺</span><span class="tx">${E(t.reset)}</span></button><button id="cmapFit" aria-label="${E(t.fit)}"><span class="ic">⤢</span><span class="tx">${E(t.fit)}</span></button><button class="cm-x" id="cmapClose" title="${E(t.close)}">✕</button></div>
+      <div class="cm-stage" id="cmapStage"><div id="cmapLoad" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:14px;pointer-events:none">${E(t.loading)}</div><svg id="cmapSvg"><defs></defs><g id="cmapVp"></g></svg><div class="cm-zm"><button data-zm="1" title="${E(PLT().zin)}" aria-label="${E(PLT().zin)}">＋</button><button data-zm="-1" title="${E(PLT().zout)}" aria-label="${E(PLT().zout)}">－</button></div></div>
       <div class="cm-side" id="cmapSide"><div class="cm-rs" id="cmapRs" title="${E(AT().rsT)}"></div>
         <div class="cm-ibw" id="cmapIb"><h3>${E(t.inbox)} <small id="cmapCnt" style="color:#9ca3af;font-weight:400"></small><span class="cm-sp"></span><button class="cm-fs" data-fs="-1" title="${E(AT().fsDn)}">A−</button><button class="cm-fs" data-fs="1" title="${E(AT().fsUp)}">A+</button></h3>
         <div class="cm-tabs"><button data-ib="active">${E(t.active)}</button><button data-ib="all">${E(t.all)}</button></div>
@@ -292,7 +307,9 @@ body.cmap-on #grid *{animation-play-state:paused!important}
     }
     root.querySelector('#cmapClose').onclick = close;
     root.querySelector('#cmapFit').onclick = () => { fitted = false; draw(); };
-    root.querySelector('#cmapTplBtn').onclick = () => { jnClose(); lgClose(); scClose(); tplOpen(); };
+    root.querySelector('#cmapTplBtn').onclick = () => { jnClose(); lgClose(); scClose(); plClose(); tplOpen(); };
+    root.querySelector('#cmapPlBtn').onclick = () => pl ? plClose() : plOpen();
+    root.querySelectorAll('[data-zm]').forEach(b => { b.addEventListener('pointerdown', e => e.stopPropagation()); b.onclick = () => { const r = root.querySelector('#cmapStage').getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, b.dataset.zm > 0 ? 1.25 : 1 / 1.25); }; });
     root.querySelector('#cmapJoinBtn').onclick = () => jnOpen();
     root.querySelector('#cmapLgBtn').onclick = () => lgOpen(null);
     root.querySelector('#cmapSchBtn').onclick = () => scOpen('list');
@@ -313,14 +330,15 @@ body.cmap-on #grid *{animation-play-state:paused!important}
     sideInit();
     document.addEventListener('keydown', onKey);
     bindPanZoom();
-    fitted = false; sel = { pc: null, sids: [] }; hi = null; openEv = null;
+    const sv = viewLoad(); if (sv) { view = sv; fitted = true; } else fitted = false;   // 보던 자리 · 크기 그대로 다시 열기 (2027-01-02 CEO)
+    sel = { pc: null, sids: [] }; hi = null; openEv = null;
     paintBar();
     refresh();
     timer = setInterval(refresh, 2500);
     scrTimer = setInterval(scrTick, SCR_EVERY); setTimeout(scrTick, 1500);
   }
   function close() {
-    clearInterval(timer); timer = null; clearInterval(scrTimer); scrTimer = null; scrBigClose(); lgClose(); tplClose(); scClose(); askStop();
+    clearInterval(timer); timer = null; clearInterval(scrTimer); scrTimer = null; scrBigClose(); plClose(); lgClose(); tplClose(); scClose(); askStop();
     document.removeEventListener('keydown', onKey);
     if (root) root.remove(); root = null; layout = null; document.body.classList.remove('cmap-on');
   }
@@ -328,6 +346,7 @@ body.cmap-on #grid *{animation-play-state:paused!important}
     if (e.key !== 'Escape' || !root || document.querySelector('dialog[open]')) return;
     e.preventDefault();
     if (scrBigOn) return scrBigClose();
+    if (pl) return plClose();
     if (jn) return jnClose();
     if (lg) return lgClose();
     if (sc) return scBack();
@@ -364,7 +383,7 @@ body.cmap-on #grid *{animation-play-state:paused!important}
     const ld = root.querySelector('#cmapLoad');
     if (!data) { if (ld && m && m.error) ld.textContent = L().loadFail; return; }
     if (ld) ld.remove();
-    drawIfChanged(); paintInbox(); paintBar(true); paintJobs();
+    drawIfChanged(); paintInbox(); paintBar(true); paintJobs(); if (pl) plPaint();
     jobsLoad().then(ok => { if (ok && root) { drawIfChanged(); paintBar(true); paintJobs(); } });
     if (scrShow && layout && layout.M.pcs.some(p => scrOn(p) && !scrCache.has(p.key))) scrTick();   // 🖥 아직 그림 없는 카드(처음 · 새로 켜진 PC)는 바로 (나머지는 8초마다)
   }
@@ -436,6 +455,7 @@ body.cmap-on #grid *{animation-play-state:paused!important}
   let lg = null;
   const lgUrl = (pc, u) => (pc.self ? '' : '/peer/' + pc.id) + u;
   function lgOpen(keys) {
+    plClose();
     tplClose(); jnClose(); scClose();
     const cand = allPcs().filter(p => p.online && (p.self || p.canPower));
     lg = { kind: 'claude', sel: new Set(keys ? keys.filter(k => cand.some(p => p.key === k)) : cand.map(p => p.key)), rows: null };
@@ -534,7 +554,7 @@ body.cmap-on #grid *{animation-play-state:paused!important}
   }
   function jnClose() { if (jn && jn.poll) clearInterval(jn.poll); jn = null; const d = root && root.querySelector('#cmapTpl'); if (d && d.dataset.jn) d.remove(); }
   function jnOpen() {
-    lgClose(); tplClose(); scClose();
+    lgClose(); tplClose(); scClose(); plClose();
     jn = { ai: new Set(['claude']), apps: new Set(['crownyStudent']), relay: new Set(), power: true };
     jnPaint();
   }
@@ -810,8 +830,11 @@ body.cmap-on #grid *{animation-play-state:paused!important}
   const localOff = {};
   let itemDrag = null, dragRaf = 0;
   function offOf(k) { return localOff[k] || (((data && data.prefs) || {}).pos || {})[k] || { dx: 0, dy: 0 }; }
-  function startItem(e, k, onClick) {
+  let tapPend = null;   // 손가락으로 누른 것 — 안 움직이고 떼면 고르기 (움직이면 판 끌기)
+  const ptrs = new Map();   // 화면에 닿은 손가락들 (두 개 = 확대 · 축소)
+  function startItem(e, k, onClick, selected) {
     if (e.button !== 0) return;
+    if (e.pointerType === 'touch' && (!selected || ptrs.size > 1)) { tapPend = onClick; return; }   // 폰: 손가락으로 끌면 지도가 움직이고, 눌러서 고른 것만 끌어 옮긴다 (2027-01-02 CEO)
     e.stopPropagation(); e.preventDefault();
     const b = offOf(k);
     itemDrag = { k, x: e.clientX, y: e.clientY, base: { dx: b.dx, dy: b.dy }, moved: false, onClick };
@@ -825,6 +848,11 @@ body.cmap-on #grid *{animation-play-state:paused!important}
     itemDrag.moved = true; root && root.querySelector('#cmapStage').classList.add('drag');
     localOff[itemDrag.k] = { dx: Math.round(itemDrag.base.dx + dx / view.k), dy: Math.round(itemDrag.base.dy + dy / view.k) };
     if (!dragRaf) dragRaf = requestAnimationFrame(() => { dragRaf = 0; draw(); });
+  }
+  function cancelItem() {   // 고른 카드를 끌다가 손가락이 하나 더 닿으면 = 확대 · 축소 (카드는 제자리로)
+    if (!itemDrag) return;
+    window.removeEventListener('pointermove', itemMove); window.removeEventListener('pointerup', itemUp);
+    delete localOff[itemDrag.k]; itemDrag = null; if (root) root.querySelector('#cmapStage').classList.remove('drag'); draw();
   }
   async function itemUp() {
     window.removeEventListener('pointermove', itemMove);
@@ -917,10 +945,10 @@ body.cmap-on #grid *{animation-play-state:paused!important}
       const x0 = Math.min(...bs.map(b => b.x)) - 26, y0 = Math.min(...bs.map(b => b.y)) - 40, x1 = Math.max(...bs.map(b => b.x + b.w)) + 26, y1 = Math.max(...bs.map(b => b.y + b.h)) + 22;
       const pr = el('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, rx: 22, class: 'place' + (sel.place === pl.lan ? ' sel' : '') }, gPlace);
       el('title', {}, pr).textContent = t.dragPlace;
-      pr.addEventListener('pointerdown', e => startItem(e, 'place:' + pl.lan, () => selectPlace(pl.lan)));
+      pr.addEventListener('pointerdown', e => startItem(e, 'place:' + pl.lan, () => selectPlace(pl.lan), sel.place === pl.lan));
       const tt = el('text', { x: x0 + 16, y: y0 + 24, class: 'place-t' }, gPlace); tt.textContent = '📍 ' + pl.name;
       el('title', {}, tt).textContent = t.dragPlaceT;
-      tt.addEventListener('pointerdown', e => startItem(e, 'place:' + pl.lan, () => selectPlace(pl.lan)));
+      tt.addEventListener('pointerdown', e => startItem(e, 'place:' + pl.lan, () => selectPlace(pl.lan), sel.place === pl.lan));
     }
     // 메인에서 퍼지는 바큇살
     const hubs = M.pcs.filter(p => p.hub);
@@ -943,13 +971,19 @@ body.cmap-on #grid *{animation-play-state:paused!important}
       sub.textContent = (p.self ? t.thisPc + ' · ' : '') + (p.ver ? (behind(p) ? '⬆ ' : '') + 'v' + p.ver + ' · ' : '') + (p.online ? (idleOf(p) ? SCT().uWait : t.on) : ptuGone(p) || t.off) + ' · ' + fmt(t.sessions, { k: p.sess.filter(s => !s.ghost).length }) + (ai ? ' · 🤖 ' + agentLabel(ai.agent) : '');
       const head = el('rect', { width: b.w, height: HEAD_H, fill: 'transparent', style: 'cursor:move' }, g);
       el('title', {}, head).textContent = t.dragPc;
-      head.addEventListener('pointerdown', e => startItem(e, 'pc:' + p.key, () => selectPc(p.key)));
+      head.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') startItem(e, 'pc:' + p.key, () => selectPc(p.key)); });
+      g.addEventListener('pointerdown', e => {   // 폰: 카드 아무 데나 — 고른 카드면 끌어 옮기기, 아니면 떼는 순간 고르기 (세션 줄 · 화면 그림은 따로)
+        if (e.pointerType !== 'touch') return;
+        const onRow = e.target.closest && e.target.closest('.row, image.scr');
+        if (onRow) { if (sel.pc === p.key && !sel.sids.length) startItem(e, 'pc:' + p.key, null, true); return; }
+        startItem(e, 'pc:' + p.key, () => selectPc(p.key), sel.pc === p.key && !sel.sids.length);
+      });
       if (scrOn(p)) {   // 🖥 지금 그 PC 화면 — 그림은 scrTick 이 따로 채운다 (다시 그려도 마지막 그림 그대로)
         el('rect', { x: 6, y: HEAD_H, width: SCR_W, height: SCR_H, rx: 6, class: 'scr-bg' }, g);
         const st = el('text', { x: 6 + SCR_W / 2, y: HEAD_H + SCR_H / 2 + 4, 'text-anchor': 'middle', class: 'scr-t', 'data-scrt': p.key }, g);
         const im = el('image', { x: 6, y: HEAD_H, width: SCR_W, height: SCR_H, preserveAspectRatio: 'xMidYMid meet', class: 'scr', 'data-scr': p.key }, g);
         el('title', {}, im).textContent = SST().bigT;
-        im.addEventListener('pointerdown', e => e.stopPropagation());
+        im.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') e.stopPropagation(); });
         im.onclick = e => { e.stopPropagation(); const c = scrCache.get(p.key); if (c && c.img) scrBig(p); else selectPc(p.key); };
         scrApply(p.key, im, st);
       }
@@ -1002,27 +1036,131 @@ body.cmap-on #grid *{animation-play-state:paused!important}
     view.y = st.height / 2 - ((Math.max(...ys) + Math.min(...ys)) / 2) * view.k;
     fitted = true;
   }
-  const applyView = () => { const vp = root && root.querySelector('#cmapVp'); if (vp) vp.setAttribute('transform', `translate(${view.x},${view.y}) scale(${view.k})`); };
+  const applyView = () => { const vp = root && root.querySelector('#cmapVp'); if (vp) vp.setAttribute('transform', `translate(${view.x},${view.y}) scale(${view.k})`); if (fitted) viewSave(); };
+  /* 보던 자리 · 크기를 이 브라우저에 적어 두고 다시 열 때 그대로 (2027-01-02 CEO 「설정하는 모습이 다시 열어도 유지」) — ⤢ 전체 보기로 언제든 처음처럼 */
+  let viewT = 0;
+  function viewSave() { clearTimeout(viewT); viewT = setTimeout(() => { try { localStorage.setItem('pt_cmapView', JSON.stringify({ x: Math.round(view.x), y: Math.round(view.y), k: +view.k.toFixed(3) })); } catch (e) {} }, 300); }
+  function viewLoad() { try { const v = JSON.parse(localStorage.getItem('pt_cmapView') || 'null'); return v && isFinite(v.x) && isFinite(v.y) && v.k > 0.1 && v.k < 3 ? v : null; } catch (e) { return null; } }
+  const ZMIN = 0.15, ZMAX = 2.5;
+  function zoomAt(mx, my, f) {
+    const k2 = Math.min(ZMAX, Math.max(ZMIN, view.k * f));
+    view.x = mx - (mx - view.x) * (k2 / view.k); view.y = my - (my - view.y) * (k2 / view.k); view.k = k2; applyView();
+  }
   function bindPanZoom() {
     const st = root.querySelector('#cmapStage');
+    const rel = e => { const r = st.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    // 휠 = 지도 움직이기 (위아래 · Shift 는 옆으로), Ctrl + 휠 · 노트북 두 손가락 벌리기 = 확대 · 축소 (2027-01-02 CEO 「휠로 이동」)
     st.addEventListener('wheel', e => {
       e.preventDefault();
-      const r = st.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, k2 = Math.min(2.5, Math.max(0.2, view.k * (e.deltaY < 0 ? 1.12 : 1 / 1.12)));
-      view.x = mx - (mx - view.x) * (k2 / view.k); view.y = my - (my - view.y) * (k2 / view.k); view.k = k2; applyView();
+      const u = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? st.clientHeight : 1, q = rel(e);
+      if (e.ctrlKey || e.metaKey) return zoomAt(q.x, q.y, Math.min(1.25, Math.max(0.8, Math.exp(-e.deltaY * u * 0.002))));
+      let dx = e.deltaX * u, dy = e.deltaY * u; if (e.shiftKey && !dx) { dx = dy; dy = 0; }
+      view.x -= dx; view.y -= dy; fitted = true; applyView();
     }, { passive: false });
+    let pinch = null;
+    const two = () => { const [a, b] = [...ptrs.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+    // 손가락 수는 카드보다 먼저(capture) 센다 — 두 번째 손가락이 닿으면 어디를 눌렀든 확대 · 축소
     st.addEventListener('pointerdown', e => {
-      if (e.button !== 0 || itemDrag || (e.target.closest && e.target.closest('.pc, .edge, .place-t, .place'))) return;   // 카드·선을 누른 건 고르기 (판 끌기 아님)
-      drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false };
-      st.setPointerCapture(e.pointerId);
+      if (e.pointerType !== 'touch') return;
+      ptrs.set(e.pointerId, rel(e));
+      if (ptrs.size === 2) { cancelItem(); const c = two(); pinch = { d: c.d, x: c.x, y: c.y, k: view.k, vx: view.x, vy: view.y }; drag = null; tapPend = null; st.classList.remove('drag'); }
+      if (ptrs.size >= 2) e.stopPropagation();
+    }, true);
+    st.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'touch' || !ptrs.has(e.pointerId)) return;
+      ptrs.set(e.pointerId, rel(e));
+      if (!pinch || ptrs.size < 2) return;
+      e.stopPropagation();
+      const c = two(), k2 = Math.min(ZMAX, Math.max(ZMIN, pinch.k * c.d / pinch.d));
+      view.x = c.x - (pinch.x - pinch.vx) * (k2 / pinch.k); view.y = c.y - (pinch.y - pinch.vy) * (k2 / pinch.k); view.k = k2; fitted = true; applyView();
+    }, true);
+    const tUp = e => {
+      if (e.pointerType !== 'touch') return;
+      ptrs.delete(e.pointerId);
+      if (!pinch) return;
+      e.stopPropagation();
+      if (ptrs.size < 2) { pinch = null; const r = [...ptrs.entries()][0], b = st.getBoundingClientRect(); drag = r ? { id: r[0], x: r[1].x + b.left, y: r[1].y + b.top, vx: view.x, vy: view.y, moved: true } : null; }   // 남은 손가락으로 이어서 끌기
+    };
+    st.addEventListener('pointerup', tUp, true); st.addEventListener('pointercancel', tUp, true);
+    st.addEventListener('pointerdown', e => {
+      if (pinch) return;
+      const onItem = !!(e.target.closest && e.target.closest('.pc, .edge, .place-t, .place'));
+      if (e.button !== 0 || itemDrag || (onItem && e.pointerType !== 'touch')) return;   // 마우스로 카드 · 선을 누른 건 고르기 (판 끌기 아님)
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false, onItem };
     });
     st.addEventListener('pointermove', e => {
-      if (!drag) return;
+      if (!drag || e.pointerId !== drag.id) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; st.classList.add('drag'); }
-      if (drag.moved) { view.x = drag.vx + dx; view.y = drag.vy + dy; applyView(); }
+      if (!drag.moved && Math.abs(dx) + Math.abs(dy) > (e.pointerType === 'touch' ? 8 : 4)) { drag.moved = true; tapPend = null; st.classList.add('drag'); try { st.setPointerCapture(e.pointerId); } catch (x) {} }
+      if (drag.moved) { view.x = drag.vx + dx; view.y = drag.vy + dy; fitted = true; applyView(); }
     });
-    const up = () => { if (drag && !drag.moved) { sel = { pc: null, sids: [] }; hi = null; draw(); paintBar(); paintInbox(); } drag = null; st.classList.remove('drag'); };
-    st.addEventListener('pointerup', up); st.addEventListener('pointercancel', () => { drag = null; st.classList.remove('drag'); });
+    const up = e => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const d = drag, tp = tapPend; drag = null; tapPend = null; st.classList.remove('drag');
+      if (d.moved || e.type === 'pointercancel') return;
+      if (tp) tp();
+      else if (!d.onItem) { sel = { pc: null, sids: [] }; hi = null; draw(); paintBar(); paintInbox(); }
+    };
+    st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+  }
+  function centerOn(key) {
+    const st = root && root.querySelector('#cmapStage'), q = layout && layout.pos.get(key); if (!st || !q) return;
+    const r = st.getBoundingClientRect(); if (view.k < 0.7) view.k = 0.8;
+    view.x = r.width / 2 - q.x * view.k; view.y = r.height / 2 - q.y * view.k; fitted = true; applyView();
+  }
+
+  /* ── 📋 PC 목록 (2027-01-02 CEO 「컴퓨터 목록을 볼 수 있는 버튼 — 하나하나 다 찾아봐야 해서 쉽지 않아」)
+     장소별로 켜짐 · 꺼짐 · 버전 · 일하는 세션을 한 줄씩. 누르면 창이 닫히고 그 PC 가 지도 가운데에 골라진 채로 온다. */
+  const PLT = () => (typeof LANG !== 'undefined' && LANG === 'ko') ? {
+    btn: '목록', btnT: '컴퓨터 목록 — 누르면 지도에서 그 PC 로', title: '📋 컴퓨터 목록', q: '이름으로 찾기', all: '전체', on: '켜진 것', off: '꺼진 것', work: '일하는 중', ask: '물어봄',
+    sum: '{n}대 중 {on}대 켜짐', none: '맞는 컴퓨터가 없어요', me: '이 PC', onT: '켜짐', offT: '꺼짐', sess: '세션 {n}', busyN: '⚙ {n}', askN: '❓ {n}', close: '닫기', zin: '크게', zout: '작게'
+  } : {
+    btn: 'List', btnT: 'Computer list — pick one to jump to it on the map', title: '📋 Computers', q: 'Find by name', all: 'All', on: 'On', off: 'Off', work: 'Working', ask: 'Asking',
+    sum: '{on} of {n} on', none: 'No matching computer', me: 'This PC', onT: 'on', offT: 'off', sess: '{n} sessions', busyN: '⚙ {n}', askN: '❓ {n}', close: 'Close', zin: 'Zoom in', zout: 'Zoom out'
+  };
+  let pl = null;   // { q, f: 'all'|'on'|'off'|'work'|'ask' }
+  function plClose() { pl = null; const d = root && root.querySelector('#cmapTpl'); if (d && d.dataset.pl) d.remove(); const b = root && root.querySelector('#cmapPlBtn'); if (b) b.classList.remove('on'); }
+  function plOpen() {
+    jnClose(); lgClose(); scClose(); if (tpl) tplClose();
+    pl = { q: '', f: 'all' }; plPaint();
+    const i = root.querySelector('#cmapPlQ'); if (i && matchMedia('(pointer:fine)').matches) i.focus();
+  }
+  function plPaint() {
+    if (!pl || !root) return;
+    const t = PLT();
+    let d = root.querySelector('#cmapTpl');
+    if (d && !d.dataset.pl) d.remove(), d = null;
+    if (!d) {
+      d = document.createElement('div'); d.id = 'cmapTpl'; d.dataset.pl = '1'; root.appendChild(d);
+      d.addEventListener('click', e => { if (e.target === d) plClose(); });
+      d.innerHTML = `<div class="dl" style="width:min(640px,100%)"><div class="dh"><b>${E(t.title)}</b><button class="cm-x" id="cmapPlX" title="${E(t.close)}">✕</button></div>
+        <div class="db" style="gap:8px"><input class="plq" id="cmapPlQ" type="search" placeholder="${E(t.q)}" autocomplete="off"><div class="plf" id="cmapPlF"></div><div id="cmapPlB" style="display:flex;flex-direction:column;gap:6px"></div></div>
+        <div class="df"><span class="cm-hint" id="cmapPlS"></span><button id="cmapPlC">${E(t.close)}</button></div></div>`;
+      d.querySelector('#cmapPlX').onclick = plClose; d.querySelector('#cmapPlC').onclick = plClose;
+      d.querySelector('#cmapPlQ').oninput = e => { pl.q = e.target.value; plPaint(); };
+      root.querySelector('#cmapPlBtn').classList.add('on');
+    }
+    const pcs = allPcs();
+    const nb = p => p.sess.filter(s => !s.ghost && s.busy).length, na = p => p.sess.filter(s => !s.ghost && s.ask).length;
+    const fl = { all: () => true, on: p => p.online, off: p => !p.online, work: p => nb(p) > 0, ask: p => na(p) > 0 };
+    const cnt = k => pcs.filter(fl[k]).length;
+    d.querySelector('#cmapPlF').innerHTML = ['all', 'on', 'off', 'work', 'ask'].map(k => `<button data-plf="${k}" class="${pl.f === k ? 'on' : ''}">${E(t[k])} ${cnt(k)}</button>`).join('');
+    d.querySelectorAll('[data-plf]').forEach(b => b.onclick = () => { pl.f = b.dataset.plf; plPaint(); });
+    const q = pl.q.trim().toLowerCase();
+    const list = pcs.filter(fl[pl.f]).filter(p => !q || String(p.name).toLowerCase().includes(q));
+    const groups = new Map(); for (const p of list) { const k = p.place ? p.place.name : ''; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(p); }
+    const cmp = (a, b) => (b.self - a.self) || (b.online - a.online) || String(a.name).localeCompare(String(b.name), undefined, { numeric: true });
+    const sc0 = d.querySelector('.db').scrollTop;
+    d.querySelector('#cmapPlB').innerHTML = list.length ? [...groups].map(([g, ps]) => `<div class="plg"><b>📍 ${E(g)}</b><span class="cm-hint">${ps.filter(p => p.online).length}/${ps.length}</span></div>` + ps.sort(cmp).map(p => {
+      const b = nb(p), a = na(p), is = issues(p);
+      const sub = [p.self ? t.me : '', p.online ? t.onT : t.offT, p.ver ? (behind(p) ? '⬆ ' : '') + 'v' + p.ver : '', fmt(t.sess, { n: p.sess.filter(s => !s.ghost).length })].filter(Boolean).join(' · ');
+      return `<button class="plr${p.online ? '' : ' off'}${sel.pc === p.key ? ' sel' : ''}" data-plk="${E(p.key)}"><span class="dt" style="background:${p.online ? '#22c55e' : '#6b7280'}"></span>
+        <span class="nm"><b>${p.hub ? '⭐ ' : ''}${E(p.name)}</b><small>${E(sub)}</small></span>
+        <span class="bd">${a ? `<span style="color:#f472b6">${E(fmt(t.askN, { n: a }))}</span> ` : ''}${b ? `<span style="color:#fbbf24">${E(fmt(t.busyN, { n: b }))}</span> ` : ''}${E(is.map(x => x.ic).join(''))}</span></button>`;
+    }).join('')).join('') : `<div class="cm-hint" style="padding:20px;text-align:center;font-size:14px">${E(t.none)}</div>`;
+    d.querySelector('.db').scrollTop = sc0;
+    d.querySelectorAll('[data-plk]').forEach(b => b.onclick = () => { const k = b.dataset.plk; plClose(); selectPc(k); centerOn(k); });
+    d.querySelector('#cmapPlS').textContent = fmt(t.sum, { n: pcs.length, on: cnt('on') });
   }
 
   /* ── 고르기 ─────────────────────────────────────────────── */
@@ -1484,7 +1622,7 @@ body.cmap-on #grid *{animation-play-state:paused!important}
   function scClose() { if (sc && sc.poll) clearInterval(sc.poll); sc = null; const d = root && root.querySelector('#cmapTpl'); if (d && d.dataset.sc) d.remove(); }
   function scBack() { if (!sc) return; if (sc.view === 'edit' && !sc.direct) { sc.view = 'list'; return scPaint(); } scClose(); }
   async function scOpen(view, opt) {
-    lgClose(); jnClose(); if (tpl) tplClose();
+    plClose(); lgClose(); jnClose(); if (tpl) tplClose();
     if (sc && sc.poll) clearInterval(sc.poll);
     sc = Object.assign({ view: view || 'list' }, opt || {});
     sc.poll = setInterval(async () => { if (sc && (sc.view === 'list' || sc.view === 'iss') && await jobsLoad(true)) scPaint(); }, 3000);
