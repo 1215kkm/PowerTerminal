@@ -513,6 +513,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.145", "date": "2027-01-02",
+      "items": {
+        "en": ["📱 Control map on phones: fixed one-finger dragging that also zoomed. One finger only moves the map, two fingers zoom around the point between them."],
+        "ko": ["📱 폰 관제 지도: 한 손가락으로 움직일 때 확대 · 축소가 섞이던 것을 고쳤어요. 한 손가락은 이동만, 두 손가락은 손가락 사이를 중심으로 확대 · 축소."],
+        "ja": ["📱 スマホのコントロールマップ: 1本指の移動で拡大縮小が混ざる問題を修正。1本指は移動だけ、2本指は指の間を中心に拡大縮小。"],
+        "zh": ["📱 手机控制地图：修复单指拖动时同时缩放的问题。单指只移动，双指以两指中间为中心缩放。"],
+        "es": ["📱 Mapa de control en el móvil: corregido el arrastre con un dedo que también hacía zoom. Un dedo solo mueve; dos dedos hacen zoom en el punto entre ellos."],
+        "de": ["📱 Kontrollkarte am Handy: Ziehen mit einem Finger zoomt nicht mehr mit. Ein Finger verschiebt nur, zwei Finger zoomen um den Punkt dazwischen."],
+        "fr": ["📱 Carte de contrôle sur mobile : le glissement à un doigt ne zoome plus. Un doigt déplace seulement, deux doigts zooment autour du point entre eux."],
+        "pt": ["📱 Mapa de controle no celular: corrigido o arraste com um dedo que também dava zoom. Um dedo só move; dois dedos dão zoom no ponto entre eles."],
+        "ru": ["📱 Карта управления на телефоне: перетаскивание одним пальцем больше не меняет масштаб. Один палец только двигает, два масштабируют вокруг точки между ними."],
+        "hi": ["📱 फ़ोन पर कंट्रोल मैप: एक उँगली से खिसकाने पर ज़ूम भी होने की समस्या ठीक की। एक उँगली सिर्फ़ खिसकाती है, दो उँगलियाँ बीच के बिंदु पर ज़ूम करती हैं।"]
+      }
+    },
+    {
       "v": "1.90.144", "date": "2027-01-02",
       "items": {
         "en": ["🔑 Control map shows which AI account number each PC is signed in with, which ones sessions are using, and which are not signed in — in the AI login window, the 📋 List (with a “Not logged in” filter) and the panel of a selected PC (with the account email). Other PCs need 1.90.144 for the details."],

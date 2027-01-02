@@ -383,6 +383,7 @@ body.cmap-on #grid *{animation-play-state:paused!important}
     const ld = root.querySelector('#cmapLoad');
     if (!data) { if (ld && m && m.error) ld.textContent = L().loadFail; return; }
     if (ld) ld.remove();
+    if (touchAt && Date.now() - touchAt < 3000) return;   // 손가락으로 움직이는 중 — 끝나고 그린다
     drawIfChanged(); paintInbox(); paintBar(true); paintJobs(); if (pl) plPaint();
     jobsLoad().then(ok => { if (ok && root) { drawIfChanged(); paintBar(true); paintJobs(); } });
     if (scrShow && layout && layout.M.pcs.some(p => scrOn(p) && !scrCache.has(p.key))) scrTick();   // 🖥 아직 그림 없는 카드(처음 · 새로 켜진 PC)는 바로 (나머지는 8초마다)
@@ -830,11 +831,9 @@ body.cmap-on #grid *{animation-play-state:paused!important}
   const localOff = {};
   let itemDrag = null, dragRaf = 0;
   function offOf(k) { return localOff[k] || (((data && data.prefs) || {}).pos || {})[k] || { dx: 0, dy: 0 }; }
-  let tapPend = null;   // 손가락으로 누른 것 — 안 움직이고 떼면 고르기 (움직이면 판 끌기)
-  const ptrs = new Map();   // 화면에 닿은 손가락들 (두 개 = 확대 · 축소)
-  function startItem(e, k, onClick, selected) {
-    if (e.button !== 0) return;
-    if (e.pointerType === 'touch' && (!selected || ptrs.size > 1)) { tapPend = onClick; return; }   // 폰: 손가락으로 끌면 지도가 움직이고, 눌러서 고른 것만 끌어 옮긴다 (2027-01-02 CEO)
+  let touchAt = 0;   // 손가락이 지도에 닿아 있는 동안 마지막으로 움직인 때 (0 = 안 닿음)
+  function startItem(e, k, onClick) {   // 마우스 전용 — 손가락은 bindTouch
+    if (e.button !== 0 || e.pointerType === 'touch') return;
     e.stopPropagation(); e.preventDefault();
     const b = offOf(k);
     itemDrag = { k, x: e.clientX, y: e.clientY, base: { dx: b.dx, dy: b.dy }, moved: false, onClick };
@@ -945,10 +944,11 @@ body.cmap-on #grid *{animation-play-state:paused!important}
       const x0 = Math.min(...bs.map(b => b.x)) - 26, y0 = Math.min(...bs.map(b => b.y)) - 40, x1 = Math.max(...bs.map(b => b.x + b.w)) + 26, y1 = Math.max(...bs.map(b => b.y + b.h)) + 22;
       const pr = el('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, rx: 22, class: 'place' + (sel.place === pl.lan ? ' sel' : '') }, gPlace);
       el('title', {}, pr).textContent = t.dragPlace;
-      pr.addEventListener('pointerdown', e => startItem(e, 'place:' + pl.lan, () => selectPlace(pl.lan), sel.place === pl.lan));
+      pr.addEventListener('pointerdown', e => startItem(e, 'place:' + pl.lan, () => selectPlace(pl.lan)));
       const tt = el('text', { x: x0 + 16, y: y0 + 24, class: 'place-t' }, gPlace); tt.textContent = '📍 ' + pl.name;
       el('title', {}, tt).textContent = t.dragPlaceT;
-      tt.addEventListener('pointerdown', e => startItem(e, 'place:' + pl.lan, () => selectPlace(pl.lan), sel.place === pl.lan));
+      tt.addEventListener('pointerdown', e => startItem(e, 'place:' + pl.lan, () => selectPlace(pl.lan)));
+      pr.dataset.mk = tt.dataset.mk = 'place:' + pl.lan;
     }
     // 메인에서 퍼지는 바큇살
     const hubs = M.pcs.filter(p => p.hub);
@@ -971,19 +971,14 @@ body.cmap-on #grid *{animation-play-state:paused!important}
       sub.textContent = (p.self ? t.thisPc + ' · ' : '') + (p.ver ? (behind(p) ? '⬆ ' : '') + 'v' + p.ver + ' · ' : '') + (p.online ? (idleOf(p) ? SCT().uWait : t.on) : ptuGone(p) || t.off) + ' · ' + fmt(t.sessions, { k: p.sess.filter(s => !s.ghost).length }) + (ai ? ' · 🤖 ' + agentLabel(ai.agent) : '');
       const head = el('rect', { width: b.w, height: HEAD_H, fill: 'transparent', style: 'cursor:move' }, g);
       el('title', {}, head).textContent = t.dragPc;
-      head.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') startItem(e, 'pc:' + p.key, () => selectPc(p.key)); });
-      g.addEventListener('pointerdown', e => {   // 폰: 카드 아무 데나 — 고른 카드면 끌어 옮기기, 아니면 떼는 순간 고르기 (세션 줄 · 화면 그림은 따로)
-        if (e.pointerType !== 'touch') return;
-        const onRow = e.target.closest && e.target.closest('.row, image.scr');
-        if (onRow) { if (sel.pc === p.key && !sel.sids.length) startItem(e, 'pc:' + p.key, null, true); return; }
-        startItem(e, 'pc:' + p.key, () => selectPc(p.key), sel.pc === p.key && !sel.sids.length);
-      });
+      head.addEventListener('pointerdown', e => startItem(e, 'pc:' + p.key, () => selectPc(p.key)));
+      g.dataset.mk = 'pc:' + p.key;
       if (scrOn(p)) {   // 🖥 지금 그 PC 화면 — 그림은 scrTick 이 따로 채운다 (다시 그려도 마지막 그림 그대로)
         el('rect', { x: 6, y: HEAD_H, width: SCR_W, height: SCR_H, rx: 6, class: 'scr-bg' }, g);
         const st = el('text', { x: 6 + SCR_W / 2, y: HEAD_H + SCR_H / 2 + 4, 'text-anchor': 'middle', class: 'scr-t', 'data-scrt': p.key }, g);
         const im = el('image', { x: 6, y: HEAD_H, width: SCR_W, height: SCR_H, preserveAspectRatio: 'xMidYMid meet', class: 'scr', 'data-scr': p.key }, g);
         el('title', {}, im).textContent = SST().bigT;
-        im.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') e.stopPropagation(); });
+        im.addEventListener('pointerdown', e => e.stopPropagation());
         im.onclick = e => { e.stopPropagation(); const c = scrCache.get(p.key); if (c && c.img) scrBig(p); else selectPc(p.key); };
         scrApply(p.key, im, st);
       }
@@ -1057,51 +1052,88 @@ body.cmap-on #grid *{animation-play-state:paused!important}
       let dx = e.deltaX * u, dy = e.deltaY * u; if (e.shiftKey && !dx) { dx = dy; dy = 0; }
       view.x -= dx; view.y -= dy; fitted = true; applyView();
     }, { passive: false });
-    let pinch = null;
-    const two = () => { const [a, b] = [...ptrs.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
-    // 손가락 수는 카드보다 먼저(capture) 센다 — 두 번째 손가락이 닿으면 어디를 눌렀든 확대 · 축소
     st.addEventListener('pointerdown', e => {
-      if (e.pointerType !== 'touch') return;
-      ptrs.set(e.pointerId, rel(e));
-      if (ptrs.size === 2) { cancelItem(); const c = two(); pinch = { d: c.d, x: c.x, y: c.y, k: view.k, vx: view.x, vy: view.y }; drag = null; tapPend = null; st.classList.remove('drag'); }
-      if (ptrs.size >= 2) e.stopPropagation();
-    }, true);
-    st.addEventListener('pointermove', e => {
-      if (e.pointerType !== 'touch' || !ptrs.has(e.pointerId)) return;
-      ptrs.set(e.pointerId, rel(e));
-      if (!pinch || ptrs.size < 2) return;
-      e.stopPropagation();
-      const c = two(), k2 = Math.min(ZMAX, Math.max(ZMIN, pinch.k * c.d / pinch.d));
-      view.x = c.x - (pinch.x - pinch.vx) * (k2 / pinch.k); view.y = c.y - (pinch.y - pinch.vy) * (k2 / pinch.k); view.k = k2; fitted = true; applyView();
-    }, true);
-    const tUp = e => {
-      if (e.pointerType !== 'touch') return;
-      ptrs.delete(e.pointerId);
-      if (!pinch) return;
-      e.stopPropagation();
-      if (ptrs.size < 2) { pinch = null; const r = [...ptrs.entries()][0], b = st.getBoundingClientRect(); drag = r ? { id: r[0], x: r[1].x + b.left, y: r[1].y + b.top, vx: view.x, vy: view.y, moved: true } : null; }   // 남은 손가락으로 이어서 끌기
-    };
-    st.addEventListener('pointerup', tUp, true); st.addEventListener('pointercancel', tUp, true);
-    st.addEventListener('pointerdown', e => {
-      if (pinch) return;
-      const onItem = !!(e.target.closest && e.target.closest('.pc, .edge, .place-t, .place'));
-      if (e.button !== 0 || itemDrag || (onItem && e.pointerType !== 'touch')) return;   // 마우스로 카드 · 선을 누른 건 고르기 (판 끌기 아님)
-      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false, onItem };
+      if (e.pointerType === 'touch' || e.button !== 0 || itemDrag || (e.target.closest && e.target.closest('.pc, .edge, .place-t, .place'))) return;   // 카드 · 선을 누른 건 고르기 (판 끌기 아님)
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false };
+      st.setPointerCapture(e.pointerId);
     });
     st.addEventListener('pointermove', e => {
       if (!drag || e.pointerId !== drag.id) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-      if (!drag.moved && Math.abs(dx) + Math.abs(dy) > (e.pointerType === 'touch' ? 8 : 4)) { drag.moved = true; tapPend = null; st.classList.add('drag'); try { st.setPointerCapture(e.pointerId); } catch (x) {} }
+      if (Math.abs(dx) + Math.abs(dy) > 4) { drag.moved = true; st.classList.add('drag'); }
       if (drag.moved) { view.x = drag.vx + dx; view.y = drag.vy + dy; fitted = true; applyView(); }
     });
     const up = e => {
       if (!drag || e.pointerId !== drag.id) return;
-      const d = drag, tp = tapPend; drag = null; tapPend = null; st.classList.remove('drag');
-      if (d.moved || e.type === 'pointercancel') return;
-      if (tp) tp();
-      else if (!d.onItem) { sel = { pc: null, sids: [] }; hi = null; draw(); paintBar(); paintInbox(); }
+      const d = drag; drag = null; st.classList.remove('drag');
+      if (!d.moved && e.type === 'pointerup') deselect();
     };
     st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
+    bindTouch(st);
+  }
+  function deselect() { sel = { pc: null, sids: [] }; hi = null; draw(); paintBar(); paintInbox(); }
+  /* 👆 폰 손가락 — 한 손가락 = 지도 이동, 두 손가락 = 확대 · 축소, 톡 = 고르기, 고른 것을 끌면 그것만 이동.
+     손가락 수를 따로 세어 두지 않고 매번 브라우저가 주는 「지금 닿은 손가락」(e.touches) 만 믿는다.
+     전에는 누르던 카드가 다시 그려지며 사라지면 뗀 신호를 놓쳐, 다음 한 손가락을 두 손가락으로 세어 이동과 확대가 섞였다 (2027-01-02 CEO).
+     그래서 움직임 · 뗌은 지도가 아니라 처음 누른 그 조각에서 듣는다 — 조각이 지도에서 사라져도 브라우저는 거기로 계속 알려 준다. */
+  function bindTouch(st) {
+    let ids = new Set(), g = null, hit = null, moved = false;
+    const heard = new Set();
+    const fingers = e => { const l = [...e.touches].filter(t => ids.has(t.identifier)); ids = new Set(l.map(t => t.identifier)); return l; };
+    const at = l => { const r = st.getBoundingClientRect(), a = l[0], b = l[1] || a; return { x: (a.clientX + b.clientX) / 2 - r.left, y: (a.clientY + b.clientY) / 2 - r.top, d: Math.max(30, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)) }; };
+    const keyOf = t => { const m = t && t.closest && t.closest('[data-mk]'); return m ? m.dataset.mk : ''; };
+    const isSel = k => k.startsWith('pc:') ? sel.pc === k.slice(3) && !sel.sids.length : !!k && sel.place === k.slice(6);
+    const rebase = l => { g = l.length ? { key: l.slice(0, 2).map(t => t.identifier).join(), two: l.length > 1, c: at(l), cx: l[0].clientX, cy: l[0].clientY, vx: view.x, vy: view.y, k: view.k } : null; };
+    const same = l => g && g.key === l.slice(0, 2).map(t => t.identifier).join();
+    const move = e => {
+      if (e.cancelable) e.preventDefault(); e.stopPropagation();
+      const l = fingers(e); if (!l.length) return; touchAt = Date.now();
+      if (!same(l)) rebase(l);
+      const c = at(l);
+      if (g.two) {
+        const k2 = Math.min(ZMAX, Math.max(ZMIN, g.k * c.d / g.c.d));
+        view.x = c.x - (g.c.x - g.vx) * (k2 / g.k); view.y = c.y - (g.c.y - g.vy) * (k2 / g.k); view.k = k2; fitted = true; return applyView();
+      }
+      if (!moved) {
+        if (Math.hypot(l[0].clientX - g.cx, l[0].clientY - g.cy) < 8) return;
+        moved = true; st.classList.add('drag');
+        const k = keyOf(hit);
+        if (k && isSel(k)) { const b = offOf(k); itemDrag = { k, x: g.cx, y: g.cy, base: { dx: b.dx, dy: b.dy }, moved: false }; }
+      }
+      if (itemDrag) return itemMove(l[0]);
+      view.x = g.vx + c.x - g.c.x; view.y = g.vy + c.y - g.c.y; view.k = g.k; fitted = true; applyView();
+    };
+    const end = e => {
+      if (e.cancelable) e.preventDefault(); e.stopPropagation();
+      const l = fingers(e);
+      if (l.length) { if (!same(l)) rebase(l); return; }   // 남은 손가락으로 이어서
+      for (const t of heard) { t.removeEventListener('touchmove', move); t.removeEventListener('touchend', end); t.removeEventListener('touchcancel', end); } heard.clear();
+      const h = hit, tap = h && !moved && e.type === 'touchend'; g = null; hit = null; touchAt = 0; st.classList.remove('drag');
+      if (itemDrag) return e.type === 'touchend' ? itemUp() : cancelItem();
+      if (tap) doTap(h);
+    };
+    const doTap = h => {
+      const a = document.activeElement; if (a && a !== document.body && root && root.contains(a)) a.blur();
+      for (let x = h; x && x !== st; x = x.parentNode) if (x.onclick) return x.onclick(new MouseEvent('click'));   // 세션 줄 · 화면 그림 · 선
+      const k = keyOf(h); if (!k) return deselect();
+      if (k.startsWith('place:')) return selectPlace(k.slice(6));
+      selectPc(k.slice(3));
+      // 고르면 아래 판이 열려 지도가 낮아진다 — 고른 카드가 판에 가리면 보이는 만큼만 올린다
+      const q = layout && layout.pos.get(k.slice(3)), p = layout && layout.M.byKey.get(k.slice(3)); if (!q || !p) return;
+      const H = st.clientHeight, hh = cardH(p) * view.k / 2, cy = view.y + q.y * view.k;
+      if (cy + hh > H - 8) { view.y -= Math.min(cy + hh - H + 8, Math.max(0, cy - hh - 8)); applyView(); }
+    };
+    st.addEventListener('touchstart', e => {
+      if (e.target.closest && e.target.closest('.cm-zm')) return;
+      if (e.cancelable) e.preventDefault();   // 브라우저의 화면 확대 · 두 번 톡 확대 막기
+      for (const t of e.changedTouches) ids.add(t.identifier);
+      const l = fingers(e); touchAt = Date.now();
+      if (l.length === 1) { cancelItem(); hit = e.target; moved = false; } else { cancelItem(); moved = true; }
+      if (!heard.has(e.target)) { heard.add(e.target); e.target.addEventListener('touchmove', move, { passive: false }); e.target.addEventListener('touchend', end); e.target.addEventListener('touchcancel', end); }
+      rebase(l);
+    }, { passive: false });
+    // 아이폰은 touch-action 밖(위 줄 · 아래 판)에서 벌리면 화면 통째로 확대된다 — 관제에서는 지도만 확대 (크게 본 화면 그림은 예외)
+    root.addEventListener('gesturestart', e => { if (!(e.target.closest && e.target.closest('#cmapScrBig'))) e.preventDefault(); }, { passive: false });
   }
   function centerOn(key) {
     const st = root && root.querySelector('#cmapStage'), q = layout && layout.pos.get(key); if (!st || !q) return;
