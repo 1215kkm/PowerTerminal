@@ -513,6 +513,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.142", "date": "2027-01-02",
+      "items": {
+        "en": ["📚 Note mode on phones: the full-page view shows the session name at the bottom centre — tap it for all sessions, two per row, in tab order. ☰ at the right end of the top tabs opens the same list.","✂ Note mode on phones: Select text (next to 🔍 Search, or top right in full view) — tap a word, drag the handles, 📋 Copy. Same as in the terminal full view.","👤 Account 1 can be removed too: its sign-in is deleted and it stays in the list as not signed in."],
+        "ko": ["📚 폰 노트 모드: 쪽 가득 보기에서 아래 가운데에 세션 이름 — 누르면 세션 목록(한 줄에 두 칸, 탭 순서). 위 탭 줄 맨 오른쪽 ☰ 도 같은 목록.","✂ 폰 노트 모드: 글자 선택(🔍 검색 옆 · 가득 보기에서는 오른쪽 위) — 낱말을 터치하고 양끝 손잡이를 끌어 넓힌 뒤 📋 복사. 터미널 전체창과 같아요.","👤 계정 1 도 지울 수 있어요 — 이 PC 의 로그인만 지우고 목록에는 「로그인 안 됨」으로 남아요."],
+        "ja": ["📚 スマホのノートモード: 全画面表示の下中央にセッション名 — タップでセッション一覧(1行2つ、タブ順)。上のタブ列右端の ☰ も同じ一覧。","✂ スマホのノートモード: 文字選択(🔍 検索の隣・全画面では右上) — 単語をタップ、両端のハンドルで広げて 📋 コピー。","👤 アカウント 1 も削除可能 — この PC のログインだけ消え、一覧には未ログインで残ります。"],
+        "zh": ["📚 手机笔记模式：全屏页面底部中间显示会话名 — 点击打开会话列表(每行两个，按标签顺序)。顶部标签栏最右的 ☰ 打开同一列表。","✂ 手机笔记模式：选择文字(🔍 搜索旁，全屏时在右上) — 点一个词，拖动两端手柄，📋 复制。","👤 账户 1 也可删除 — 只删除本机登录，列表中显示未登录。"],
+        "es": ["📚 Modo notas en el móvil: la vista de página completa muestra el nombre de la sesión abajo en el centro — tócalo para ver todas, dos por fila, en orden de pestañas. ☰ al final de las pestañas abre la misma lista.","✂ Modo notas en el móvil: Seleccionar texto (junto a 🔍 Buscar, o arriba a la derecha) — toca una palabra, arrastra los tiradores, 📋 Copiar.","👤 También se puede quitar la cuenta 1: se borra su inicio de sesión y queda en la lista sin sesión."],
+        "de": ["📚 Notizmodus am Handy: Die Vollbildseite zeigt unten mittig den Sitzungsnamen — antippen für alle Sitzungen, zwei pro Zeile, in Tab-Reihenfolge. ☰ am Ende der Tabs öffnet dieselbe Liste.","✂ Notizmodus am Handy: Text auswählen (neben 🔍 Suchen, im Vollbild oben rechts) — Wort antippen, Griffe ziehen, 📋 Kopieren.","👤 Auch Konto 1 lässt sich entfernen: seine Anmeldung wird gelöscht, es bleibt als nicht angemeldet in der Liste."],
+        "fr": ["📚 Mode notes sur mobile : la vue pleine page affiche le nom de la session en bas au centre — touchez pour toutes les sessions, deux par ligne, dans l’ordre des onglets. ☰ au bout des onglets ouvre la même liste.","✂ Mode notes sur mobile : Sélectionner le texte (à côté de 🔍 Rechercher, ou en haut à droite) — touchez un mot, tirez les poignées, 📋 Copier.","👤 Le compte 1 peut aussi être retiré : sa connexion est supprimée et il reste dans la liste, non connecté."],
+        "pt": ["📚 Modo notas no celular: a página cheia mostra o nome da sessão embaixo no centro — toque para ver todas, duas por linha, na ordem das abas. ☰ no fim das abas abre a mesma lista.","✂ Modo notas no celular: Selecionar texto (ao lado de 🔍 Buscar, ou no alto à direita) — toque numa palavra, arraste as alças, 📋 Copiar.","👤 A conta 1 também pode ser removida: o login é apagado e ela fica na lista como não conectada."],
+        "ru": ["📚 Режим заметок на телефоне: на полноэкранной странице внизу по центру имя сессии — нажмите, чтобы увидеть все, по две в ряд, в порядке вкладок. ☰ в конце вкладок открывает тот же список.","✂ Режим заметок на телефоне: выделение текста (рядом с 🔍 Поиск или вверху справа) — нажмите слово, потяните маркеры, 📋 Копировать.","👤 Аккаунт 1 тоже можно убрать: вход удаляется, а в списке он остаётся как не выполнивший вход."],
+        "hi": ["📚 फ़ोन नोट मोड: पूरे पेज वाले दृश्य में नीचे बीच में सत्र का नाम — दबाएँ तो सारे सत्र, हर पंक्ति में दो, टैब क्रम में। ऊपर टैब के आख़िर में ☰ वही सूची खोलता है।","✂ फ़ोन नोट मोड: टेक्स्ट चुनें (🔍 खोज के पास, पूरे पेज में ऊपर दाएँ) — शब्द दबाएँ, हैंडल खींचें, 📋 कॉपी।","👤 खाता 1 भी हटाया जा सकता है: उसका लॉगिन मिटता है और सूची में बिना लॉगिन के रहता है।"]
+      }
+    },
+    {
       "v": "1.90.141", "date": "2027-01-02",
       "items": {
         "en": ["🖥 Control map shows each PC's screen on its card (every 8 s) — click it to see it large. Only for PCs that allowed shutdown from this PC; toggle with 🖥 Screens.","🤖 Opus 5.6 · Sonnet 5.6 · Haiku 5.5 are in the model list."],

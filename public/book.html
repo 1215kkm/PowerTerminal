@@ -381,6 +381,47 @@
   /* phone: typing a request must not zoom the page (the viewport is locked to 1x; the box itself uses 15px) */
   @media (max-width: 820px), (pointer: coarse) and (max-height: 520px) { .ask textarea, .pager input { font-size: 15px; } html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } }
 
+  /* 📚 세션 고르기 — 폰: 쪽 가득 보기(두 번 터치)일 때 아래 가운데에 지금 세션 이름, 누르면 세션 목록(한 줄에 두 칸, 위 탭 줄과 같은 순서).
+     위 탭 줄(책장) 맨 오른쪽 ☰ 도 같은 목록 (2027-01-02 CEO) */
+  .spk, .shAll { display: none; }
+  @media (max-width: 820px), (pointer: coarse) and (max-height: 520px) {
+    body.full .spk { display: flex; align-items: center; gap: 4px; position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(2px + env(safe-area-inset-bottom)); z-index: 61;
+      max-width: calc(100% - 150px); height: 30px; padding: 0 12px; border: 0; border-radius: 15px; background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink);
+      font: 600 12.5px var(--ui); cursor: pointer; }
+    body.full .spk b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+    body:has(.rdbar.on) .spk { display: none; }   /* 읽어 주기 막대가 아래에 있을 때 */
+    .shAll { display: flex; align-items: center; justify-content: center; position: sticky; right: -8px; flex: 0 0 auto; min-width: 44px; height: 36px; margin: 0 -8px 0 auto; border: 0;
+      border-radius: 8px 0 0 8px; background: #111827; color: #f3f4f6; font-size: 18px; box-shadow: -8px 0 10px rgba(0,0,0,.45); cursor: pointer; }
+  }
+  .spkDlg { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; justify-content: center; }
+  .spkDlg .in { width: min(560px, 100%); max-height: 78vh; overflow: auto; background: #1f2937; color: #f3f4f6; border-radius: 16px 16px 0 0; padding: 12px 12px calc(14px + env(safe-area-inset-bottom)); }
+  .spkDlg .hd { display: flex; align-items: center; gap: 8px; margin: 0 2px 10px; font: 700 15px var(--ui); }
+  .spkDlg .hd span { flex: 1; } .spkDlg .hd button { width: 44px; height: 40px; border: 0; border-radius: 10px; background: #374151; color: #fff; font-size: 16px; }
+  .spkDlg .gr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .spkDlg .it { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 7px; min-height: 48px; padding: 8px 10px; border-radius: 10px; font: 600 14px/1.3 var(--ui); cursor: pointer; overflow: hidden; }
+  .spkDlg .it span { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-all; }
+  .spkDlg .it i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.35); flex: 0 0 auto; }
+  .spkDlg .it.busy i { background: #34d399; } .spkDlg .it.ask { box-shadow: 0 0 0 3px #f59e0b; } .spkDlg .it.cur { outline: 3px solid #fff; outline-offset: -3px; }
+  .spkDlg .it.off { opacity: .55; }
+  /* ✂ 글자 선택 — 터미널 전체창과 같은 방식: 단추로 켜고, 글자를 터치하면 그 낱말, 양끝 손잡이를 끌어 넓히고, 📋 복사 (2027-01-02 CEO).
+     일반 보기: 🔍 검색 바로 오른쪽(두 줄 글자라 폭이 안 커진다) · 쪽 가득 보기: 오른쪽 위. 고르는 동안은 쪽 넘김 · 두 번 터치를 막는다 */
+  #selBtn, .bselT, .bselH { display: none; }
+  @media (max-width: 820px), (pointer: coarse) and (max-height: 520px) {
+    #selBtn { display: block; order: -1; white-space: nowrap; width: auto; min-width: 44px; padding: 3px 7px; font-size: 11px; line-height: 1.2; text-align: center; }
+    body.full #selBtn, body.selmode #selBtn { display: none; }
+    .bselT { position: fixed; top: calc(env(safe-area-inset-top) + 6px); right: calc(env(safe-area-inset-right) + 6px); z-index: 95; gap: 6px; }
+    body.full .bselT, body.selmode .bselT { display: flex; }
+    .bselT button { min-height: 40px; background: rgba(59,88,118,.92); color: #fff; border: 0; border-radius: 9px; padding: 8px 12px; font: 700 14px var(--ui); box-shadow: 0 2px 10px rgba(0,0,0,.4); }
+    .bselT .bsCopy { background: var(--accent); }
+    .bselT .bsCopy, .bselT .bsDone { display: none; }
+    body.selmode .bselT .bsCopy, body.selmode .bselT .bsDone { display: inline-block; }
+    body.selmode .bselT .bsSel { display: none; }
+    body.selmode .bselH.on { display: block; }
+    body.selmode .flow { -webkit-user-select: text; user-select: text; }
+  }
+  .bselH { position: fixed; z-index: 94; width: 26px; height: 26px; background: #4f86ec; touch-action: none; }
+  .bselH::after { content: ''; position: absolute; inset: -12px; }   /* 손가락으로 잡기 쉽게 */
+  .bselH.s { border-radius: 50% 0 50% 50%; } .bselH.e { border-radius: 0 50% 50% 50%; }
   /* phone: turn-sound switch in the empty bottom-left corner of the page (the tool row keeps the page-flip switch only) */
   .psnd { display: none; }
   #sndTg.on { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
@@ -597,6 +638,7 @@
         <div class="edge l" id="edgeL"></div><div class="edge r" id="edgeR"></div>
         <div class="meas" id="meas"></div>
         <button type="button" class="psnd" id="psnd"></button>
+        <button type="button" class="spk" id="spk" aria-haspopup="dialog"></button>
         <span class="pno l" id="pnl"></span><span class="pno r" id="pnr"></span>
         <div class="load" id="load"><span id="loadtxt"></span><div class="loadtrack"><div class="loadbar" id="loadbar"></div></div></div>
         <div class="prog" id="prog"><div class="progbar" id="progbar"></div></div>
@@ -1682,8 +1724,104 @@ function drawShelf() {
     h += '<button class="spine' + (s.busy ? ' busy' : '') + (s.ask ? ' ask' : '') + (cur && s.id === cur.id ? ' cur' : '') + '" data-id="' + s.id + '" style="background:' + o.bg + ';color:' + o.fg + '" title="' + esc(s.title + '\n' + s.path + (s.ask ? '\n🙋 ' + s.ask : '')) + '"><i></i><span>' + esc(s.title || folder(s.path)) + '</span>'
       + (s.ask ? '<em class="askTag">🙋 ' + (KO ? '선택 기다림' : 'Needs you') + '</em>' : '') + '</button>';   // 🙋 AI 가 선택창을 띄우고 기다리는 중 (2026-11-23 CEO)
   }
+  h += '<button type="button" class="shAll" title="' + (KO ? '세션 한눈에 보기' : 'All sessions') + '" aria-label="' + (KO ? '세션 한눈에 보기' : 'All sessions') + '">☰</button>';
   $('shelf').innerHTML = h;
   $('shelf').querySelectorAll('.spine').forEach(b => b.onclick = () => openBook(b.dataset.id));
+  $('shelf').querySelector('.shAll').onclick = spkOpen;
+  spkPaint();
+}
+/* 📚 세션 고르기 목록 — 탭 줄(책장)과 같은 순서 · 같은 색 */
+function spkPaint() {
+  const b = $('spk'); if (!b) return;
+  b.innerHTML = '📚 <b>' + esc(cur ? cur.title : (KO ? '세션' : 'Session')) + '</b> ▾';
+  b.title = KO ? '다른 세션 고르기' : 'Pick another session';
+  const d = document.querySelector('.spkDlg'); if (d) spkFill(d);
+}
+function spkFill(d) {
+  const byId = new Map(sessions.map(x => [x.id, x]));
+  d.querySelector('.gr').innerHTML = sessColors(sessions).map(o => { const x = byId.get(o.id);
+    return '<button type="button" class="it' + (x.busy ? ' busy' : '') + (x.ask ? ' ask' : '') + (x.alive === false ? ' off' : '') + (cur && x.id === cur.id ? ' cur' : '') + '" data-id="' + esc(x.id) + '" style="background:' + o.bg + ';color:' + o.fg + '"><i></i><span>' + esc(x.title) + '</span></button>'; }).join('');
+}
+function spkClose() { const d = document.querySelector('.spkDlg'); if (d) d.remove(); }
+function spkOpen() {
+  spkClose();
+  const d = document.createElement('div'); d.className = 'spkDlg'; d.setAttribute('role', 'dialog');
+  d.innerHTML = '<div class="in"><div class="hd"><span>📚 ' + (KO ? '세션 고르기' : 'Pick a session') + ' (' + sessions.length + ')</span><button type="button" class="x" aria-label="' + (KO ? '닫기' : 'Close') + '">✕</button></div><div class="gr"></div></div>';
+  document.body.append(d); spkFill(d);
+  d.onclick = e => { const it = e.target.closest('.it'); if (it) { spkClose(); if (!cur || it.dataset.id !== cur.id) openBook(it.dataset.id); return; } if (e.target === d || e.target.closest('.x')) spkClose(); };
+  const c = d.querySelector('.it.cur'); if (c) c.scrollIntoView({ block: 'center' });
+}
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.spkDlg')) { e.stopPropagation(); spkClose(); } }, true);
+$('spk').onclick = spkOpen;
+/* ✂ 글자 선택 (폰) — 터미널 전체창의 ✂ 글자 선택과 같은 모양 · 같은 순서 */
+{
+  const SL = KO ? { btn: '✂ 글자<br>선택', sel: '✂ 글자 선택', copy: '📋 복사', done: '복사됨 ✓', bad: '복사 못 함' } : { btn: '✂ Select<br>text', sel: '✂ Select text', copy: '📋 Copy', done: 'Copied ✓', bad: 'Copy failed' };
+  const sbtn = document.createElement('button'); sbtn.className = 'sbtn'; sbtn.id = 'selBtn'; sbtn.type = 'button'; sbtn.innerHTML = SL.btn; sbtn.title = SL.sel.replace('✂ ', '');
+  $('toEnd').before(sbtn); setTimeout(() => { const fb = $('findBtn'); if (fb) fb.after(sbtn); }, 0);   // 🔍 검색 단추는 아래쪽 코드가 만든다 — 그 바로 오른쪽으로
+  const bt = document.createElement('div'); bt.className = 'bselT';
+  bt.innerHTML = '<button type="button" class="bsSel">' + SL.sel + '</button><button type="button" class="bsCopy">' + SL.copy + '</button><button type="button" class="bsDone" aria-label="✕">✕</button>';
+  const hs = document.createElement('div'); hs.className = 'bselH s'; const he = document.createElement('div'); he.className = 'bselH e';
+  document.body.append(bt, hs, he);
+  let rng = null;
+  const inFlow = n => { const el = n && (n.nodeType === 1 ? n : n.parentElement); return !!(el && el.closest('#flow') && !el.closest('.cbar, button, textarea, input')); };
+  const caretAt = (x, y) => {
+    if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(x, y); return r && { node: r.startContainer, off: r.startOffset }; }
+    if (document.caretPositionFromPoint) { const p = document.caretPositionFromPoint(x, y); return p && { node: p.offsetNode, off: p.offset }; }
+    return null;
+  };
+  const isW = ch => !!ch && !/[\s.,!?;:()\[\]{}"'“”‘’<>·…、。，]/.test(ch);
+  const draw = () => {
+    const g = getSelection(); try { g.removeAllRanges(); if (rng) g.addRange(rng); } catch (e) {}
+    const rs = rng ? [...rng.getClientRects()].filter(r => r.width || r.height) : [];
+    if (!rs.length) { hs.classList.remove('on'); he.classList.remove('on'); return; }
+    const a = rs[0], b = rs[rs.length - 1];
+    hs.style.left = (a.left - 26) + 'px'; hs.style.top = a.bottom + 'px'; he.style.left = b.right + 'px'; he.style.top = b.bottom + 'px';
+    hs.classList.add('on'); he.classList.add('on');
+  };
+  const wordAt = (x, y) => {
+    const c = caretAt(x, y); if (!c || !inFlow(c.node)) return;
+    const n = c.node; rng = document.createRange();
+    if (n.nodeType !== 3) { rng.setStart(n, c.off); rng.setEnd(n, c.off); draw(); return; }
+    const t = n.data; let a = c.off, b = c.off;
+    if (!isW(t[a]) && isW(t[a - 1])) a = b = a - 1;
+    while (a > 0 && isW(t[a - 1])) a--;
+    while (b < t.length && isW(t[b])) b++;
+    rng.setStart(n, a); rng.setEnd(n, Math.max(b, a)); draw();
+  };
+  const on = () => document.body.classList.contains('selmode');
+  const setOn = v => { document.body.classList.toggle('selmode', v); rng = null; draw(); if (!v) try { getSelection().removeAllRanges(); } catch (e) {} };
+  sbtn.onclick = () => setOn(true);
+  bt.querySelector('.bsSel').onclick = () => setOn(true);
+  bt.querySelector('.bsDone').onclick = () => setOn(false);
+  bt.querySelector('.bsCopy').onclick = async () => {
+    const t = rng ? rng.toString() : ''; if (!t.trim()) return;
+    const b = bt.querySelector('.bsCopy'), ok = await cbCopy(t);
+    b.textContent = ok ? SL.done : SL.bad; setTimeout(() => { b.textContent = SL.copy; if (ok) setOn(false); }, 900);
+  };
+  // 고르는 중에는 쪽을 누르면 낱말 고르기 — 쪽 넘김 · 두 번 터치(가득 보기) · 쓸어내리기(검색)는 막는다
+  let tx = 0, ty = 0, moved = false;
+  const block = e => { if (!on() || !e.target.closest || !e.target.closest('#vp')) return false; e.stopPropagation(); return true; };
+  addEventListener('touchstart', e => { if (!block(e)) return; const t = e.touches[0]; tx = t.clientX; ty = t.clientY; moved = false; }, { capture: true, passive: true });
+  addEventListener('touchmove', e => { if (!block(e)) return; const t = e.touches[0]; if (Math.hypot(t.clientX - tx, t.clientY - ty) > 10) moved = true; }, { capture: true, passive: true });
+  addEventListener('touchend', e => { if (!block(e)) return; e.preventDefault(); if (!moved) wordAt(tx, ty); }, { capture: true, passive: false });
+  for (const k of ['click', 'dblclick', 'pointerdown', 'pointerup']) addEventListener(k, e => { if (block(e) && k === 'click') e.preventDefault(); }, true);
+  [hs, he].forEach(h => {
+    const isS = h === hs;
+    h.addEventListener('touchstart', e => { e.stopPropagation(); e.preventDefault(); }, { passive: false });
+    h.addEventListener('touchmove', e => {
+      e.stopPropagation(); e.preventDefault(); if (!rng) return;
+      const t = e.touches[0], c = caretAt(t.clientX + (isS ? 13 : -13), t.clientY - 26);   // 손가락이 글자를 가리지 않게 손잡이 위 줄을 가리킨다
+      if (!c || !inFlow(c.node)) return;
+      try {
+        const p = document.createRange(); p.setStart(c.node, c.off); p.collapse(true);
+        if (isS) { if (p.compareBoundaryPoints(Range.START_TO_END, rng) <= 0) rng.setStart(c.node, c.off); }
+        else if (p.compareBoundaryPoints(Range.START_TO_START, rng) >= 0) rng.setEnd(c.node, c.off);
+      } catch (x) {}
+      draw();
+    }, { passive: false });
+    h.addEventListener('touchend', e => e.stopPropagation());
+  });
+  window.bookSelOff = () => { if (on()) setOn(false); };
 }
 async function loadSessions() {
   const r = await api('GET', '/api/sessions'); if (!Array.isArray(r)) return;
@@ -1748,7 +1886,7 @@ async function openBook(id) {
   const s = sessions.find(x => x.id === id); if (!s) return;
   if (window.readAloud) readAloud.stop();
   liveFrom = Infinity;
-  cur = { id, title: s.title, path: s.path, agent: s.agent || 'claude' }; turns = []; total = 0; start = 0; page = 0; pages = 1; sentAt = 0;
+  cur = { id, title: s.title, path: s.path, agent: s.agent || 'claude' }; spkPaint(); turns = []; total = 0; start = 0; page = 0; pages = 1; sentAt = 0;
   try { localStorage.setItem('pt_book_last', id); } catch (e) {}
   history.replaceState(null, '', '?s=' + id + (QS.get('token') ? '&token=' + TOKEN : ''));
   drawShelf(); render(true); connect(); accPaint();

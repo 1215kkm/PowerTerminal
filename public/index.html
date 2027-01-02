@@ -12534,7 +12534,7 @@ async function pickAccount(el, title, cur, tree, kind, check) {
   const gpt = kind === 'gpt', list = await loadAccounts(true, kind);
   const lab = a => '👤 ' + ((gpt ? T.gaccN : T.accN) || 'Account {n}').replace('{n}', a.n) + ' · ' + (a.email || (a.loggedIn ? '' : (T.accNoLogin || 'not signed in yet')))
     + (tree ? ' — ' + (T.accCont || 'continue this conversation') : '');
-  const choices = list.map(a => [String(a.n), lab(a), '', a.n > 1 ? { v: '__del__' + a.n, title: T.accDel || 'Remove this account' } : null]);
+  const choices = list.map(a => [String(a.n), lab(a), '', (a.n > 1 || a.loggedIn || a.email) ? { v: '__del__' + a.n, title: T.accDel || 'Remove this account' } : null]);   // 계정 1 = 로그인만 지움 (2027-01-02)
   if (tree) choices.push(['fresh', '🌿 ' + (T.accFresh || 'New conversation (same account)')]);
   choices.push(['__new__', '＋ ' + (T.accNew || 'Add an account'), 'pc-no']);
   const pick = await paneChoice(el, title, choices, cur ? String(cur) : null, undefined, check);
@@ -12542,7 +12542,9 @@ async function pickAccount(el, title, cur, tree, kind, check) {
   if (pick === 'fresh') return 'fresh';
   if (pick.startsWith('__del__')) {   // 🗑 계정 빼기 — 끝나면 고르는 창으로 돌아온다
     const n = parseInt(pick.slice(7), 10), a = list.find(x => x.n === n) || {}, name = ((gpt ? T.gaccN : T.accN) || 'Account {n}').replace('{n}', n) + (a.email ? ' · ' + a.email : '');
-    const yes = await paneChoice(el, (T.accDelAsk || 'Remove {a} from this PC?\n\nOnly the sign-in saved on this PC is deleted. Conversations and your subscription stay. To use it again, add an account and sign in.').replace('{a}', name), [['yes', '🗑 ' + (T.accDelYes || 'Remove'), 'pc-del']]);
+    const ask1 = LANG === 'ko' ? '{a} 의 로그인을 이 PC 에서 지울까요?\n\n계정 1 은 이 PC 의 기본 계정이라 목록에서 빠지지 않고 「로그인 안 됨」으로 남아요. 대화 · 설정은 그대로이고, 다시 쓰려면 그 계정 세션에서 로그인하면 돼요.'
+      : 'Delete the sign-in of {a} from this PC?\n\nAccount 1 is this PC\'s default account, so it stays in the list as “not signed in”. Conversations and settings stay; sign in again in one of its sessions to use it.';
+    const yes = await paneChoice(el, n === 1 ? ask1.replace('{a}', name) : (T.accDelAsk || 'Remove {a} from this PC?\n\nOnly the sign-in saved on this PC is deleted. Conversations and your subscription stay. To use it again, add an account and sign in.').replace('{a}', name), [['yes', '🗑 ' + (T.accDelYes || 'Remove'), 'pc-del']]);
     if (yes === 'yes') {
       const r = await api('POST', '/api/accounts/remove', gpt ? { kind: 'gpt', n } : { n });
       if (r && r.ok) { ACCS[gpt ? 'gpt' : 'claude'] = r.list; flashToast((T.accDelDone || 'Removed {a}').replace('{a}', name)); refreshUsage(); }

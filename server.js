@@ -4148,13 +4148,18 @@ app.post('/api/accounts/remove', (req, res) => {
   if (req.ptGuest) return res.status(403).json({ error: 'owner only' });   // 연결된 다른 PC 는 못 뺀다
   const gpt = (req.body && req.body.kind) === 'gpt', n = Number(req.body && req.body.n);
   const list = gpt ? gptAccounts : accounts;
-  if (!Number.isInteger(n) || n < 2 || !list.includes(n)) return res.status(400).json({ error: 'no account ' + n });
-  const used = sessions.filter(s => gpt ? (s.gptAccount === n && s.agent === 'codex') : (s.account === n && (s.agent || 'claude') === 'claude'));
+  if (!Number.isInteger(n) || n < 1 || (n > 1 && !list.includes(n))) return res.status(400).json({ error: 'no account ' + n });
+  /* 계정 1(기본 ~/.claude · ~/.codex)은 목록에서 못 빼고 「이 PC 에 저장된 로그인」만 지운다 — 목록에는 「로그인 안 됨」으로 남는다 (2027-01-02 CEO 「처음 등록한 건 삭제가 안 돼」).
+     기본 계정은 거의 모든 세션이 쓰므로, 지금 떠 있는 세션이 쓰고 있을 때만 막는다 */
+  const first = n === 1, live = s => { const q = ptys.get(s.id); return q && !q.dead; };
+  const used = sessions.filter(s => gpt ? ((s.gptAccount || 1) === n && s.agent === 'codex' && (!first || live(s))) : ((s.account || 1) === n && (s.agent || 'claude') === 'claude' && (!first || live(s))));
   if (used.length) return res.json({ inUse: used.map(s => s.title || s.path) });
   const dir = gpt ? gptAccDir(n) : accDir(n);
   const cred = path.join(dir, gpt ? 'auth.json' : '.credentials.json');
   try { fs.unlinkSync(cred); } catch (e) { if (e.code !== 'ENOENT') return res.status(500).json({ error: String(e.message || e).slice(0, 200) }); }   // 못 지우면 목록에도 남긴다
-  if (!gpt) { try { const cj = path.join(dir, '.claude.json'), j = readJson(cj); if (j.oauthAccount) { delete j.oauthAccount; fs.writeFileSync(cj, JSON.stringify(j, null, 2)); } } catch (e) {} }
+  if (!gpt) { try { const cj = first ? path.join(os.homedir(), '.claude.json') : path.join(dir, '.claude.json'), j = readJson(cj); if (j.oauthAccount) { delete j.oauthAccount; fs.writeFileSync(cj, JSON.stringify(j, null, 2)); } } catch (e) {} }
+  if (first && !gpt && process.platform === 'darwin') execFile('security', ['delete-generic-password', '-s', 'Claude Code-credentials'], () => {});   // 맥은 로그인을 키체인에 둔다
+  if (first) { delete accUsageLast[1]; usageCache.t = 0; return res.json({ ok: true, list: [1].concat(gpt ? gptAccounts : accounts).map(gpt ? gptAccInfo : accInfo) }); }   // 목록은 그대로
   for (const s of sessions) { if (gpt) { if (s.gptAccount === n) delete s.gptAccount; } else if (s.account === n) delete s.account; }   // 다른 AI 로 바꾼 세션에 남은 번호
   saveSessions();
   if (gpt) { gptAccounts = gptAccounts.filter(x => x !== n); saveGptAccounts(); }
