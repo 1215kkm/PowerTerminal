@@ -2106,6 +2106,7 @@ app.post('/api/pair-code/new', (req, res) => {
 });
 // 🧭 도우미 — 단계 안내(guide.js). 토큰 검사 뒤라 원격(폰)에서도 카드로 체크할 수 있다.
 // 🖥 다른 PC 의 PT 연결 (peers.js) — 토큰 검사 뒤, 세션 API 보다 앞에 둔다("<PC>~<세션>" 요청을 그 PC 로 보낸다)
+require('./screenshot')(app);   // 🖥 이 PC 화면 미리보기 (관제 지도 카드) — 손님 허용은 peers.js guestAllowed
 peersApi = require('./peers')(app, { dataFile, readJson, config, saveConfig, PORT, getTunnelUrl: () => global.__tunnelUrl || '',
   git, gitMainRoot, claudeProjectDir, getSessions: () => sessions, addSessionRecord, saveSessions, getHandoffs: () => handoffs, getSignal: id => scheduler.signal(id), aiLogin: () => aiLoginState(), tools: () => toolState() });
 joinApi.ownerRoutes(app);

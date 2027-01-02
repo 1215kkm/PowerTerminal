@@ -166,7 +166,8 @@ module.exports = function peersModule(app, ctx) {
     if (p === '/api/power') return m === 'POST' && !!g.power;
     if (p === '/api/ai-login' && m === 'GET') return true;                    // 🔒 로그인 됐는지 (몇 개) 만
     if (p === '/api/ai-logout') return m === 'POST' && !!g.power;            // 🔒 AI 로그아웃도 「끄기 허용」 한 PC 만
-    if (p.startsWith('/api/ai-login/')) return !!g.power;                      // 🔑 AI 로그인 시키기도 같은 허용
+    if (p.startsWith('/api/ai-login/')) return !!g.power;
+    if (p === '/api/screen') return m === 'GET' && !!g.power;                   // 🖥 화면 미리보기도 「끄기 허용」 한 PC 에게만 (screenshot.js)                      // 🔑 AI 로그인 시키기도 같은 허용
     if (p.startsWith('/api/join/')) return p === '/api/join/relay' && m === 'POST' && g.share === 'all';   // ＋ 설치 링크: 「전부」 준 PC 만 대신 잇기 부탁
     if (p === '/api/autostart' || p.startsWith('/api/map')) return false;   // 🛰 관제 지도는 이 PC 주인만
     if (p === '/api/handoffs' && m === 'GET') return true;                   // 걸러서 준다 (server.js)

@@ -96,6 +96,7 @@
   const NS = 'http://www.w3.org/2000/svg';
   const COLOR = { queued: '#60a5fa', sent: '#60a5fa', work: '#fbbf24', done: '#4ade80', fail: '#f87171', lost: '#6b7280' };
   const CARD_W = 230, HEAD_H = 50, ROW_H = 26, MAX_ROWS = 8;
+  const SCR_W = CARD_W - 12, SCR_H = Math.round(SCR_W * 9 / 16);   // 🖥 카드 속 화면 미리보기 (16:9)
 
   let root = null, data = null, sessList = [], timer = null, view = { x: 0, y: 0, k: 1 }, fitted = false;
   let sel = { pc: null, sids: [] }, hi = null, inboxMode = 'active', openEv = null, aiScope = 'one', drag = null, layout = null;
@@ -110,6 +111,17 @@ body.cmap-on #grid{visibility:hidden}   /* 관제가 덮는 동안 뒤 터미널
 #cmap .cm-top{grid-column:1/3;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid #1f2937;background:#111827}
 #cmap .cm-top b{font-size:15px;white-space:nowrap}
 #cmap .cm-top button .ic{margin-right:4px}
+#cmap .cm-top button.on{background:#312e81;border-color:#6366f1}
+#cmap .scr-bg{fill:#0b1220;stroke:#1f2937}
+#cmap .scr-t{fill:#9ca3af;font-size:12px}
+#cmap image.scr{cursor:zoom-in}
+#cmapScrBig{position:absolute;inset:48px 0 0 0;z-index:20;background:rgba(3,7,18,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px}
+#cmapScrBig .hd{display:flex;align-items:center;gap:10px;width:min(1280px,100%);font-size:15px}
+#cmapScrBig .hd b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cmapScrBig .hd span{color:#9ca3af;font-size:13px}
+#cmapScrBig img{max-width:min(1280px,100%);max-height:calc(100% - 60px);border-radius:10px;border:1px solid #374151;background:#000;object-fit:contain}
+#cmapScrBig .msg{color:#d1d5db;font-size:15px;padding:40px}
+#cmapScrBig button{min-width:44px;min-height:40px}
 #cmap .cm-leg{display:flex;gap:10px;align-items:center;color:#9ca3af;font-size:12px;flex-wrap:wrap}
 #cmap .cm-leg i{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:4px}
 #cmap .cm-sp{flex:1}
@@ -240,7 +252,7 @@ body.cmap-on #grid *{animation-play-state:paused!important}
   #cmap .cm-bar{grid-row:3;max-height:40vh}
   #cmap .cm-leg{display:none}
   #cmap .cm-top button .tx{display:none}#cmap .cm-top button .ic{margin:0;font-size:15px}
-  #cmap .cm-top{gap:4px;padding:0 8px}#cmap .cm-top button{padding:6px 7px;min-width:32px}#cmap #cmapReset{display:none}   /* 폰: 위 줄이 한 화면에 (배치 되돌리기는 PC 에서) */
+  #cmap .cm-top{gap:4px;padding:0 8px}#cmap .cm-top button{padding:6px 7px;min-width:32px}#cmap #cmapReset,#cmap #cmapTplBtn{display:none}   /* 폰: 위 줄이 한 화면에 (배치 되돌리기 · 템플릿은 PC 에서) */
 }`;
     document.head.appendChild(st);
   }
@@ -262,7 +274,7 @@ body.cmap-on #grid *{animation-play-state:paused!important}
     root.innerHTML = `<div class="cm-top"><b>${E(t.title)}</b>
         <span class="cm-leg"><span><i style="border-color:${COLOR.sent}"></i>${E(t.st.sent)}</span><span><i style="border-color:${COLOR.work}"></i>${E(t.st.work)}</span>
         <span><i style="border-color:${COLOR.done};border-top-style:solid"></i>${E(t.st.done)}</span><span><i style="border-color:${COLOR.fail};border-top-style:solid"></i>${E(t.st.fail)}</span></span>
-        <span class="cm-sp"></span><button id="cmapUpdAll" hidden></button><button id="cmapIssBtn" hidden class="warn" title="${E(SCT().issT)}" aria-label="${E(SCT().iss)}"><span class="ic">⚠</span><span class="tx"></span></button><button id="cmapSchBtn" title="${E(SCT().btnT)}" aria-label="${E(SCT().btn)}"><span class="ic">⏰</span><span class="tx">${E(SCT().btn)}</span></button><button id="cmapLgBtn" title="${E(LGT().btnT)}" aria-label="${E(LGT().btn)}"><span class="ic">🔑</span><span class="tx">${E(LGT().btn)}</span></button><button id="cmapJoinBtn" title="${E(JT().btnT)}" aria-label="${E(JT().btn)}"><span class="ic">＋</span><span class="tx">${E(JT().btn)}</span></button><button id="cmapTplBtn" title="${E(t.tplT)}" aria-label="${E(t.tpl)}"><span class="ic">📐</span><span class="tx">${E(t.tpl.replace('📐 ', ''))}</span></button><button id="cmapReset" title="${E(t.resetT)}" aria-label="${E(t.reset)}"><span class="ic">↺</span><span class="tx">${E(t.reset)}</span></button><button id="cmapFit" aria-label="${E(t.fit)}"><span class="ic">⤢</span><span class="tx">${E(t.fit)}</span></button><button class="cm-x" id="cmapClose" title="${E(t.close)}">✕</button></div>
+        <span class="cm-sp"></span><button id="cmapUpdAll" hidden></button><button id="cmapIssBtn" hidden class="warn" title="${E(SCT().issT)}" aria-label="${E(SCT().iss)}"><span class="ic">⚠</span><span class="tx"></span></button><button id="cmapScrBtn" class="${scrShow ? 'on' : ''}" title="${E(SST().btnT)}" aria-label="${E(SST().btn)}" aria-pressed="${scrShow}"><span class="ic">🖥</span><span class="tx">${E(SST().btn)}</span></button><button id="cmapSchBtn" title="${E(SCT().btnT)}" aria-label="${E(SCT().btn)}"><span class="ic">⏰</span><span class="tx">${E(SCT().btn)}</span></button><button id="cmapLgBtn" title="${E(LGT().btnT)}" aria-label="${E(LGT().btn)}"><span class="ic">🔑</span><span class="tx">${E(LGT().btn)}</span></button><button id="cmapJoinBtn" title="${E(JT().btnT)}" aria-label="${E(JT().btn)}"><span class="ic">＋</span><span class="tx">${E(JT().btn)}</span></button><button id="cmapTplBtn" title="${E(t.tplT)}" aria-label="${E(t.tpl)}"><span class="ic">📐</span><span class="tx">${E(t.tpl.replace('📐 ', ''))}</span></button><button id="cmapReset" title="${E(t.resetT)}" aria-label="${E(t.reset)}"><span class="ic">↺</span><span class="tx">${E(t.reset)}</span></button><button id="cmapFit" aria-label="${E(t.fit)}"><span class="ic">⤢</span><span class="tx">${E(t.fit)}</span></button><button class="cm-x" id="cmapClose" title="${E(t.close)}">✕</button></div>
       <div class="cm-stage" id="cmapStage"><div id="cmapLoad" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9ca3af;font-size:14px;pointer-events:none">${E(t.loading)}</div><svg id="cmapSvg"><defs></defs><g id="cmapVp"></g></svg></div>
       <div class="cm-side" id="cmapSide"><div class="cm-rs" id="cmapRs" title="${E(AT().rsT)}"></div>
         <div class="cm-ibw" id="cmapIb"><h3>${E(t.inbox)} <small id="cmapCnt" style="color:#9ca3af;font-weight:400"></small><span class="cm-sp"></span><button class="cm-fs" data-fs="-1" title="${E(AT().fsDn)}">A−</button><button class="cm-fs" data-fs="1" title="${E(AT().fsUp)}">A+</button></h3>
@@ -284,6 +296,11 @@ body.cmap-on #grid *{animation-play-state:paused!important}
     root.querySelector('#cmapJoinBtn').onclick = () => jnOpen();
     root.querySelector('#cmapLgBtn').onclick = () => lgOpen(null);
     root.querySelector('#cmapSchBtn').onclick = () => scOpen('list');
+    root.querySelector('#cmapScrBtn').onclick = e => {
+      scrShow = !scrShow; try { localStorage.setItem('pt_cmapScr', scrShow ? '1' : '0'); } catch (x) {}
+      e.currentTarget.classList.toggle('on', scrShow); e.currentTarget.setAttribute('aria-pressed', scrShow);
+      drawSig = ''; draw(); if (scrShow) scrTick();
+    };
     root.querySelector('#cmapIssBtn').onclick = () => scOpen('iss');
     root.querySelector('#cmapUpdAll').onclick = e => { if (e.currentTarget.dataset.w) return scOpen('list'); const l = layout ? layout.M.pcs.filter(p => p.online && behind(p) && !idleOf(p)) : []; if (l.length) ptUpdate(l, UT().everyone, e.currentTarget); };
     root.querySelector('#cmapReset').onclick = async () => {
@@ -300,15 +317,17 @@ body.cmap-on #grid *{animation-play-state:paused!important}
     paintBar();
     refresh();
     timer = setInterval(refresh, 2500);
+    scrTimer = setInterval(scrTick, SCR_EVERY); setTimeout(scrTick, 1500);
   }
   function close() {
-    clearInterval(timer); timer = null; lgClose(); tplClose(); scClose(); askStop();
+    clearInterval(timer); timer = null; clearInterval(scrTimer); scrTimer = null; scrBigClose(); lgClose(); tplClose(); scClose(); askStop();
     document.removeEventListener('keydown', onKey);
     if (root) root.remove(); root = null; layout = null; document.body.classList.remove('cmap-on');
   }
   function onKey(e) {
     if (e.key !== 'Escape' || !root || document.querySelector('dialog[open]')) return;
     e.preventDefault();
+    if (scrBigOn) return scrBigClose();
     if (jn) return jnClose();
     if (lg) return lgClose();
     if (sc) return scBack();
@@ -347,6 +366,7 @@ body.cmap-on #grid *{animation-play-state:paused!important}
     if (ld) ld.remove();
     drawIfChanged(); paintInbox(); paintBar(true); paintJobs();
     jobsLoad().then(ok => { if (ok && root) { drawIfChanged(); paintBar(true); paintJobs(); } });
+    if (scrShow && layout && layout.M.pcs.some(p => scrOn(p) && !scrCache.has(p.key))) scrTick();   // 🖥 아직 그림 없는 카드(처음 · 새로 켜진 PC)는 바로 (나머지는 8초마다)
   }
 
   /* ── 📐 배치 템플릿 창 — 목록 › 고치기 / 적용 (✕·Esc 는 한 단계 뒤로) ─────────── */
@@ -746,7 +766,7 @@ body.cmap-on #grid *{animation-play-state:paused!important}
     for (const pl of places.values()) if (!pl.name) pl.name = pl === myPlace ? L().placeMine : pl.lan.startsWith('?') ? L().placeUnknown : L().place + ' ' + ([...places.values()].filter(x => !x.lan.startsWith('?')).indexOf(pl) + 1);
     return { pcs, byKey, places: [...places.values()], myPlace };
   }
-  const cardH = p => HEAD_H + Math.min(p.sess.length, MAX_ROWS) * ROW_H + (p.sess.length > MAX_ROWS ? ROW_H : 0) + 10;
+  const cardH = p => topH(p) + Math.min(p.sess.length, MAX_ROWS) * ROW_H + (p.sess.length > MAX_ROWS ? ROW_H : 0) + 10;
 
   // 메인 PC(가운데)에서 퍼져 나가게: 같은 장소의 PC 는 안쪽 원, 다른 장소는 바깥 원에 장소마다 한 덩어리
   function place(M) {
@@ -819,7 +839,72 @@ body.cmap-on #grid *{animation-play-state:paused!important}
 
   /* ── 그리기 ─────────────────────────────────────────────── */
   const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v); if (parent) parent.appendChild(e); return e; };
-  function rowY(p, sess) { const i = p.sess.indexOf(sess); return HEAD_H + (i < MAX_ROWS ? i : MAX_ROWS) * ROW_H + ROW_H / 2; }
+  function rowY(p, sess) { const i = p.sess.indexOf(sess); return topH(p) + (i < MAX_ROWS ? i : MAX_ROWS) * ROW_H + ROW_H / 2; }
+  /* 🖥 화면 미리보기 (2027-01-02 CEO 「관제에서 컴퓨터 화면이 보이면 켜 있는 컴퓨터를 직관적으로 파악」) — screenshot.js
+     켜져 있고 「끄기 허용」을 받은 PC(와 이 PC) 카드에 지금 화면을 작게. 8초마다 한 장씩, 동시에 4대까지만 부탁한다.
+     카드 그림을 누르면 크게 (1.5초마다 새로). 꺼진 PC 는 그림 칸이 없어서 켜진 PC 가 한눈에 보인다. */
+  const SST = () => (typeof LANG !== 'undefined' && LANG === 'ko') ? {
+    btn: '화면', btnT: '카드에 각 PC 화면 보이기 / 숨기기', bigT: '누르면 크게 보기', load: '화면 불러오는 중…', locked: '🔒 잠금 화면', old: '⬆ PT 업데이트하면 보여요',
+    deny: '그 PC ⚙ 설정에서 「끄기 허용」을 켜야 보여요', unsup: '이 PC 는 화면을 못 보내요', fail: '화면을 못 받았어요', net: '연결이 안 돼요', ago: '{s}초 전', close: '닫기'
+  } : {
+    btn: 'Screens', btnT: 'Show / hide each PC screen on the cards', bigT: 'Click to enlarge', load: 'Loading screen…', locked: '🔒 Lock screen', old: '⬆ Update PT to see it',
+    deny: 'Turn on “Allow shutdown” in that PC’s ⚙ settings', unsup: 'This PC cannot send its screen', fail: 'Could not get the screen', net: 'Not reachable', ago: '{s}s ago', close: 'Close'
+  };
+  const SCR_EVERY = 8000;
+  let scrShow = (() => { try { return localStorage.getItem('pt_cmapScr') !== '0'; } catch (e) { return true; } })();
+  let scrTimer = null, scrBusy = false, scrBigOn = null, scrBigT = null;
+  const scrCache = new Map();   // pc key → { img, err, at }
+  const scrOn = p => scrShow && p.online;   // 켜진 PC 는 모두 그림 칸 — 허용 안 받은 PC 는 칸에 그 까닭
+  const scrUrl = (p, w) => (p.self ? '' : '/peer/' + p.id) + '/api/screen?w=' + w;
+  const scrErr = r => !r ? 'net' : r.img ? '' : r.error === 'locked' ? 'locked' : r.error === 'unsupported' ? 'unsup' : r.status === 404 ? 'old' : r.status === 403 || r.error === 'not_shared' ? 'deny' : r.offline || r.error === 'network' ? 'net' : 'fail';
+  function scrApply(key, im, st) {
+    if (!root) return;
+    im = im || root.querySelector('image[data-scr="' + CSS.escape(key) + '"]'); st = st || root.querySelector('text[data-scrt="' + CSS.escape(key) + '"]');
+    if (!im) return;
+    const c = scrCache.get(key), t = SST();
+    if (c && c.img) { if (im.getAttribute('href') !== c.img) im.setAttribute('href', c.img); }
+    else im.removeAttribute('href');
+    if (st) st.textContent = !c ? t.load : c.img ? '' : t[c.err] || t.fail;
+  }
+  async function scrTick() {
+    if (!root || !scrShow || scrBusy || document.hidden || !layout) return;
+    scrBusy = true;
+    try {
+      const list = layout.M.pcs.filter(scrOn), q = list.slice();
+      const one = async () => { for (let p; (p = q.shift());) {
+        if (!p.self && !p.canPower) { scrCache.set(p.key, { err: 'deny', at: Date.now() }); scrApply(p.key); continue; }
+        if (!p.self && p.ver && vlt(p.ver, '1.90.141')) { scrCache.set(p.key, { err: 'old', at: Date.now() }); scrApply(p.key); continue; }   // 화면 보내기가 없는 옛 PT
+        const r = await api('GET', scrUrl(p, 440), null, 15000);
+        const err = scrErr(r), old = scrCache.get(p.key);
+        scrCache.set(p.key, err ? { err, at: Date.now(), img: err === 'net' && old ? old.img : '' } : { img: r.img, at: Date.now() });
+        scrApply(p.key);
+      } };
+      await Promise.all([one(), one(), one(), one()]);
+    } finally { scrBusy = false; }
+  }
+  function scrBigClose() { clearTimeout(scrBigT); scrBigT = null; scrBigOn = null; const d = root && root.querySelector('#cmapScrBig'); if (d) d.remove(); }
+  function scrBig(p) {
+    scrBigClose(); scrBigOn = p.key;
+    const t = SST(), d = document.createElement('div'); d.id = 'cmapScrBig';
+    d.innerHTML = '<div class="hd"><b>🖥 ' + E(p.name) + '</b><span id="cmapScrAgo"></span><button id="cmapScrX" title="' + E(t.close) + '">✕</button></div>'
+      + '<div class="msg" id="cmapScrMsg">' + E(t.load) + '</div><img id="cmapScrImg" alt="" hidden>';
+    root.appendChild(d);
+    d.onclick = e => { if (e.target === d) scrBigClose(); };
+    d.querySelector('#cmapScrX').onclick = scrBigClose;
+    const c = scrCache.get(p.key); if (c && c.img) { const im = d.querySelector('#cmapScrImg'); im.src = c.img; im.hidden = false; d.querySelector('#cmapScrMsg').hidden = true; }
+    const loop = async () => {
+      if (scrBigOn !== p.key || !root) return;
+      const r = await api('GET', scrUrl(p, 1280), null, 15000);
+      if (scrBigOn !== p.key || !root) return;
+      const err = scrErr(r), im = d.querySelector('#cmapScrImg'), msg = d.querySelector('#cmapScrMsg');
+      if (!err) { im.src = r.img; im.hidden = false; msg.hidden = true; d.querySelector('#cmapScrAgo').textContent = new Date().toLocaleTimeString(); }
+      else if (im.hidden) { msg.textContent = t[err] || t.fail; }
+      else d.querySelector('#cmapScrAgo').textContent = t[err] || t.fail;
+      scrBigT = setTimeout(loop, document.hidden ? 5000 : 1500);
+    };
+    loop();
+  }
+  const topH = p => HEAD_H + (scrOn(p) ? SCR_H + 6 : 0);
   function draw() {
     if (!root || !data) return;
     const M = model(), pos = place(M), vp = root.querySelector('#cmapVp'), t = L();
@@ -859,8 +944,17 @@ body.cmap-on #grid *{animation-play-state:paused!important}
       const head = el('rect', { width: b.w, height: HEAD_H, fill: 'transparent', style: 'cursor:move' }, g);
       el('title', {}, head).textContent = t.dragPc;
       head.addEventListener('pointerdown', e => startItem(e, 'pc:' + p.key, () => selectPc(p.key)));
+      if (scrOn(p)) {   // 🖥 지금 그 PC 화면 — 그림은 scrTick 이 따로 채운다 (다시 그려도 마지막 그림 그대로)
+        el('rect', { x: 6, y: HEAD_H, width: SCR_W, height: SCR_H, rx: 6, class: 'scr-bg' }, g);
+        const st = el('text', { x: 6 + SCR_W / 2, y: HEAD_H + SCR_H / 2 + 4, 'text-anchor': 'middle', class: 'scr-t', 'data-scrt': p.key }, g);
+        const im = el('image', { x: 6, y: HEAD_H, width: SCR_W, height: SCR_H, preserveAspectRatio: 'xMidYMid meet', class: 'scr', 'data-scr': p.key }, g);
+        el('title', {}, im).textContent = SST().bigT;
+        im.addEventListener('pointerdown', e => e.stopPropagation());
+        im.onclick = e => { e.stopPropagation(); const c = scrCache.get(p.key); if (c && c.img) scrBig(p); else selectPc(p.key); };
+        scrApply(p.key, im, st);
+      }
       p.sess.slice(0, MAX_ROWS).forEach((s, i) => {
-        const r = el('g', { class: 'row' + (sel.sids.includes(s.key) ? ' sel' : '') + (hi && (hi.from === s.key || hi.to === s.key) ? ' hi' : ''), transform: `translate(0,${HEAD_H + i * ROW_H})`, style: s.ghost ? 'opacity:.45' : 'cursor:pointer' }, g);
+        const r = el('g', { class: 'row' + (sel.sids.includes(s.key) ? ' sel' : '') + (hi && (hi.from === s.key || hi.to === s.key) ? ' hi' : ''), transform: `translate(0,${topH(p) + i * ROW_H})`, style: s.ghost ? 'opacity:.45' : 'cursor:pointer' }, g);
         el('rect', { x: 6, y: 1, width: b.w - 12, height: ROW_H - 2, rx: 6 }, r);
         const c = s.ghost ? '#4b5563' : !s.alive ? '#4b5563' : s.ask ? '#f472b6' : s.busy ? '#fbbf24' : '#22c55e';
         el('circle', { cx: 18, cy: ROW_H / 2, r: 4.5, fill: c, 'data-sid': s.ghost ? '' : s.id }, r);   // 일하는 중 = 색만 (깜빡임 없음 — UI 규칙 5 · 렉)
@@ -869,7 +963,7 @@ body.cmap-on #grid *{animation-play-state:paused!important}
         const tip = el('title', { 'data-tip': s.ghost ? '' : s.id }, r); tip.textContent = s.title + (s.ghost ? '' : ' — ' + (s.ask ? t.ask : !s.alive ? t.dead : s.busy ? t.busy : t.idle) + ' · ' + agentLabel(s.agent) + (s.model && s.model !== 'default' ? ' ' + s.model : ''));
         if (!s.ghost) r.onclick = e => { e.stopPropagation(); selectSess(s.key, e.ctrlKey || e.metaKey || e.shiftKey); };
       });
-      if (p.sess.length > MAX_ROWS) { const mm = el('text', { x: 30, y: HEAD_H + MAX_ROWS * ROW_H + 17, class: 'sub' }, g); mm.textContent = fmt(t.more, { k: p.sess.length - MAX_ROWS }); }
+      if (p.sess.length > MAX_ROWS) { const mm = el('text', { x: 30, y: topH(p) + MAX_ROWS * ROW_H + 17, class: 'sub' }, g); mm.textContent = fmt(t.more, { k: p.sess.length - MAX_ROWS }); }
     }
     // 오간 일 — 선
     const anchor = (end, toward) => {

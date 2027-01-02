@@ -513,6 +513,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.141", "date": "2027-01-02",
+      "items": {
+        "en": ["🖥 Control map shows each PC's screen on its card (every 8 s) — click it to see it large. Only for PCs that allowed shutdown from this PC; toggle with 🖥 Screens.","🤖 Opus 5.6 · Sonnet 5.6 · Haiku 5.5 are in the model list."],
+        "ko": ["🖥 관제 지도 카드에 각 PC 의 지금 화면이 보여요(8초마다) — 누르면 크게. 「끄기 허용」을 준 PC 만 보이고, 🖥 화면 단추로 켜고 꺼요.","🤖 모델 목록에 Opus 5.6 · Sonnet 5.6 · Haiku 5.5 가 생겼어요."],
+        "ja": ["🖥 管制マップのカードに各 PC の今の画面を表示(8秒ごと) — クリックで拡大。「シャットダウン許可」をくれた PC のみ、🖥 画面ボタンで切替。","🤖 モデル一覧に Opus 5.6 · Sonnet 5.6 · Haiku 5.5 を追加。"],
+        "zh": ["🖥 控制地图的卡片上显示每台电脑当前画面(每8秒) — 点击放大。仅限允许关机的电脑，用 🖥 画面 按钮开关。","🤖 模型列表新增 Opus 5.6 · Sonnet 5.6 · Haiku 5.5。"],
+        "es": ["🖥 El mapa de control muestra la pantalla de cada PC en su tarjeta (cada 8 s) — pulsa para verla grande. Solo en PCs que permitieron apagarlos; se activa con 🖥 Pantallas.","🤖 Opus 5.6 · Sonnet 5.6 · Haiku 5.5 en la lista de modelos."],
+        "de": ["🖥 Die Leitstandkarte zeigt den Bildschirm jedes PCs auf seiner Karte (alle 8 s) — anklicken zum Vergrößern. Nur PCs, die Herunterfahren erlauben; ein/aus mit 🖥 Bildschirme.","🤖 Opus 5.6 · Sonnet 5.6 · Haiku 5.5 in der Modellliste."],
+        "fr": ["🖥 La carte de contrôle montre l’écran de chaque PC sur sa carte (toutes les 8 s) — cliquez pour l’agrandir. Seulement les PC qui autorisent l’arrêt ; bouton 🖥 Écrans.","🤖 Opus 5.6 · Sonnet 5.6 · Haiku 5.5 dans la liste des modèles."],
+        "pt": ["🖥 O mapa de controle mostra a tela de cada PC no seu cartão (a cada 8 s) — clique para ampliar. Só PCs que permitiram desligar; botão 🖥 Telas.","🤖 Opus 5.6 · Sonnet 5.6 · Haiku 5.5 na lista de modelos."],
+        "ru": ["🖥 Карта управления показывает экран каждого ПК на его карточке (каждые 8 с) — нажмите, чтобы увеличить. Только ПК, разрешившие выключение; кнопка 🖥 Экраны.","🤖 Opus 5.6 · Sonnet 5.6 · Haiku 5.5 в списке моделей."],
+        "hi": ["🖥 कंट्रोल मैप हर PC का मौजूदा स्क्रीन उसके कार्ड पर दिखाता है (हर 8 सेकंड) — बड़ा देखने के लिए दबाएँ। सिर्फ़ उन PC का जिन्होंने बंद करने की अनुमति दी; 🖥 बटन से चालू/बंद।","🤖 मॉडल सूची में Opus 5.6 · Sonnet 5.6 · Haiku 5.5।"]
+      }
+    },
+    {
       "v": "1.90.140", "date": "2027-01-02",
       "items": {
         "en": ["🛰 Control map runs much lighter: the terminals behind it are not drawn while it is open, it redraws only when something changes (busy dots just change colour), and the flow lines move in a few steps instead of 60 times a second.","⬆ A PC updated from the control map comes back straight to the PT screen — no \"What's new\" popup (click the version to see it)."],

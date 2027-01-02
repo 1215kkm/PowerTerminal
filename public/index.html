@@ -5746,6 +5746,11 @@ const MODEL_LABELS = { opus: 'Opus 5.5', sonnet: 'Sonnet 5.5', haiku: 'Haiku 4.5
 //    정식 모델 ID 를 직접 넘겨야 한다. 계정 등급에 따라 못 쓰는 것도 있어(그때는 세션이 그 모델로 안 뜸)
 //    기본 목록과 구분되게 별도 그룹으로 보여준다.
 const MODEL_PINNED = [
+  /* 🆕 새 버전 — 2027-01-02 CEO 「Opus 5.6 이 계속 안 보여」. 설치된 Claude Code v2.1.358 안에 claude-opus-5-6 · claude-sonnet-5-6 · claude-haiku-5-5 가
+     있는 것 확인. alias(opus/sonnet/haiku)가 아직 5.5 로 붙는 계정이 있어 ID 를 그대로 넘기는 줄을 위쪽(기본 목록)에 둔다 — 세 번째 값 true = 위쪽에.
+     계정 등급상 못 쓰는 모델이면 그 세션이 그 모델로 안 뜬다(위 설명과 같음). */
+  ['claude-opus-5-6', 'Opus 5.6', true], ['claude-sonnet-5-6', 'Sonnet 5.6', true], ['claude-haiku-5-5', 'Haiku 5.5', true],
+  ['claude-opus-5-5', 'Opus 5.5'],
   // Opus 5.5 가 나왔다(2026-09-23, Claude Code v2.1.280 모델 표에서 claude-opus-5-5 확인) — alias 'opus' 는 5.5 로 붙으므로 5 를 못 박을 자리를 둔다.
   ['claude-opus-5', 'Opus 5'],
   ['claude-opus-4-8', 'Opus 4.8'], ['claude-opus-4-7', 'Opus 4.7'], ['claude-opus-4-6', 'Opus 4.6'],
@@ -5842,9 +5847,10 @@ function modelOptionsHtml(cur) {
   const sel = v => (cur === v ? ' selected' : '');
   const main = [['default', T.mDefault], ['opus', MODEL_LABELS.opus], ['sonnet', MODEL_LABELS.sonnet],
                 ['haiku', MODEL_LABELS.haiku], ['fable', MODEL_LABELS.fable], ['opusplan', MODEL_LABELS.opusplan]];
+  main.splice(1, 0, ...MODEL_PINNED.filter(m => m[2]));   // 🆕 새 버전은 기본 목록 맨 위 (자동 바로 아래)
   let h = main.map(m => `<option value="${m[0]}"${sel(m[0])}>${esc(m[1])}</option>`).join('');
   h += `<optgroup label="${escA(T.mPinned || 'Older versions (pinned)')}">`
-     + MODEL_PINNED.map(m => `<option value="${m[0]}"${sel(m[0])}>${esc(m[1])}</option>`).join('');
+     + MODEL_PINNED.filter(m => !m[2]).map(m => `<option value="${m[0]}"${sel(m[0])}>${esc(m[1])}</option>`).join('');
   // 저장된 값이 목록에 없으면(직접 지정했거나 새 모델) 그것도 한 줄 넣어 선택이 풀리지 않게 한다.
   if (cur && cur !== 'default' && !main.some(m => m[0] === cur) && !MODEL_PINNED.some(m => m[0] === cur))
     h += `<option value="${esc(cur)}" selected>${esc(cur)}</option>`;
