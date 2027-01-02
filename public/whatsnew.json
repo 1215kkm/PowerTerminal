@@ -513,6 +513,21 @@
   ],
   "releases": [
     {
+      "v": "1.90.144", "date": "2027-01-02",
+      "items": {
+        "en": ["🔑 Control map shows which AI account number each PC is signed in with, which ones sessions are using, and which are not signed in — in the AI login window, the 📋 List (with a “Not logged in” filter) and the panel of a selected PC (with the account email). Other PCs need 1.90.144 for the details."],
+        "ko": ["🔑 관제 지도에서 PC 마다 몇 번 AI 계정이 로그인돼 있는지, 세션이 어느 계정을 쓰는지, 로그인 안 된 건지 보여요 — AI 로그인 창 · 📋 목록(「로그인 안 됨」 고르기) · PC 를 골랐을 때 아래 판(계정 메일까지). 자세한 건 그 PC 도 1.90.144 이상이어야 보여요."],
+        "ja": ["🔑 コントロールマップで、各 PC が何番の AI アカウントでログインしているか、セッションがどのアカウントを使っているか、未ログインかが分かります — AI ログイン画面・📋 一覧(「未ログイン」絞り込み)・PC を選んだときの下のパネル(メールも)。詳細は相手の PC も 1.90.144 以上が必要です。"],
+        "zh": ["🔑 控制地图显示每台 PC 登录的是第几个 AI 账号、会话在用哪个账号、哪些未登录 — 在 AI 登录窗口、📋 列表(可筛选“未登录”)和选中 PC 后的下方面板(含账号邮箱)。详细信息需要对方 PC 也是 1.90.144 以上。"],
+        "es": ["🔑 El mapa de control muestra con qué número de cuenta de IA está conectado cada PC, cuál usan las sesiones y cuáles no tienen sesión — en la ventana de inicio de sesión IA, la 📋 Lista (filtro «Sin sesión») y el panel del PC elegido (con el correo). Los otros PC necesitan 1.90.144 para el detalle."],
+        "de": ["🔑 Die Kontrollkarte zeigt, mit welcher AI-Kontonummer jeder PC angemeldet ist, welche die Sitzungen nutzen und welche nicht angemeldet sind — im AI-Anmeldefenster, in der 📋 Liste (Filter „Nicht angemeldet“) und im Feld des gewählten PCs (mit E-Mail). Andere PCs brauchen 1.90.144 für Details."],
+        "fr": ["🔑 La carte de contrôle montre avec quel numéro de compte IA chaque PC est connecté, lesquels les sessions utilisent et lesquels ne sont pas connectés — dans la fenêtre de connexion IA, la 📋 Liste (filtre « Non connecté ») et le panneau du PC choisi (avec l’e-mail). Les autres PC ont besoin de 1.90.144 pour le détail."],
+        "pt": ["🔑 O mapa de controle mostra com qual número de conta de IA cada PC está logado, qual as sessões usam e quais não estão logadas — na janela de login de IA, na 📋 Lista (filtro “Não logado”) e no painel do PC escolhido (com o e-mail). Os outros PCs precisam da 1.90.144 para os detalhes."],
+        "ru": ["🔑 Карта управления показывает, под каким номером аккаунта ИИ вошёл каждый ПК, какой используют сессии и где вход не выполнен — в окне входа ИИ, в 📋 Списке (фильтр «Не вошёл») и в панели выбранного ПК (с почтой). Для подробностей на других ПК нужна 1.90.144."],
+        "hi": ["🔑 कंट्रोल मैप दिखाता है कि हर PC किस नंबर के AI खाते से लॉगिन है, सत्र कौन-सा खाता इस्तेमाल कर रहे हैं और कौन-से लॉगिन नहीं हैं — AI लॉगिन विंडो, 📋 सूची («लॉगिन नहीं» फ़िल्टर) और चुने PC के नीचे के पैनल (ईमेल सहित) में। विवरण के लिए दूसरे PC पर भी 1.90.144 चाहिए।"]
+      }
+    },
+    {
       "v": "1.90.143", "date": "2027-01-02",
       "items": {
         "en": ["🛰 Control map: the mouse wheel moves the map (Shift = sideways), Ctrl + wheel or ＋ － zooms. The map reopens where you left it.","📱 Control map on phones: drag with a finger to move the map, pinch to zoom. Tap a PC to select it, then drag it to move it. The map no longer shrinks when a PC is selected.","📋 Control map: List button — every computer by place, with on/off, version and working sessions. Search or filter, tap one to jump to it."],

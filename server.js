@@ -2108,7 +2108,7 @@ app.post('/api/pair-code/new', (req, res) => {
 // 🖥 다른 PC 의 PT 연결 (peers.js) — 토큰 검사 뒤, 세션 API 보다 앞에 둔다("<PC>~<세션>" 요청을 그 PC 로 보낸다)
 require('./screenshot')(app);   // 🖥 이 PC 화면 미리보기 (관제 지도 카드) — 손님 허용은 peers.js guestAllowed
 peersApi = require('./peers')(app, { dataFile, readJson, config, saveConfig, PORT, getTunnelUrl: () => global.__tunnelUrl || '',
-  git, gitMainRoot, claudeProjectDir, getSessions: () => sessions, addSessionRecord, saveSessions, getHandoffs: () => handoffs, getSignal: id => scheduler.signal(id), aiLogin: () => aiLoginState(), tools: () => toolState() });
+  git, gitMainRoot, claudeProjectDir, getSessions: () => sessions, addSessionRecord, saveSessions, getHandoffs: () => handoffs, getSignal: id => scheduler.signal(id), aiLogin: () => aiLoginState(true), tools: () => toolState() });
 joinApi.ownerRoutes(app);
 guideApi = require('./guide')(app, { DATA_DIR, ROOT, PORT, IS_WIN, isLocal, getSessions: () => sessions, ptys,
   browserMode, sessProfile, browserProfile, ensureBrowser, spawn, getToken: () => config.token, sendPrompt: (s, p, t) => sendPrompt(s, p, t, { guide: true }) });
@@ -4028,16 +4028,28 @@ function aiLoginFiles() {
   const gm = ['oauth_creds.json', 'google_accounts.json'].map(x => ({ kind: 'gemini', n: 1, f: path.join(os.homedir(), '.gemini', x) }));
   return cl.concat(gp, gm);
 }
-function aiLoginState() {
-  const st = { claude: 0, gpt: 0, gemini: 0 };
+/* list = 계정마다 { k, n, in: 로그인 됨, use: 지금 떠 있는 세션 중 그 계정을 쓰는 수 } — 관제에서 「어느 PC 가 몇 번 계정을 쓰는지 · 로그인 안 된 건지」 (2027-01-02 CEO)
+   email 은 이 PC(주인) 와 「끄기 허용」 받은 PC 에만 */
+function aiLoginState(withEmail) {
+  const st = { claude: 0, gpt: 0, gemini: 0 }, list = [];
   for (const x of aiLoginFiles()) {
     if (x.kind === 'gemini' && !/oauth_creds/.test(x.f)) continue;
-    try { if (fs.statSync(x.f).size > 10) st[x.kind]++; } catch (e) {}
+    let ok = false; try { ok = fs.statSync(x.f).size > 10; } catch (e) {}
+    if (ok) st[x.kind]++;
+    list.push({ k: x.kind, n: x.n, in: ok, use: 0 });
   }
-  if (process.platform === 'darwin' && !st.claude) { try { require('child_process').execFileSync('security', ['find-generic-password', '-s', 'Claude Code-credentials'], { stdio: 'ignore', timeout: 4000 }); st.claude = 1; } catch (e) {} }
+  if (process.platform === 'darwin' && !st.claude) { try { require('child_process').execFileSync('security', ['find-generic-password', '-s', 'Claude Code-credentials'], { stdio: 'ignore', timeout: 4000 }); st.claude = 1; const a = list.find(x => x.k === 'claude' && x.n === 1); if (a) a.in = true; } catch (e) {} }
+  for (const s of sessions) {
+    const q = ptys.get(s.id); if (!q || q.dead) continue;
+    const ag = s.agent || 'claude';
+    const e = ag === 'claude' ? list.find(x => x.k === 'claude' && x.n === (s.account || 1)) : ag === 'codex' ? list.find(x => x.k === 'gpt' && x.n === (s.gptAccount || 1)) : ag === 'gemini' ? list.find(x => x.k === 'gemini') : null;
+    if (e) e.use++;
+  }
+  if (withEmail) for (const e of list) { try { e.email = e.k === 'claude' ? accInfo(e.n).email : e.k === 'gpt' ? gptAccInfo(e.n).email : ''; } catch (x) {} }
+  st.list = list;
   return st;
 }
-app.get('/api/ai-login', (req, res) => res.json(aiLoginState()));
+app.get('/api/ai-login', (req, res) => res.json(aiLoginState(!req.ptGuest || !!req.ptGuest.power)));
 app.post('/api/ai-logout', (req, res) => {
   const want = new Set([].concat((req.body && req.body.kinds) || ['claude', 'gpt', 'gemini']).filter(k => ['claude', 'gpt', 'gemini'].includes(k)));
   if (!want.size) return res.status(400).json({ error: 'kinds' });

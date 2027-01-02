@@ -486,11 +486,11 @@ body.cmap-on #grid *{animation-play-state:paused!important}
       <div class="cm-row"><span class="lb">${E(t.kind)}</span>${['claude', 'gpt'].map(k => `<label class="jck"><input type="radio" name="lgk" value="${k}"${lg.kind === k ? ' checked' : ''}> ${E(t[k])}</label>`).join('')}</div>
       <div class="cm-row"><span class="lb">${E(t.pcs)}</span>${cand.length ? ck(cand.every(p => lg.sel.has(p.key)), 'data-lga="1"', t.all) : `<span class="cm-hint">${E(t.none)}</span>`}</div>
       ${[...gm.entries()].map(([n, l]) => `<div class="jgrp"><div class="cm-row">${ck(l.every(p => lg.sel.has(p.key)), `data-lgg="${E(n)}"`, '📍 ' + n + ' — ' + t.place)}</div>
-        <div class="cm-row" style="padding-left:18px">${l.map(p => ck(lg.sel.has(p.key), `data-lgp="${E(p.key)}"`, p.name + (p.self ? ' ★' : ''))).join('')}</div></div>`).join('')}
+        <div class="cm-row" style="padding-left:18px;gap:6px 14px">${l.map(p => { const r = aiAcc(p, lg.kind); return `<label class="jck" style="align-items:flex-start"><input type="checkbox" data-lgp="${E(p.key)}"${lg.sel.has(p.key) ? ' checked' : ''} style="margin-top:2px"> <span>${E(p.name + (p.self ? ' ★' : ''))}<small style="display:block;font-size:12px;color:${r.col}">${E(r.tx)}</small></span></label>`; }).join('')}</div></div>`).join('')}
       ${cant.length ? `<div class="cm-hint">${E(fmt(t.cant, { n: cant.map(p => p.name).join(', ') }))}</div>` : ''}
       <div class="cm-hint">${E(t.note)}</div>`;
     const d = lgShell(body, `<button id="cmapLgC">${E(t.close)}</button><button class="pri" id="cmapLgGo"${lg.sel.size ? '' : ' disabled'}>${E(fmt(t.go, { n: lg.sel.size }))}</button>`);
-    d.querySelectorAll('input[name=lgk]').forEach(i => i.onchange = () => { lg.kind = i.value; });
+    d.querySelectorAll('input[name=lgk]').forEach(i => i.onchange = () => { lg.kind = i.value; lgPaint(); });   // 고른 AI 의 계정 상태로 다시
     const a = d.querySelector('[data-lga]'); if (a) a.onchange = () => { cand.forEach(p => a.checked ? lg.sel.add(p.key) : lg.sel.delete(p.key)); lgPaint(); };
     d.querySelectorAll('[data-lgg]').forEach(i => i.onchange = () => { (gm.get(i.dataset.lgg) || []).forEach(p => i.checked ? lg.sel.add(p.key) : lg.sel.delete(p.key)); lgPaint(); });
     d.querySelectorAll('[data-lgp]').forEach(i => i.onchange = () => { i.checked ? lg.sel.add(i.dataset.lgp) : lg.sel.delete(i.dataset.lgp); lgPaint(); });
@@ -1113,10 +1113,10 @@ body.cmap-on #grid *{animation-play-state:paused!important}
      장소별로 켜짐 · 꺼짐 · 버전 · 일하는 세션을 한 줄씩. 누르면 창이 닫히고 그 PC 가 지도 가운데에 골라진 채로 온다. */
   const PLT = () => (typeof LANG !== 'undefined' && LANG === 'ko') ? {
     btn: '목록', btnT: '컴퓨터 목록 — 누르면 지도에서 그 PC 로', title: '📋 컴퓨터 목록', q: '이름으로 찾기', all: '전체', on: '켜진 것', off: '꺼진 것', work: '일하는 중', ask: '물어봄',
-    sum: '{n}대 중 {on}대 켜짐', none: '맞는 컴퓨터가 없어요', me: '이 PC', onT: '켜짐', offT: '꺼짐', sess: '세션 {n}', busyN: '⚙ {n}', askN: '❓ {n}', close: '닫기', zin: '크게', zout: '작게'
+    nol: '🔑 로그인 안 됨', sum: '{n}대 중 {on}대 켜짐', none: '맞는 컴퓨터가 없어요', me: '이 PC', onT: '켜짐', offT: '꺼짐', sess: '세션 {n}', busyN: '⚙ {n}', askN: '❓ {n}', close: '닫기', zin: '크게', zout: '작게'
   } : {
     btn: 'List', btnT: 'Computer list — pick one to jump to it on the map', title: '📋 Computers', q: 'Find by name', all: 'All', on: 'On', off: 'Off', work: 'Working', ask: 'Asking',
-    sum: '{on} of {n} on', none: 'No matching computer', me: 'This PC', onT: 'on', offT: 'off', sess: '{n} sessions', busyN: '⚙ {n}', askN: '❓ {n}', close: 'Close', zin: 'Zoom in', zout: 'Zoom out'
+    nol: '🔑 Not logged in', sum: '{on} of {n} on', none: 'No matching computer', me: 'This PC', onT: 'on', offT: 'off', sess: '{n} sessions', busyN: '⚙ {n}', askN: '❓ {n}', close: 'Close', zin: 'Zoom in', zout: 'Zoom out'
   };
   let pl = null;   // { q, f: 'all'|'on'|'off'|'work'|'ask' }
   function plClose() { pl = null; const d = root && root.querySelector('#cmapTpl'); if (d && d.dataset.pl) d.remove(); const b = root && root.querySelector('#cmapPlBtn'); if (b) b.classList.remove('on'); }
@@ -1142,9 +1142,10 @@ body.cmap-on #grid *{animation-play-state:paused!important}
     }
     const pcs = allPcs();
     const nb = p => p.sess.filter(s => !s.ghost && s.busy).length, na = p => p.sess.filter(s => !s.ghost && s.ask).length;
-    const fl = { all: () => true, on: p => p.online, off: p => !p.online, work: p => nb(p) > 0, ask: p => na(p) > 0 };
+    const noIn = p => p.online && !!p.ai && (p.ai.claude + p.ai.gpt + p.ai.gemini === 0 || !!(p.ai.list && p.ai.list.some(x => !x.in && x.use)));
+    const fl = { all: () => true, on: p => p.online, off: p => !p.online, work: p => nb(p) > 0, ask: p => na(p) > 0, nol: noIn };
     const cnt = k => pcs.filter(fl[k]).length;
-    d.querySelector('#cmapPlF').innerHTML = ['all', 'on', 'off', 'work', 'ask'].map(k => `<button data-plf="${k}" class="${pl.f === k ? 'on' : ''}">${E(t[k])} ${cnt(k)}</button>`).join('');
+    d.querySelector('#cmapPlF').innerHTML = ['all', 'on', 'off', 'work', 'ask', 'nol'].map(k => `<button data-plf="${k}" class="${pl.f === k ? 'on' : ''}">${E(t[k])} ${cnt(k)}</button>`).join('');
     d.querySelectorAll('[data-plf]').forEach(b => b.onclick = () => { pl.f = b.dataset.plf; plPaint(); });
     const q = pl.q.trim().toLowerCase();
     const list = pcs.filter(fl[pl.f]).filter(p => !q || String(p.name).toLowerCase().includes(q));
@@ -1154,8 +1155,9 @@ body.cmap-on #grid *{animation-play-state:paused!important}
     d.querySelector('#cmapPlB').innerHTML = list.length ? [...groups].map(([g, ps]) => `<div class="plg"><b>📍 ${E(g)}</b><span class="cm-hint">${ps.filter(p => p.online).length}/${ps.length}</span></div>` + ps.sort(cmp).map(p => {
       const b = nb(p), a = na(p), is = issues(p);
       const sub = [p.self ? t.me : '', p.online ? t.onT : t.offT, p.ver ? (behind(p) ? '⬆ ' : '') + 'v' + p.ver : '', fmt(t.sess, { n: p.sess.filter(s => !s.ghost).length })].filter(Boolean).join(' · ');
+      const ac = p.online ? aiAcc(p, 'claude') : null, ag = p.online && p.ai && p.ai.list && p.ai.list.some(x => x.k === 'gpt' && (x.in || x.use)) ? aiAcc(p, 'gpt') : null;
       return `<button class="plr${p.online ? '' : ' off'}${sel.pc === p.key ? ' sel' : ''}" data-plk="${E(p.key)}"><span class="dt" style="background:${p.online ? '#22c55e' : '#6b7280'}"></span>
-        <span class="nm"><b>${p.hub ? '⭐ ' : ''}${E(p.name)}</b><small>${E(sub)}</small></span>
+        <span class="nm"><b>${p.hub ? '⭐ ' : ''}${E(p.name)}</b><small>${E(sub)}</small>${ac ? `<small style="color:${ac.col}">🔑 Claude ${E(ac.tx)}${ag ? ` · <span style="color:${ag.col}">GPT ${E(ag.tx)}</span>` : ''}</small>` : ''}</span>
         <span class="bd">${a ? `<span style="color:#f472b6">${E(fmt(t.askN, { n: a }))}</span> ` : ''}${b ? `<span style="color:#fbbf24">${E(fmt(t.busyN, { n: b }))}</span> ` : ''}${E(is.map(x => x.ic).join(''))}</span></button>`;
     }).join('')).join('') : `<div class="cm-hint" style="padding:20px;text-align:center;font-size:14px">${E(t.none)}</div>`;
     d.querySelector('.db').scrollTop = sc0;
@@ -1203,6 +1205,22 @@ body.cmap-on #grid *{animation-play-state:paused!important}
     if (g && left > 0 && !groupTick) groupTick = setTimeout(() => { groupTick = null; barSig = ''; paintBar(); }, 1000);
   }
   let groupTick = null;
+  /* 🔑 몇 번 계정이 로그인돼 있고 어느 것을 세션이 쓰는지 (2027-01-02 CEO 「어떤 컴퓨터가 몇 번째 AI 계정을 쓰는지, 로그인이 안 된 건지」) */
+  const AIT = () => (typeof LANG !== 'undefined' && LANG === 'ko') ? { n: '{n}번', use: '세션 {s}개가 씀', out: '로그인 안 됨', need: '{n}번 로그인 안 됨 — 세션 {s}개가 기다림', old: '옛 PT — 업데이트하면 보여요', cnt: '{n}개 로그인됨', un: '?' }
+    : { n: '#{n}', use: 'used by {s} session(s)', out: 'Not logged in', need: '#{n} not logged in — {s} session(s) waiting', old: 'Old PT — update to see', cnt: '{n} logged in', un: '?' };
+  function aiAcc(p, kind) {   // → { tx, col, lines: [{ tx, sub }] }
+    const a = p.ai, t = AIT();
+    if (!a) return { tx: t.old, col: '#9ca3af', lines: [] };
+    if (!a.list) { const c = a[kind] || 0; return c ? { tx: fmt(t.cnt, { n: c }), col: '#e5e7eb', lines: [] } : { tx: '⛔ ' + t.out, col: '#f87171', lines: [] }; }
+    const l = a.list.filter(x => x.k === kind), ins = l.filter(x => x.in), need = l.filter(x => !x.in && x.use);
+    const lines = ins.map(x => ({ tx: '✅ ' + fmt(t.n, { n: x.n }) + (x.use ? ' · ' + fmt(t.use, { s: x.use }) : ''), sub: x.email || '', use: x.use })).concat(need.map(x => ({ tx: '⚠ ' + fmt(t.need, { n: x.n, s: x.use }), warn: true })));
+    const dim = l.filter(x => !x.in && !x.use).map(x => ({ tx: '⛔ ' + fmt(t.n, { n: x.n }) + ' ' + t.out, dim: true }));   // 등록만 돼 있고 로그인 안 된 계정 (아래 판에만)
+    if (!lines.length && dim.length > 1) return { tx: '⛔ ' + t.out, col: '#f87171', lines: dim };
+    if (lines.length) lines.push(...dim);
+    if (!lines.length) return { tx: '⛔ ' + t.out, col: '#f87171', lines: [] };
+    const sh = ins.map(x => fmt(t.n, { n: x.n }) + (x.use ? '●' : '')).join(' ');
+    return { tx: (ins.length ? '✅ ' + sh : '') + (need.length ? (ins.length ? ' · ' : '') + '⚠ ' + need.map(x => fmt(t.n, { n: x.n })).join(' ') + ' ' + t.out : ''), col: need.length ? '#fbbf24' : '#4ade80', lines };
+  }
   const aiTxt = a => ['Claude ' + a.claude, 'GPT ' + a.gpt, 'Gemini ' + a.gemini].filter((x, i) => [a.claude, a.gpt, a.gemini][i]).join(' · ');
   // 🔒 AI 로그아웃 — PC 하나 또는 장소 PC 모두. 돌고 있는 AI 세션이 닫히고 로그인 파일이 지워진다
   async function aiLogout(list, label, btn, pl) {
@@ -1281,7 +1299,8 @@ body.cmap-on #grid *{animation-play-state:paused!important}
       <button data-place="1">${E(t.placeName)}</button>${pc.online ? `<button data-new="1">${E(t.newSess)}</button>` : ''}</div>`;
     if (pc.online) {
       const a = pc.ai, n = a ? a.claude + a.gpt + a.gemini : 0;
-      h += `<div class="cm-row"><span class="lb">${E(t.aiLogin)}</span><span class="cm-hint" style="color:${a ? (n ? '#e5e7eb' : '#4ade80') : '#9ca3af'}">${E(a ? (n ? aiTxt(a) : t.aiOut) : t.aiOld)}</span>
+      const acc = k => { const r = aiAcc(pc, k); return `<span style="display:inline-flex;flex-direction:column;gap:2px;font-size:13px;padding:4px 8px;border:1px solid #1f2937;border-radius:8px"><b style="font-size:12px;color:#9ca3af">${k === 'claude' ? 'Claude' : 'GPT'}</b>${r.lines.length ? r.lines.map(x => `<span style="color:${x.warn ? '#fbbf24' : x.dim ? '#9ca3af' : '#4ade80'}">${E(x.tx)}${x.sub ? ` <small style="color:#9ca3af">${E(x.sub)}</small>` : ''}</span>`).join('') : `<span style="color:${r.col}">${E(r.tx)}</span>`}</span>`; };
+      h += `<div class="cm-row"><span class="lb">${E(t.aiLogin)}</span>${a ? acc('claude') + acc('gpt') : `<span class="cm-hint" style="color:#9ca3af">${E(t.aiOld)}</span>`}
         ${pc.self || pc.canPower ? `<button class="pri" data-login="1">${E(LGT().pcBtn)}</button>` : ''}${a && n && (pc.self || pc.canPower) ? `<button class="warn" data-logout="1">${E(t.logout)}</button>` : ''}${a && n && !pc.self && !pc.canPower ? `<span class="cm-hint">${E(t.noPower)}</span>` : ''}</div>`;
     }
     {   // ⚠ 상태 · ⏰ 예약 · 🕊 업데이트 대기
@@ -1585,6 +1604,7 @@ body.cmap-on #grid *{animation-play-state:paused!important}
     if (tl && tl.claude === false && tl.codex === false) out.push({ ic: '📦', tx: t.noAi });
     else if (tl && tl.git === false) out.push({ ic: '📦', tx: t.noGit });
     if (p.ai && p.ai.claude + p.ai.gpt + p.ai.gemini === 0) out.push({ ic: '🔑', tx: t.noLogin });
+    else if (p.ai && p.ai.list) for (const x of p.ai.list.filter(x => !x.in && x.use)) out.push({ ic: '🔑', tx: (x.k === 'gpt' ? 'GPT ' : x.k === 'gemini' ? 'Gemini ' : 'Claude ') + fmt(AIT().n, { n: x.n }) + ' ' + AIT().out });   // 세션이 쓰는 계정이 로그인 안 됨
     const live = p.sess.filter(s => !s.ghost && s.alive);
     const ask = live.filter(s => s.ask).length; if (ask) out.push({ ic: '✋', tx: fmt(t.ask, { n: ask }) });
     const stuck = live.filter(s => s.busy && (s.quiet || 0) > STUCK_MIN * 60000).length; if (stuck) out.push({ ic: '⏸', tx: fmt(t.stuck, { n: stuck, m: STUCK_MIN }) });
